@@ -2372,7 +2372,7 @@ const VIEWS = {
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
       + r('Stroom', (N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A') + ' <span style="color:#5d6b73">(incl. auxiliary)</span>')
-      + r('Voeding', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : (N_AIO <= 2 ? 'HVK → JB n.t.b. (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' · gG ' + VKAB.gG)) + '</span>')
+      + r(NO_JB ? 'HVK → AIO' : 'HVK → JB', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : (N_AIO <= 2 ? 'HVK → JB n.t.b. (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' · gG ' + VKAB.gG)) + '</span>')
       + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO' + (PEM === 'aio' ? ' + 1×35 gn/ge' : '')))
       + r('PE', PEM === 'door' ? '240 mm² doorgelust langs ' + NR : 'per AIO mee met de voeding')
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
