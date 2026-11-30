@@ -42,6 +42,7 @@
   .cfgKop { font-size: 12px; color: #3f4b52; margin-top: 2px; }
   .cfgInfo { font-size: 11.5px; color: #5d6b73; line-height: 1.4; padding: 2px 0 4px; }
   .cfgT { border-collapse: collapse; width: 100%; margin-top: 4px; } .cfgT td { padding: 2px 0; vertical-align: top; } .cfgT td:first-child { color: #8a959c; padding-right: 8px; width: 64px; white-space: nowrap; } .cfgT td:last-child { color: #243038; }
+  #paneel .knoprij button:disabled { opacity: .35; cursor: not-allowed; }
   .cfgLet { margin-top: 4px; color: #b5651d; font-size: 11px; }
   .knoprij button.aan { background: #243038; color: #fff; border-color: #243038; }
   .rijK { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 4px; }
@@ -84,24 +85,17 @@
   <div id="pKop"><h3 id="titel"><a href="../../" style="color:#1b4f8a;text-decoration:none" title="Hoofdmenu">‹ menu</a> AIO + FUSE kast</h3><button class="pKnop" id="pReset" title="Alles terugzetten naar de beginweergave (R)" aria-label="Reset weergave" style="margin-left:auto;margin-right:6px">⟲</button><button class="pKnop" id="pDicht" title="Paneel inklappen" aria-label="Paneel inklappen">›</button></div>
   <details open><summary>Configuratie</summary>
     <div class="rijK"><span>AIO's</span><div class="knoprij" id="cfgN"></div></div>
-    <div class="rijK"><span>JB</span><div class="knoprij" id="cfgJB"><button data-jb="1" title="VMS64 (lege montageplaat) boven + VMS43 (automaten, wcd) onder">Optie 1</button><button data-jb="2" title="VMS43 met hoofdschakelaar 160 A boven + VMS64 met 3 DIN-rails onder">Optie 2 · 160 A</button></div></div>
+    <div class="rijK"><span>Junction box</span><div class="knoprij" id="cfgJB"><button data-jb="0" title="Geen junction box: per AIO een kabel rechtstreeks vanuit de HVK (1–3 AIO's)">Geen</button><button data-jb="1" title="VMS64 (lege montageplaat) boven + VMS43 (automaten, wcd) onder">Optie 1</button><button data-jb="2" title="VMS43 met hoofdschakelaar 160 A boven + VMS64 met 3 DIN-rails onder">Optie 2 · 160 A</button></div></div>
+    <div class="rijK"><span>Aarding</span><div class="knoprij" id="cfgPE"><button data-pe="door" title="Eén PE 240 mm² gn/ge vanaf de PE-rail, doorgelust langs de aardpunten van alle kasten (Delta fig. 5-33)">PE doorgelust</button><button data-pe="aio" title="Per AIO een eigen PE mee met de voeding (1×35 mm² naast de 4 × 1×70, of YMvKas 4×95/50 zonder JB)">PE per AIO</button></div></div>
     <div class="cfgInfo" id="cfgInfo"></div>
+  </details>
+  <details open><summary>Documenten</summary>
     <div class="knoprij"><button id="bKabelber">Kabelberekening</button><button id="b2D" title="Bovenaanzicht met alle maten — download als DXF, SVG of PDF">2D-tekening</button><button onclick="window.open('docs/DELTerra_C_User_Manual_V1.6_20260305.pdf','_blank')" title="Delta DELTerra C User Manual V1.6 (5 maart 2026)">Manual Delta</button></div>
   </details>
   <details open><summary>Bekijken</summary>
     <div class="rijK"><span>Terrein</span><div class="knoprij"><button id="bOverzicht">overzicht</button><button id="bBoven">boven</button><button id="bAchter">achter</button><button id="bSkid">kabelbanen</button><button id="bSkidBoven">skid boven</button></div></div>
     <div class="rijK"><span>Details</span><div class="knoprij"><button id="bAio">AIO 1</button><button id="bMccb">MCCB</button><button id="bKast">JB</button></div></div>
     <div class="rijK"><span>Gebouw</span><div class="knoprij"><button id="bGebouw">gebouw</button><button id="bHvk">HVK</button><button id="bMeter">meterkast</button><button id="bKelder">kelder</button></div></div>
-  </details>
-  <details><summary>Bewegen</summary>
-    <div class="rij2">
-      <label>Lopen <small>P</small><input type="checkbox" id="tFP"></label>
-      <label>Step <small>F</small><input type="checkbox" id="tStep"></label>
-      <label>Tuktuk <small>T</small><input type="checkbox" id="tTuk"></label>
-      <label>Graaf&shy;machine <small>G</small><input type="checkbox" id="tGraaf"></label>
-      <label>Drone <small>Y</small><input type="checkbox" id="tDrone"></label>
-      <label>Olifant <small>O</small><input type="checkbox" id="tOlif"></label>
-    </div>
   </details>
   <details open><summary>Weergave</summary>
     <div class="rij2">
@@ -120,7 +114,7 @@
       <label title="AIO-kasten verbergen (kabelbanen van boven)">AIO's weg <input type="checkbox" id="tAioUit"></label>
       <label title="Veiligheidsafstanden (deuren open + 700)">Vrije zone <input type="checkbox" id="tZoneA"></label>
     </div></details>
-    <details class="sub"><summary>Junction box</summary><div class="rij2">
+    <details class="sub" id="subJB"><summary>Junction box</summary><div class="rij2">
       <label>Deuren open <input type="checkbox" id="tKastDeur"></label>
       <label title="NH-stroken uitgeklapt">Stroken uit <input type="checkbox" id="tStrook"></label>
       <label title="Afdekkappen Jean Müller-stroken">Kappen <input type="checkbox" id="tKapS" checked></label>
@@ -145,6 +139,16 @@
       <li>Voeding SL3 met 3F + N + PE (4 × 240 mm² per fase) via Jean Müller aansluitset VS-SL123/4x240 per fase (getrapt, 4 kabelschoenen 240 mm²) met afdekking HA-SL123/10, door de sparing in de stelconplaat en een kort stuk door de grond</li>
       <li>Alles op stelconplaten 2000 × 2000 × 140, per configuratie de kortste rij met ≥ 100 mm speling (zo nodig één plaat 1000 × 2000 aan de EMS-zijde)</li>
     </ul>
+  </details>
+  <details><summary>Bewegen</summary>
+    <div class="rij2">
+      <label>Lopen <small>P</small><input type="checkbox" id="tFP"></label>
+      <label>Step <small>F</small><input type="checkbox" id="tStep"></label>
+      <label>Tuktuk <small>T</small><input type="checkbox" id="tTuk"></label>
+      <label>Graaf&shy;machine <small>G</small><input type="checkbox" id="tGraaf"></label>
+      <label>Drone <small>Y</small><input type="checkbox" id="tDrone"></label>
+      <label>Olifant <small>O</small><input type="checkbox" id="tOlif"></label>
+    </div>
   </details>
   <details><summary>Bediening</summary>
     <ul>
@@ -244,9 +248,11 @@ const XA = i => i*AW;
 const KXW = XA(0) - AW/2 - 0.05 - KD/2, KZW = AZ;                                       // junction box 90° gedraaid tegen de zijkant van #1, deuren naar buiten (-x)
 const BF = false;                                                                    // vast uitgangspunt: gebiedseigen grond, Sww 1,5 K·m/W (zie Kabelberekening)
 const JBX = (() => { try{ return new URLSearchParams(location.search).get('jbx') === '1'; }catch(_){ return false; } })();   // junction box geforceerd bij 1–2 AIO's (knop)
+const PEM = (() => { try{ return new URLSearchParams(location.search).get('pe') === 'aio' ? 'aio' : 'door'; }catch(_){ return 'door'; } })();   // aarding: 'door' = PE 240 mm² doorgelust langs alle kasten (Delta fig. 5-33), 'aio' = losse PE per AIO
+let PE_ROUTE = null;
 const NOJB3 = (() => { try{ return new URLSearchParams(location.search).get('nojb') === '1'; }catch(_){ return false; } })();   // 3 AIO's zonder junction box (knop)
 const NO_JB = !JBX && (N_AIO <= (BF ? 3 : 2) || (N_AIO === 3 && NOJB3));                                                                    // 1–3 AIO's: geen junction box, per AIO een YMvK 4×70 (1–2) / 4×95 (3) rechtstreeks vanuit de HVK (≤ 30 m, backfill ρ 1 K·m/W)
-const AIOKAB = N_AIO <= (BF ? 2 : 1) ? {txt: 'YMvK 4×70 mm²', rm: 0.21, ra: 0.075, mm: 70} : {txt: 'YMvK 4×95 mm²', rm: 0.24, ra: 0.085, mm: 95};
+const AIOKAB = N_AIO <= (BF ? 2 : 1) ? {txt: PEM === 'aio' ? 'YMvKas 4×70/35 mm²' : 'YMvK 4×70 mm²', rm: 0.21, ra: 0.075, mm: 70} : {txt: PEM === 'aio' ? 'YMvKas 4×95/50 mm²' : 'YMvK 4×95 mm²', rm: 0.24, ra: 0.085, mm: 95};
 // voeding HVK → junction box (30 m, D2): 3 AIO's 2 × 4×185/95 gG 630 · 4 AIO's 3 × 4×185/95 gG 800 · 5 AIO's 3 × 4×240/120 gG 1000 (met backfill; zonder backfill nog door te rekenen)
 const VKAB = N_AIO >= 5 ? (BF ? {n: 3, txt: 'YMvKas 4×240/120', rm: 0.33, ra: 0.105, gG: 1000} : {n: 4, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 1000}) : N_AIO === 4 ? {n: 3, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 800} : {n: 2, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 630};   // Sww 1,5: bij 5 AIO 4 × 4×185/95 (3 × 240 haalt 1000 A niet)
 const SX0 = NO_JB ? XA(0) - AW/2 : KXW - KD/2, SX1 = XA(N_AIO - 1) + AW/2;
@@ -1859,18 +1865,20 @@ SLOTS.forEach(s => {
     const pts = [S0, ...[V(H2.onder.x, HVK.P - 0.2, H2.onder.z), V(H2.onder.x, -1.2, H2.onder.z), V(H2.onder.x, yT, hz - 6.0), V(xL, yT, hz - 9.8), V(xL, yT, 3.2), V(s.x, yT, zF1)].map(W),
       V(P.x, GR.yb, P.z), V(GR.x0, GR.yb, GR.zr), V(GR.gx - 2.6, GR.yb, GR.zr), V(GR.gx, GR.yb, GR.zg), V(GR.gx, -0.4, GR.zg), V(gc.x, PL_H + 0.6, gc.z), V(gc.x, yTop, gc.z)];
     const km = kabel(KAB, pts, AIOKAB.rm, mantelM, 0.8, 8); KABELS.push(km); FLOW.push({curve: km.userData.curve, aio: kn, voeding: false});
-    ['L1', 'L2', 'L3', 'N'].forEach((f, j) => { const t = a.klem[f], dx = (j % 2 ? 0.08 : -0.08), dz = (j < 2 ? 0.08 : -0.08);
-      kabel(KAB, [V(gc.x + dx, yTop - 0.05, gc.z + dz), V(gc.x + dx, yTop + 0.35, gc.z + dz), V(t.x, t.y - 0.3, t.z), t], AIOKAB.ra, ader[f], 0.25, 8);      // aders uit de mantel naar de vlaggen
+    (PEM === 'aio' ? ['L1', 'L2', 'L3', 'N', 'PE'] : ['L1', 'L2', 'L3', 'N']).forEach((f, j) => { const t = a.klem[f], dx = f === 'PE' ? 0 : (j % 2 ? 0.08 : -0.08), dz = f === 'PE' ? 0 : (j < 2 ? 0.08 : -0.08);
+      kabel(KAB, [V(gc.x + dx, yTop - 0.05, gc.z + dz), V(gc.x + dx, yTop + 0.35, gc.z + dz), V(t.x, t.y - 0.3, t.z), t], AIOKAB.ra*(f === 'PE' ? 0.8 : 1), ader[f], 0.25, 8);      // aders uit de mantel naar de vlaggen (PE = scherm, getwist)
+      if(f === 'PE'){ kabel(KAB, [V(S0.x, S0.y + 0.05, S0.z), V(S0.x, S0.y + 0.4, S0.z), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), W(HVK.pe)], AIOKAB.ra*0.8, ader.PE, 0.25, 8); return; }
       const hp = f === 'N' ? H2.nul : H2.fase[{L1: 0, L2: 1, L3: 2}[f]];
       kabel(KAB, [V(S0.x + dx, S0.y + 0.05, S0.z + dz), V(S0.x + dx, S0.y + 0.4, S0.z + dz), W(V(hp.x, hp.y - 0.4, hp.z)), W(hp)], AIOKAB.ra, ader[f], 0.25, 8); });   // HVK: aders naar het SL2-veld
+    if(kn === 0) PE_ROUTE = pts.slice(1, 7);
     return; }
   const yRun = PL_H + 0.35 + (kn - N_GROND)*0.33;                                                               // plint: bundel #1 het laagst, geen kruisingen
-  const bron = {L1: [s.fase[0][0], zF1], L2: [s.fase[1][0], zF1], L3: [s.fase[2][0], zF1], N: [V(s.x + 0.39, yNr - 0.45, zF2), zF2]};      // AIO: alleen 3F + N, geen PE
-  if(!NO_JB) railLug(s.x + 0.39, yNr, R95, 'N');
-  const XR = {L1: s.x - 0.39, L2: s.x - 0.13, L3: s.x + 0.13, N: s.x + 0.39};       // onder de strook: 4 aders naast elkaar in één rij
-  ['L1', 'L2', 'L3', 'N'].forEach((f, j) => { const [e, z0] = bron[f], x = XR[f], z = zF1, dyB = 0.23 + j*0.21, /* singles Ø20 gestapeld in de goot, vrij van de gootbodem */ dz = (j % 2 ? 0.05 : -0.05), t = a.klem[f], g = a.gat[f];
-    gland(x, z, R95); yStrut.forEach(y => klemB(x, y, z, R95));
-    const kop = f === 'N' ? [V(e.x, e.y, z0), V(e.x, yNr - 0.75, z0 + 0.05), V(x, yNr - 1.05, z)] : [V(e.x, e.y, z), V(e.x, e.y - 0.7, z), V(x, e.y - 1.25, z)];
+  const bron = {L1: [s.fase[0][0], zF1], L2: [s.fase[1][0], zF1], L3: [s.fase[2][0], zF1], N: [V(s.x + 0.39, yNr - 0.45, zF2), zF2], PE: [V(s.x + 0.65, yPEr - 0.45, zF2), zF2]};      // 3F + N; PE alleen bij 'PE per AIO'
+  if(!NO_JB) railLug(s.x + 0.39, yNr, R95, 'N'); if(!NO_JB && PEM === 'aio') railLug(s.x + 0.65, yPEr, 0.065, 'PE');
+  const XR = {L1: s.x - 0.39, L2: s.x - 0.13, L3: s.x + 0.13, N: s.x + 0.39, PE: s.x + 0.65};       // onder de strook: 4 aders naast elkaar in één rij
+  (PEM === 'aio' ? ['L1', 'L2', 'L3', 'N', 'PE'] : ['L1', 'L2', 'L3', 'N']).forEach((f, j) => { const RR = f === 'PE' ? 0.065 : R95; const [e, z0] = bron[f], x = XR[f], z = zF1, dyB = 0.23 + j*0.21, /* singles Ø20 gestapeld in de goot, vrij van de gootbodem */ dz = (j % 2 ? 0.05 : -0.05), t = a.klem[f], g = a.gat[f];
+    gland(x, z, RR); yStrut.forEach(y => klemB(x, y, z, RR));
+    const kop = (f === 'N' || f === 'PE') ? [V(e.x, e.y, z0), V(e.x, yNr - 0.75, z0 + 0.05), V(x, yNr - 1.05, z)] : [V(e.x, e.y, z), V(e.x, e.y - 0.7, z), V(x, e.y - 1.25, z)];
     let pts;
     if(!grondR){ const hj = PL_H + dyB, zl = -1.2 + (kn - N_GROND)*0.3, xe = zc + dz;               // per bundel een eigen baan (z), aders gestapeld op skidhoogte → haaks, geen kruisingen
       const lok = [...kop, V(x, KS + 0.1, z), V(x, hj, z), V(x, hj, zl), V(xe, hj, zl), V(xe, hj, -KD/2 - 0.3)];
@@ -1882,7 +1890,7 @@ SLOTS.forEach(s => {
       else begin = [...kop, V(x, KS + 0.1, z), V(x, PL_H + 0.3, z), V(x, -0.6, z)].map(W);
       pts = [...begin, V(P.x, GR.yb, P.z), V(GR.x0, GR.yb, GR.zr + off), V(GR.gx - 2.6, GR.yb, GR.zr + off),
         V(GR.gx + off, GR.yb, GR.zg), V(GR.gx + off, -0.4, GR.zg), V(g.x, PL_H + 0.6, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; }
-    const k = kabel(KAB, pts, R95, ader[f], 0.5, 8); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
+    const k = kabel(KAB, pts, RR, ader[f], 0.5, 8); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
   // aderlabels (wit) net onder de strook
   ['L1', 'L2', 'L3'].forEach((f, p) => { const e = s.fase[p][0]; KABDEEL.push(cyl(K, R95 + 0.015, 0.2, M(0xf4f4f0), e.x, e.y - 0.9, zF1, null, 12)); });
   if(!grondR) for(let k = 0; k < 5; k++){ const x = XA(0) - AW/2 + 1.2 + k*((a.klem.L1.x - 2.2 - (XA(0) - AW/2 + 1.2))/4); const tb = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.03, 5, 16), matZwart); tb.position.set(x, PL_H + 0.62, zc); tb.rotation.y = Math.PI/2; tb.scale.set(0.38, 1.45, 1); tb.userData.cat = 'aio'; KAB.add(tb); }
@@ -1981,7 +1989,7 @@ function ringLug(par, p, n, k){ k = k || 1; const g = new THREE.Group(); g.posit
   cyl(g, 0.072, 0.06, matZink, 0, 0, 0.068, 'z', 6); cyl(g, 0.032, 0.09, matZink, 0, 0, 0.1, 'z', 10);    // moer M8 + draadeind
   return V(0, -0.47, 0.045).multiplyScalar(k).applyEuler(g.rotation).add(p); }
 // vereffening: kasten onderling doorverbonden via de aardpunten (voorzijde onderstel, fig. 5-36), kast #1 naar de PE-rail in de junction box
-{ const aard = (i, sx) => V(XA(i) + sx*4.62, SKY + 0.45, AZ + AD/2 + 0.12), r = 0.075;
+{ const aard = (i, sx) => V(XA(i) + sx*4.62, SKY + 0.45, AZ + AD/2 + 0.12), r = PEM === 'door' ? 0.14 : 0.075;   // 'door': PE 240 mm² doorgelust; 'aio': vereffening 35 mm²
   for(let i = 0; i < N_AIO - 1; i++){ const a = aard(i, 1), b = aard(i + 1, -1);
     const la = ringLug(KAB, a, '+z', 1.3), lb = ringLug(KAB, b, '+z', 1.3);
     kabel(KAB, [la, V(la.x, la.y - 0.3, la.z + 0.05), V(a.x + 0.4, a.y - 0.9, a.z + 0.3), V(b.x - 0.4, b.y - 0.9, b.z + 0.3), V(lb.x, lb.y - 0.3, lb.z + 0.05), lb], r, ader.PE, 0.2); }
@@ -1991,8 +1999,13 @@ function ringLug(par, p, n, k){ k = k || 1; const g = new THREE.Group(); g.posit
     cyl(KG, 0.08, 0.06, matZink, KW/2 - 0.55, yP, zP, 'x', 6);                                          // moer aan de binnenzijde (plint via romp-plint-draad al aan de PE-rail)
     cyl(KG, 0.05, 0.58, matZink, KW/2 - 0.25, yP, zP, 'x', 10);                                        // draadeind M10 door het zijpaneel (52 mm)
     kabel(KAB, [p1, V(p1.x, p1.y - 0.35, p1.z + 0.08), V(p1.x - 0.6, PL_H + 1.0, AZ + AD/2 + 0.35), W(V(uit.x, uit.y - 0.25, uit.z)), W(uit)], r, ader.PE, 0.3);
+    if(PEM === 'door'){ const xr = SLOTS[5].x + 0.55; railLug(xr, yPEr, 0.14, 'PE');                      // PE 240: PE-rail JB → binnenzijde plint (aardbout) i.p.v. alleen de romp-plint-draad
+      kabel(KAB, [W(V(xr, yPEr - 0.45, zF2)), W(V(xr, KS + 0.4, zF2)), W(V(KW/2 - 0.7, yP + 0.2, zP)), W(V(KW/2 - 0.6, yP, zP))], 0.14, ader.PE, 0.3, 8); }
+  } else if(PEM === 'door' && PE_ROUTE){                                                             // geen JB: PE 240 vanaf de PE-rail in de HVK mee in de sleuf naar het aardpunt van kast #1
+    const p1 = ringLug(KAB, aard(0, -1), '+z', 1.3), o = V(0.45, 0, 0.25), tr = PE_ROUTE.map(p => p.clone().add(o)), e = tr[tr.length - 1];
+    kabel(KAB, [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(p1.x - 0.3, e.y, AZ + AD/2 + 1.6), V(p1.x - 0.3, -0.4, AZ + AD/2 + 1.6), V(p1.x - 0.3, PL_H + 0.6, AZ + AD/2 + 0.5), V(p1.x, p1.y - 0.35, p1.z + 0.08), p1], 0.14, ader.PE, 0.6, 8);
   }
-  const t = sprite('vereffening: aardpunten kast ' + NR + (NO_JB ? '' : ' → aardbout plint junction box → intern naar de PE-rail'), V(XA((N_AIO - 1)/2), SKY - 0.5, AD/2 + 2), 0.7, '#3fa34d'); scene.add(t); LABELS.push(t); }
+  const t = sprite(PEM === 'door' ? 'PE 240 mm² gn/ge (TN-S, Delta fig. 5-33): ' + (NO_JB ? 'PE-rail HVK' : 'PE-rail JB') + ' → aardpunt kast #1 → doorgelust langs ' + NR : 'vereffening 35 mm²: aardpunten kast ' + NR + (NO_JB ? '' : ' → aardbout plint JB') + ' · PE per AIO mee met de voeding', V(XA((N_AIO - 1)/2), SKY - 0.5, AD/2 + 2), 0.7, '#3fa34d'); scene.add(t); LABELS.push(t); }
 // vereffening behuizing junction box (16 mm² gn/ge): PE-rail → aardbout romp (binnen, linkerzijwand) en RVS-plint; deuren met aardbanden
 { const xb = SLOTS[1].x + 0.6; railLug(xb, yPEr, 0.06, 'PE');
   const bR = W(V(-KW/2 + 0.12, KS + 1.6, KZ0 + 0.9)), bP = W(V(-KW/2 + 0.6, KS - 0.6, KD/2 + 0.02));
@@ -2016,24 +2029,17 @@ if(false){ const zc = 0, r = 0.065, mAux = M(0x6d7378, {roughness: 0.55});
     const lok = [V(u.x, JY(1160) - 0.1, u.z), V(u.x, KS + 0.1, u.z), V(u.x, yl + 0.2, u.z), V(zc + (i - 2)*0.0, yl, -KD/2 + 0.6), V(zc, yl, -KD/2 - 0.3)];
     const k = kabel(KAB, [...lok.map(W), V(xe - 1.5, yl, zc + (i % 2 ? 0.06 : -0.06)), V(xe, yl + 0.1, zc), V(xe, SKY + 0.2, ze), V(xe, SKY + 1.05, ze), V(XA(i) - 3.2, SKY + 1.25, AZ + AIO[i].MC.z - 0.05)], r, mAux, 0.35, 8); KABELS.push(k); }); }
 CAT = 'pen';
-// AARDING (Delta 5.8.1, fig. 5-33/5-36/5-37): vereffening alleen is niet genoeg — per kast het achterste aardpunt met 50 mm² gn/ge
-// naar een aardlus (blank Cu 50 mm², 600 mm diep) achter de stelconrij, met aardpennen (verkoperd, 1,5 m) aan beide uiteinden;
-// de aardpen bij de junction box zit in dezelfde lus en gaat ook naar de PE-rail. Eis: aardverspreidingsweerstand < 4 Ω.
-{ const yL = -6.0, zL = -PL/2 - 1.0, px = PX0 - 1.6, pz = KZW + 3.0, pxE = PX1 + 1.6, rL = 0.045;
-  const pen = (x, z, tekstje) => { cyl(KAB, 0.1, 15.0, matKoper, x, -7.8, z, null, 12); cyl(KAB, 0.16, 0.5, matZink, x, -0.6, z, null, 10);
-    const put = M(0x6d7177, {roughness: 0.7}); cyl(scene, 1.1, 0.05, put, x, 0.03, z, null, 28); cyl(scene, 0.9, 0.06, M(0x2b2e31), x, 0.06, z, null, 6);
-    plak(scene, 1.0, 0.3, lbl(tekstje, 160, 48, '#3fa34d', '#fff', 'bold 26px Arial'), x, 0.1, z, 0).rotation.x = -Math.PI/2; };
-  pen(px, pz, '⏚ AARDE 1'); pen(pxE, zL, '⏚ AARDE 2');
-  // aardlus blank koper: pen 1 → achter de rij langs → pen 2
-  kabel(KAB, [V(px, -0.8, pz), V(px, yL, pz), V(px, yL, zL), V(pxE, yL, zL), V(pxE, -0.8, zL)], rL, matKoper, 0.6, 8);
-  // per kast: achterste aardpunt (fig. 5-37) → 50 mm² gn/ge → klemverbinding op de aardlus
-  for(let i = 0; i < N_AIO; i++){ const p = V(XA(i) - 4.62, SKY + 0.45, AZ - AD/2 - 0.12), l = ringLug(KAB, p, '-z', 1.3), xk = p.x;
-    kabel(KAB, [l, V(l.x, l.y - 0.3, l.z - 0.05), V(xk, PL_H + 0.15, AZ - AD/2 - 0.5), V(xk, PL_H + 0.15, -PL/2 - 0.15), V(xk, -0.5, -PL/2 - 0.3), V(xk, yL + 0.15, zL + 0.12)], 0.06, ader.PE, 0.4, 8);
-    cyl(KAB, 0.13, 0.35, matZink, xk, yL, zL, 'x', 10); }                                      // klem op de lus
-  if(!NO_JB){ CAT = 'aarde'; const xr = SLOTS[5].x + 0.55; railLug(xr, yPEr, 0.085, 'PE'); gland(xr, zF2, 0.085);
+// aardelektrode: één aardpen (verkoperd, 1,5 m) bij de JB, 50 mm² gn/ge naar de PE-rail (JB) of het aardpunt van kast #1 (geen JB). Eis Delta: Ra < 4 Ω
+{ const px = PX0 - 1.6, pz = KZW + 3.0;
+  cyl(KAB, 0.1, 15.0, matKoper, px, -7.8, pz, null, 12); cyl(KAB, 0.16, 0.5, matZink, px, -0.6, pz, null, 10);
+  cyl(scene, 1.1, 0.05, M(0x6d7177, {roughness: 0.7}), px, 0.03, pz, null, 28); cyl(scene, 0.9, 0.06, M(0x2b2e31), px, 0.06, pz, null, 6);
+  plak(scene, 1.0, 0.3, lbl('⏚ AARDE', 160, 48, '#3fa34d', '#fff', 'bold 26px Arial'), px, 0.1, pz, 0).rotation.x = -Math.PI/2;
+  if(!NO_JB){ CAT = 'aarde'; const xr = SLOTS[5].x + 0.3; railLug(xr, yPEr, 0.085, 'PE'); gland(xr, zF2, 0.085);
     const top = [V(xr, yPEr - 0.45, zF2), V(xr, KS + 0.1, zF2), V(xr, -0.8, zF2)].map(W);
-    kabel(KAB, [...top, V(top[2].x, -1.2, top[2].z + 0.0), V(px, -1.2, pz + 0.6), V(px + 0.05, -0.8, pz + 0.18)], 0.085, ader.PE, 0.6, 8); }
-  const t = sprite('aarding: per kast 50 mm² → aardlus Cu 50 mm² (–600) met 2 aardpennen' + (NO_JB ? '' : ' + PE-rail JB') + ' · Ra < 4 Ω', V((px + pxE)/2, 2.0, zL - 1.5), 0.6, '#3fa34d'); scene.add(t); LABELS.push(t); }
+    kabel(KAB, [...top, V(top[2].x, -1.2, top[2].z), V(px, -1.2, pz + 0.6), V(px + 0.05, -0.8, pz + 0.18)], 0.085, ader.PE, 0.6, 8); }
+  else { const a = V(XA(0) - 4.62 + 0.35, SKY + 0.45, AZ + AD/2 + 0.12), l = ringLug(KAB, a, '+z', 1.1);
+    kabel(KAB, [l, V(l.x, l.y - 0.35, l.z + 0.1), V(l.x - 0.3, PL_H + 0.4, AZ + AD/2 + 0.8), V(px + 0.6, -0.4, AZ + AD/2 + 1.2), V(px + 0.6, -1.2, pz + 0.6), V(px + 0.05, -0.8, pz + 0.18)], 0.085, ader.PE, 0.6, 8); }
+  const t = sprite('aardpen 1,5 m · 50 mm² → ' + (NO_JB ? 'aardpunt kast #1' : 'PE-rail JB') + ' · Ra < 4 Ω', V(px, 2.0, pz + 2), 0.55, '#3fa34d'); scene.add(t); LABELS.push(t); }
 CAT = null;
 { const t = sprite((NO_JB ? 'voeding per AIO: ' + AIOKAB.txt + ' vanuit de HVK' : 'voeding junction box: ' + VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ') door sparing stelconplaat'), W(V(-2.5, 2.0, KD/2 + 150)), 0.75, '#c0281f'); scene.add(t); LABELS.push(t); }
 
@@ -2347,7 +2353,18 @@ const VIEWS = {
     const c = $t('tMet'); if(c){ c.disabled = v === 2; if(v === 2 && c.checked){ c.checked = false; c.dispatchEvent(new Event('change')); } c.parentElement.title = v === 2 ? 'Alleen bij JB-optie 1 (lege montageplaat in de VMS64)' : ''; }
     try{ const u = new URL(location.href); u.searchParams.set('jb', v); history.replaceState(null, '', u.toString()); }catch(_){}
     renderer.shadowMap.needsUpdate = true; if(typeof vuil === 'function') vuil(4); meld(v === 2 ? 'Junction box optie 2: hoofdschakelaar 160 A + 7 × 3F en 1 × 1F aardlekautomaat' : 'Junction box optie 1: VMS64 (montageplaat) + VMS43'); };
-  document.querySelectorAll('#cfgJB button').forEach(b => { const v = +b.dataset.jb; if(v === JBOPT) b.classList.add('aan'); b.addEventListener('click', () => zetJB(v)); });
+  const magGeen = N_AIO <= 3 && !BF;
+  const herlaad = (geen, v) => { const u = new URL(location.href); if(v) u.searchParams.set('jb', v);
+    if(N_AIO === 3){ if(geen) u.searchParams.set('nojb', '1'); else u.searchParams.delete('nojb'); u.searchParams.delete('jbx'); }
+    else { if(geen) u.searchParams.delete('jbx'); else u.searchParams.set('jbx', '1'); }
+    location.href = u.toString(); };
+  document.querySelectorAll('#cfgJB button').forEach(b => { const v = +b.dataset.jb;
+    if(v === 0 && !magGeen){ b.disabled = true; b.title = 'Vanaf 4 AIO\'s altijd met junction box'; }
+    if(NO_JB ? v === 0 : v === JBOPT) b.classList.add('aan');
+    b.addEventListener('click', () => { if(v === 0){ if(!NO_JB) herlaad(true); return; } if(NO_JB) herlaad(false, v); else zetJB(v); }); });
+  if(NO_JB){ const sj = document.getElementById('subJB'); if(sj) sj.style.display = 'none'; const bk = document.getElementById('bKast'); if(bk) bk.style.display = 'none'; }
+  document.querySelectorAll('#cfgPE button').forEach(b => { const v = b.dataset.pe; if(v === PEM) b.classList.add('aan');
+    b.addEventListener('click', () => { if(v === PEM) return; const u = new URL(location.href); if(v === 'aio') u.searchParams.set('pe', 'aio'); else u.searchParams.delete('pe'); location.href = u.toString(); }); });
   document.querySelectorAll('#cfgBF button').forEach(b => { const v = b.dataset.bf === '1'; if(v === BF) b.classList.add('aan');
     b.addEventListener('click', () => { if(v === BF) return; const u = new URL(location.href); u.searchParams.set('bf', v ? '1' : '0'); location.href = u.toString(); }); });
   const kW = N_AIO*125, kWh = N_AIO*261, In = Math.round(kW*1000/(Math.sqrt(3)*400));
@@ -2355,9 +2372,9 @@ const VIEWS = {
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
       + r('Stroom', N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A')
-      + r('JB', (NO_JB ? 'nee' : 'ja') + (N_AIO <= 3 ? ' <span class="knoprij" style="display:inline-flex;margin-left:6px"><button id="bJbx" style="padding:2px 8px">' + (NO_JB ? '+ junction box' : 'JB verwijderen') + '</button></span>' : ''))
       + r('Voeding', NO_JB ? N_AIO + ' × ' + AIOKAB.txt + ' (gG 200) uit HVK' : (N_AIO <= 2 ? 'HVK → JB nog doorrekenen (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ') naar JB'))
-      + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO'))
+      + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO' + (PEM === 'aio' ? ' + 1×35 gn/ge' : '')))
+      + r('PE', PEM === 'door' ? '240 mm² doorgelust langs ' + NR : 'per AIO mee met de voeding')
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
     const bj = document.getElementById('bJbx'); if(bj) bj.addEventListener('click', () => { const u = new URL(location.href);
       if(N_AIO === 3 && !BF){ if(NO_JB) u.searchParams.delete('nojb'); else u.searchParams.set('nojb', '1'); u.searchParams.delete('jbx'); }
