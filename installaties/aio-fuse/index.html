@@ -2234,8 +2234,8 @@ function bouwPersoon(o){ o = o || {}; const g = new THREE.Group(); g.rotation.or
   const K = new THREE.Group(); K.position.y = 9.5; [...g.children].forEach(c => { c.position.y -= 9.5; K.add(c); }); g.add(K);   // lichaam draait om de heup (ragdoll)
   g.userData.lijf = {aL, aR, bL, bR, H, K, helm, tablet}; return g; }
 const MENSEN = []; POP = bouwPersoon(); MENSEN.push(POP); POP.position.set(XA(N_AIO - 1) + (N_AIO < 3 ? 14 : 9), 0, PL/2 + (N_AIO < 3 ? 2 : 6)); POP.rotation.y = 0.6; scene.add(POP);
-// ---------- willekeurige personen "overal en nergens" (ook om te kunnen aanrijden) ----------
-{ const JAS = [0xd2400a, 0xc9b20c, 0x1d4f8c, 0x2b2d30, 0xd2400a, 0xc9b20c], HELM = [0xf6f7f5, 0xf2c400, 0x1d5fbf, 0xe86a10, 0xf6f7f5, 0x2f9e44], HUID = [0xd6a184, 0xb07a5a, 0x8a5a3c, 0xe8c0a0, 0x6b4630];
+// ---------- willekeurige personen: uit (alleen POP bij het systeem) ----------
+if(false){ const JAS = [0xd2400a, 0xc9b20c, 0x1d4f8c, 0x2b2d30, 0xd2400a, 0xc9b20c], HELM = [0xf6f7f5, 0xf2c400, 0x1d5fbf, 0xe86a10, 0xf6f7f5, 0x2f9e44], HUID = [0xd6a184, 0xb07a5a, 0x8a5a3c, 0xe8c0a0, 0x6b4630];
   const kies = a => a[Math.floor(Math.random()*a.length)];
   let hg = null; try{ HVK.HG.updateMatrixWorld(true); hg = new THREE.Box3().setFromObject(HVK.HG); }catch(e){}
   const vrij = (x, z) => !(x > ZN.hx0 - 6 && x < ZN.hx1 + 6 && z > ZN.hz0 - 6 && z < ZN.hz1 + 6) && !(hg && x > hg.min.x - 6 && x < hg.max.x + 6 && z > hg.min.z - 6 && z < hg.max.z + 6) && MENSEN.every(m => Math.hypot(m.position.x - x, m.position.z - z) > 14);
@@ -2365,16 +2365,17 @@ const VIEWS = {
   if(NO_JB){ const sj = document.getElementById('subJB'); if(sj) sj.style.display = 'none'; const bk = document.getElementById('bKast'); if(bk) bk.style.display = 'none'; }
   document.querySelectorAll('#cfgPE button').forEach(b => { const v = b.dataset.pe; if(v === PEM) b.classList.add('aan');
     b.addEventListener('click', () => { if(v === PEM) return; const u = new URL(location.href); if(v === 'aio') u.searchParams.set('pe', 'aio'); else u.searchParams.delete('pe'); location.href = u.toString(); }); });
+  setTimeout(() => { try{ meld(PEM === 'aio' ? 'PE per AIO: groen-gele PE mee met elke voeding naar de PE-rail in de AIO (knop MCCB) · keten tussen de kasten = vereffening 35 mm²' : 'PE doorgelust: 240 mm² gn/ge vanaf de PE-rail langs de aardpunten van alle kasten (voorzijde onderstel)'); }catch(_){} }, 1800);
   document.querySelectorAll('#cfgBF button').forEach(b => { const v = b.dataset.bf === '1'; if(v === BF) b.classList.add('aan');
     b.addEventListener('click', () => { if(v === BF) return; const u = new URL(location.href); u.searchParams.set('bf', v ? '1' : '0'); location.href = u.toString(); }); });
   const kW = N_AIO*125, kWh = N_AIO*261, In = Math.round(kW*1000/(Math.sqrt(3)*400));
   { const r = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
-      + r('Stroom', (N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A') + ' <span style="color:#5d6b73">(incl. auxiliary)</span>')
+      + r('Stroom', (N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A') + ' <span style="color:#5d6b73;white-space:nowrap">(incl. auxiliary)</span>')
       + r(NO_JB ? 'HVK → AIO' : 'HVK → JB', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : (N_AIO <= 2 ? 'HVK → JB n.t.b. (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' · gG ' + VKAB.gG)) + '</span>')
-      + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO' + (PEM === 'aio' ? ' + 1×35 gn/ge' : '')))
-      + r('PE', PEM === 'door' ? '240 mm² doorgelust langs ' + NR : 'per AIO mee met de voeding')
+      + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO'))
+      + r('PE', PEM === 'door' ? '240 mm² doorgelust' : (NO_JB ? 'scherm voedingskabel' : '1×35 mm² per AIO'))
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
     const bj = document.getElementById('bJbx'); if(bj) bj.addEventListener('click', () => { const u = new URL(location.href);
       if(N_AIO === 3 && !BF){ if(NO_JB) u.searchParams.delete('nojb'); else u.searchParams.set('nojb', '1'); u.searchParams.delete('jbx'); }
