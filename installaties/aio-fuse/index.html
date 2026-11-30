@@ -244,7 +244,8 @@ const XA = i => i*AW;
 const KXW = XA(0) - AW/2 - 0.05 - KD/2, KZW = AZ;                                       // junction box 90° gedraaid tegen de zijkant van #1, deuren naar buiten (-x)
 const BF = false;                                                                    // vast uitgangspunt: gebiedseigen grond, Sww 1,5 K·m/W (zie Kabelberekening)
 const JBX = (() => { try{ return new URLSearchParams(location.search).get('jbx') === '1'; }catch(_){ return false; } })();   // junction box geforceerd bij 1–2 AIO's (knop)
-const NO_JB = !JBX && N_AIO <= (BF ? 3 : 2);                                                                    // 1–3 AIO's: geen junction box, per AIO een YMvK 4×70 (1–2) / 4×95 (3) rechtstreeks vanuit de HVK (≤ 30 m, backfill ρ 1 K·m/W)
+const NOJB3 = (() => { try{ return new URLSearchParams(location.search).get('nojb') === '1'; }catch(_){ return false; } })();   // 3 AIO's zonder junction box (knop)
+const NO_JB = !JBX && (N_AIO <= (BF ? 3 : 2) || (N_AIO === 3 && NOJB3));                                                                    // 1–3 AIO's: geen junction box, per AIO een YMvK 4×70 (1–2) / 4×95 (3) rechtstreeks vanuit de HVK (≤ 30 m, backfill ρ 1 K·m/W)
 const AIOKAB = N_AIO <= (BF ? 2 : 1) ? {txt: 'YMvK 4×70 mm²', rm: 0.21, ra: 0.075, mm: 70} : {txt: 'YMvK 4×95 mm²', rm: 0.24, ra: 0.085, mm: 95};
 // voeding HVK → junction box (30 m, D2): 3 AIO's 2 × 4×185/95 gG 630 · 4 AIO's 3 × 4×185/95 gG 800 · 5 AIO's 3 × 4×240/120 gG 1000 (met backfill; zonder backfill nog door te rekenen)
 const VKAB = N_AIO >= 5 ? (BF ? {n: 3, txt: 'YMvKas 4×240/120', rm: 0.33, ra: 0.105, gG: 1000} : {n: 4, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 1000}) : N_AIO === 4 ? {n: 3, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 800} : {n: 2, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 630};   // Sww 1,5: bij 5 AIO 4 × 4×185/95 (3 × 240 haalt 1000 A niet)
@@ -2153,7 +2154,7 @@ const ZN = {x0: SX0 - 7.0 - (NO_JB ? 0 : 7.0), x1: SXE + 7.85 + 7.0, z0: AZ - AD
   kaart.innerHTML = '<b>Maatvoering (mm) — l × b × h</b><table style="border-collapse:collapse;margin-top:4px"><tr style="color:#6b7680"><td style="padding-right:12px"></td><td style="padding-right:10px">l</td><td style="padding-right:10px">b</td><td style="padding-right:10px">h</td><td></td></tr>'
     + rij('AIO (per stuk)', 1020, 1420, 2470, 'kast 1000 × 1420 × 2250 op base 220')
     + rij(N_AIO + ' × AIO', N_AIO*1020, 1420, 2470, '')
-    + (NO_JB ? rij('Junction box', '–', '–', '–', 'niet nodig bij ' + (BF ? '1–3' : '1–2') + ' AIO\'s (rechtstreeks vanuit de HVK)') : rij('Junction box', 1400, 375, 1570, 'plint 220 + romp 1315 + kap 35'))
+    + (NO_JB ? rij('Junction box', '–', '–', '–', 'niet toegepast: ' + N_AIO + ' AIO\'s rechtstreeks vanuit de HVK') : rij('Junction box', 1400, 375, 1570, 'plint 220 + romp 1315 + kap 35'))
     + rij('EMS-kast', 785, 472, 1390, 'Pegeo KVSP1-413')
     + rij('Stelconrij', mm(PL_TOT), 2000, 140, PLW.map(w => mm(w)).join(' + '))
     + rij('Vrije zone', mm(ZN.x1 - ZN.x0), mm(ZN.z1 - ZN.z0), '', (NO_JB ? '700 rondom (na deurzwaai EMS)' : '700 rondom (na deurzwaai JB/EMS)') + ' · achter 1000 · voor 1650')
@@ -2354,11 +2355,14 @@ const VIEWS = {
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
       + r('Stroom', N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A')
-      + r('JB', (NO_JB ? 'nee' : 'ja') + (N_AIO <= (BF ? 3 : 2) ? ' <span class="knoprij" style="display:inline-flex;margin-left:6px"><button id="bJbx" style="padding:2px 8px">' + (JBX ? 'JB verwijderen' : '+ junction box') + '</button></span>' : ''))
+      + r('JB', (NO_JB ? 'nee' : 'ja') + (N_AIO <= 3 ? ' <span class="knoprij" style="display:inline-flex;margin-left:6px"><button id="bJbx" style="padding:2px 8px">' + (NO_JB ? '+ junction box' : 'JB verwijderen') + '</button></span>' : ''))
       + r('Voeding', NO_JB ? N_AIO + ' × ' + AIOKAB.txt + ' (gG 200) uit HVK' : (N_AIO <= 2 ? 'HVK → JB nog doorrekenen (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ') naar JB'))
       + (NO_JB ? '' : r('JB → AIO', '4 × 1×70 mm² per AIO'))
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
-    const bj = document.getElementById('bJbx'); if(bj) bj.addEventListener('click', () => { const u = new URL(location.href); if(JBX) u.searchParams.delete('jbx'); else u.searchParams.set('jbx', '1'); location.href = u.toString(); }); }
+    const bj = document.getElementById('bJbx'); if(bj) bj.addEventListener('click', () => { const u = new URL(location.href);
+      if(N_AIO === 3 && !BF){ if(NO_JB) u.searchParams.delete('nojb'); else u.searchParams.set('nojb', '1'); u.searchParams.delete('jbx'); }
+      else if(JBX) u.searchParams.delete('jbx'); else u.searchParams.set('jbx', '1');
+      location.href = u.toString(); }); }
   const h = document.getElementById('titel'); if(h) h.innerHTML = h.innerHTML.replace('AIO 5 ×', 'AIO ' + N_AIO + ' ×');
   document.querySelectorAll('.nAio').forEach(e => e.textContent = N_AIO); document.querySelectorAll('.nSlave').forEach(e => e.textContent = N_AIO > 1 ? ', #2..#' + N_AIO + ' slave' : '');
   document.title = document.title.replace('AIO 5 ×', 'AIO ' + N_AIO + ' ×'); }
@@ -2562,7 +2566,7 @@ document.getElementById('b2D').addEventListener('click', () => TEKEN2D.open());
          aio: {1: {k: 'YMvK 4×70', gG: 200, Ib: 180, Iz: 282, du: 0.80, Ik: 6.7}, 2: {k: 'YMvK 4×70 (2 ketens)', gG: 200, Ib: 180, Iz: 223, du: 0.80}, 3: {k: 'YMvK 4×95 (3 ketens)', gG: 200, Ib: 180, Iz: 231, du: 0.58, Ik: 7.6}}},
     // Sww 1,5 K·m/W (gebiedseigen grond, cs 1,28)
     gr: {feed: {3: {k: '2 × YMvKas 4×185/95', gG: 630, Ib: 540, Iz: 655, est: true}, 4: {k: '3 × YMvKas 4×185/95', gG: 800, Ib: 720, Iz: 846, est: true}, 5: {k: '4 × YMvKas 4×185/95', gG: 1000, Ib: 900, Iz: 1028, est: true}},
-         aio: {1: {k: 'YMvK 4×70', gG: 200, Ib: 180, Iz: 241, du: 0.80, Ik: 6.69, t: 0.007}, 2: {k: 'YMvK 4×95 (2 ketens)', gG: 200, Ib: 180, Iz: 229, du: 0.58, Ik: 7.63, t: 0.005}}}};
+         aio: {1: {k: 'YMvK 4×70', gG: 200, Ib: 180, Iz: 241, du: 0.80, Ik: 6.69, t: 0.007}, 2: {k: 'YMvK 4×95 (2 ketens)', gG: 200, Ib: 180, Iz: 229, du: 0.58, Ik: 7.63, t: 0.005}, 3: {k: 'YMvK 4×95 (3 ketens)', gG: 200, Ib: 180, du: 0.58, pending: true}}}};
   const set = BF ? KB.bf : KB.gr, f = (v, d, e) => v === undefined ? '<span style="color:#9aa">–</span>' : (typeof v === 'number' ? v.toLocaleString('nl-NL', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}) : v) + (e || '');
   const rij = (wat, r) => { const ok = r && r.Ib <= r.gG && r.gG <= r.Iz;
     return `<tr><td>${wat}</td><td><b>${r ? r.k : '–'}</b></td><td>${r ? 'gG ' + r.gG : '–'}</td><td>${f(r && r.Ib, 0, ' A')}</td><td>${f(r && r.Iz, 0, ' A')}${r && r.est ? '*' : ''}</td><td>${r && r.Iz ? Math.round(r.Ib/r.Iz*100) + ' %' : '–'}</td><td>${f(r && r.du, 2, ' %')}</td><td>${f(r && r.Ik, 1, ' kA')}</td><td>${f(r && r.t, 3, ' s')}</td>
