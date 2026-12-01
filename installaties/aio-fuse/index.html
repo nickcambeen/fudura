@@ -1793,11 +1793,11 @@ function grondRoute(s, a, kn){
     cyl(KAB, 0.32, PL_H + 3.2, mb, gx, (PL_H - 3.2)/2, zB + 0.15, null, 14);
     box(KAB, 0.9, 0.06, (AZ - AD/2) - (-PL/2) + 0.2, alu, gx, PL_H + 0.42, ((AZ - AD/2) + (-PL/2))/2, false);
     return {gx, zg, zr, yb, x0, zB}; }
-  // met JB (AIO #4/#5): door de grond langs de voorzijde naar de EMS-kant, aan de plaatrand omhoog (mantelbuis), over de plaat en via de open kopse kant de skid in
-  const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.9 + (kn - 3)*0.75, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = PL/2 + 1.2 + (kn - 3)*0.6;
-  cyl(KAB, 0.32, PL_H + 3.2, mb, xu, (PL_H - 3.2)/2, zf, null, 14);                                  // mantelbuis Ø63 langs de voorrand van de plaat
-  box(KAB, 0.9, 0.06, zf - zc + 0.4, alu, xu, PL_H + 0.42, (zf + zc)/2, false);                     // afdekkap over de plaat naar de goot
-  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×70 mm² vanuit de JB door de grond, aan de EMS-zijde via de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl + 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
+  // met JB (AIO #4/#5): door de grond langs de voorzijde naar de EMS-kant, recht omhoog door een boorgat in de stelconplaat vóór de goot, via de open kopse kant de skid in
+  const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.45, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = PL/2 + 1.2 + (kn - 3)*0.6;
+  cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18);                // kernboring Ø60 in de stelconplaat
+  cyl(KAB, 0.33, 0.04, M(0x6f7273, {roughness: 0.9}), xu, PL_H + 0.02, zc, null, 18);                 // rand / afdichting
+  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×70 mm² vanuit de JB door de grond, aan de EMS-zijde door een boorgat in de stelconplaat, via de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl + 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
   return {gx, zg, zr, yb, x0, zB, xs, xu, zf, zc, zl};
 }
 { const s3 = SLOTS.find(q => q.t === 'SL3'), De = 2*(NO_JB ? AIOKAB.rm : VKAB.rm), nC = NO_JB ? N_AIO : VKAB.n, lane = c => s3.x + (c - (nC - 1)/2)*2*De;   // sleuf vooraf vastleggen (SL2-velden #1/#2 komen vóór de SL3)
@@ -1908,8 +1908,8 @@ SLOTS.forEach(s => {
       if(NO_JB){ const xg = GR.gx + off*0.6, zb = GR.zB + 0.15, ys = PL_H + 0.3, zs = AZ - AD/2;     // achterlangs: grond → mantelbuis omhoog → over de plaat → open achterzijde skid → onder de AC-invoer omhoog
         pts = [...begin, V(P.x, GR.yb, P.z), V(P.x, GR.yb, zb - 1.0), V(xg - 1.2, GR.yb, zb - 1.0), V(xg, GR.yb, zb),
           V(xg, -0.4, zb), V(xg, ys, zb), V(xg, ys, zs + 0.3), V(xg, ys, zs + 1.4), V(g.x + off*0.6, ys + 0.1, g.z - 1.0), V(g.x, PL_H + 0.9, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; }
-      else { const hj = PL_H + dyB, zc2 = GR.zc + dz, zl = GR.zl + j*0.12, xu = GR.xu + off*0.5;     // EMS-zijde: grond voorlangs → mantelbuis aan de plaatrand → over de plaat → kopse kant skid → goot → onder de AC-invoer omhoog
-        pts = [...begin, V(P.x, GR.yb, P.z), V(P.x, GR.yb, zl), V(xu - 1.4, GR.yb, zl), V(xu, GR.yb, GR.zf + 0.4), V(xu, -0.4, GR.zf), V(xu, PL_H + 0.35, GR.zf), V(xu, PL_H + 0.35, zc2 + 0.3),
+      else { const hj = PL_H + dyB, zc2 = GR.zc + dz, zl = GR.zl + j*0.12, xu = GR.xu + off*0.35;     // EMS-zijde: grond voorlangs → mantelbuis aan de plaatrand → over de plaat → kopse kant skid → goot → onder de AC-invoer omhoog
+        pts = [...begin, V(P.x, GR.yb, P.z), V(P.x, GR.yb, zl), V(xu - 1.4, GR.yb, zl), V(xu, GR.yb, zl), V(xu, GR.yb, zc2), V(xu, -0.4, zc2), V(xu, PL_H + 0.2, zc2),
           V(GR.xs + 0.25, hj, zc2), V(g.x + 1.8, hj, zc2), V(g.x + 0.25, hj, zc2), V(g.x, hj + 0.25, zc2), V(g.x, PL_H + 1.9, zc2), V(g.x, PL_H + 2.06, zc2 + (g.z - zc2)*0.15), V(g.x, PL_H + 2.06, g.z - (g.z - zc2)*0.15), V(g.x, SKY + 0.05, g.z), V(g.x, SKY + 0.3, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; } }
     const k = kabel(KAB, pts, RR, ader[f], 0.5, 8); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
   // aderlabels (wit) net onder de strook
