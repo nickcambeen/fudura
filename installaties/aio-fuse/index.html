@@ -2038,6 +2038,10 @@ let PE_GOOT = null;
     start = [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(xm, e.y, zm - 0.8), V(xm, e.y, zm), V(xm, -0.4, zm), V(xm, yH, zm + 0.1), V(xm, yH, zm + 0.6), V(xm, yH, zG + 0.3), V(xm + 0.4, yH, zG)];
   }
   goot(gx0, xe + 0.3, zG, zG);                                                                      // kabelgoot achter de rij
+  { const xv = gx0 + 0.2, l = V(xv, yH + 0.05, zG + 0.25);                                         // vereffening goot: 16 mm² gn/ge van de hoofdaardingskabel naar de aardklem (M6) op de gootwand; OBO Magic-koppelingen houden de goot doorgaand geleidend
+    cyl(KAB, 0.06, 0.08, matZink, xv, PL_H + 0.3, zG + 0.47, 'z', 6);
+    tip(kabel(KAB, [V(xv + 0.3, yH, zG), V(xv + 0.1, yH + 0.05, zG + 0.15), l, V(xv, PL_H + 0.3, zG + 0.44)], 0.04, ader.PE, 0.1, 6), 'Vereffening kabelgoot: 16 mm² gn/ge · hoofdaardingskabel → aardklem gootwand (OBO Magic-koppelingen zijn doorgaand geleidend)');
+    box(KAB, 0.18, 0.16, 0.18, matZink, xv + 0.3, yH, zG); }
   PE_GOOT = {x: gx0, y: yH, z: zG};
   if(N_AIO === 1){ const l = tak(0); if(start) tip(kabel(KAB, [...start, V(l.x, yH, zG)], rT, ader.PE, 0.3, 8), 'Aardingskabel 50 mm² gn/ge in de kabelgoot · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → aardpunt achter kast #1 (Delta: enkele kast ≥ 50 mm²)'); }
   else { for(let i = 0; i < N_AIO; i++) tak(i);
