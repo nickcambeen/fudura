@@ -1785,11 +1785,12 @@ function grondRoute(s, a, kn){
   const DSP = {x: XA(kn) - AW/2 + 0.1 + 5.98, z: AZ + AD/2 - 2.21}; if(NO_JB){ gx = DSP.x; zg = DSP.z; }   // Delta fig. 5-3: AC-uitvoer kast hart 598 mm vanaf linkerzijde kast (608 vanaf base), 221 mm achter de voorkant
   const zr = zg - 1.6 - (NO_JB ? kn - 3 : kn)*1.3, yb = -3.4, P = W(V(s.x, -0.6, zF1)), x0 = P.x + 3.0;
   if(!NO_JB){ box(K, 1.5, PL_H + 0.04, 1.3, matSpar, s.x, PL_H/2, zF1, false); box(K, 1.8, 0.04, 1.6, M(0x6f7273, {roughness: 0.9}), s.x, PL_H + 0.01, zF1, false); }   // sparing onder de JB-strook (alleen met JB)
-  let kp = PLX.findIndex((x, k) => gx >= x - PLW[k]/2 && gx < x + PLW[k]/2); if(kp < 0) kp = gx < PX0 ? 0 : N_PL - 1; const pl = PLATEN[kp];
-  box(pl, 1.6, PL_H + 0.04, 1.6, matSpar, gx - XP(kp), PL_H/2, zg, false); box(pl, 1.9, 0.04, 1.9, M(0x6f7273, {roughness: 0.9}), gx - XP(kp), PL_H + 0.01, zg, false);
-  box(BASES[kn], 1.5, 0.02, 1.5, matSpar, gx - XA(kn), 0.075, zg - AZ, false);
-  const t = sprite('AIO #' + (kn + 1) + (NO_JB ? ': ' + AIOKAB.txt + ' rechtstreeks vanuit de HVK, door de skid geboord' : ': 4 × 1×70 mm² direct door de grond (skid vol)'), V((x0 + gx)/2, -1.5, zr), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
-  return {gx, zg, zr, yb, x0};
+  // geen sparing in plaat of base: door de grond naar de ACHTERKANT van de rij, langs de plaatrand omhoog (mantelbuis), over de plaat en via de open achterzijde de skid in → niet boren
+  const zB = -PL/2 - 0.7 - (NO_JB ? kn : kn)*0.3;
+  const t = sprite('AIO #' + (kn + 1) + ': ' + (NO_JB ? AIOKAB.txt + ' vanuit de HVK' : '4 × 1×70 mm² vanuit de JB') + ' door de grond, achterlangs de skid in (niet boren)', V(gx, -1.5, zB - 1.2), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
+  { const mb = M(0x9aa1a6, {roughness: 0.6}); cyl(KAB, 0.32, PL_H + 3.2, mb, gx, (PL_H - 3.2)/2, zB + 0.15, null, 14);    // mantelbuis Ø63 langs de achterrand van de plaat
+    box(KAB, 0.9, 0.06, (AZ - AD/2) - (-PL/2) + 0.2, M(0xb9bec2, {metalness: 0.6, roughness: 0.4}), gx, PL_H + 0.42, ((AZ - AD/2) + (-PL/2))/2, false); }   // afdekkap over de plaat achter de skid
+  return {gx, zg, zr, yb, x0, zB};
 }
 { const s3 = SLOTS.find(q => q.t === 'SL3'), De = 2*(NO_JB ? AIOKAB.rm : VKAB.rm), nC = NO_JB ? N_AIO : VKAB.n, lane = c => s3.x + (c - (nC - 1)/2)*2*De;   // sleuf vooraf vastleggen (SL2-velden #1/#2 komen vóór de SL3)
   Object.assign(TRENCH, {lane, x0: lane(0) - De/2, x1: lane(nC - 1) + De/2, yT: -6.0, z0: Math.max(KD/2 + 1.2, KXW - PX0 + 0.6), z1: HVK.hz - 34.2});
@@ -1896,8 +1897,9 @@ SLOTS.forEach(s => {
       if(NO_JB){ const H2 = HVK.sl2(kn + 1), hp = f === 'N' ? H2.nul : H2.fase[{L1: 0, L2: 1, L3: 2}[f]], xo = H2.onder.x + (j - 1.5)*0.12, hz = HVK.hz, yT = TRENCH.yT, xL = TRENCH.x0 + 0.4 + kn*1.3 + j*0.24;
         begin = [hp, V(hp.x, hp.y - 0.4, hp.z), V(xo, H2.onder.y, H2.onder.z), V(xo, HVK.P - 0.2, H2.onder.z), V(xo, -1.2, H2.onder.z), V(xo, yT, hz - 6.0), V(xL, yT, hz - 9.8), V(xL, yT, 3.2), V(x, yT, z)].map(W); }
       else begin = [...kop, V(x, KS + 0.1, z), V(x, PL_H + 0.3, z), V(x, -0.6, z)].map(W);
-      pts = [...begin, V(P.x, GR.yb, P.z), V(GR.x0, GR.yb, GR.zr + off), V(GR.gx - 2.6, GR.yb, GR.zr + off),
-        V(GR.gx + off, GR.yb, GR.zg), V(GR.gx + off, -0.4, GR.zg), V(g.x, PL_H + 0.6, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; }
+      const xg = GR.gx + off*0.6, zb = GR.zB + 0.15, ys = PL_H + 0.3, zs = AZ - AD/2;              // achterlangs: grond → mantelbuis omhoog → over de plaat → open achterzijde skid → onder de AC-invoer omhoog
+      pts = [...begin, V(P.x, GR.yb, P.z), V(P.x + (NO_JB ? 0 : 1.2), GR.yb, zb - 1.0), V(xg - 1.2, GR.yb, zb - 1.0), V(xg, GR.yb, zb),
+        V(xg, -0.4, zb), V(xg, ys, zb), V(xg, ys, zs + 0.3), V(xg, ys, zs + 1.4), V(g.x + off*0.6, ys + 0.1, g.z - 1.0), V(g.x, PL_H + 0.9, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; }
     const k = kabel(KAB, pts, RR, ader[f], 0.5, 8); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
   // aderlabels (wit) net onder de strook
   ['L1', 'L2', 'L3'].forEach((f, p) => { const e = s.fase[p][0]; KABDEEL.push(cyl(K, R95 + 0.015, 0.2, M(0xf4f4f0), e.x, e.y - 0.9, zF1, null, 12)); });
