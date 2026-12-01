@@ -546,8 +546,8 @@ function bouwBase(i){
     box(G, t, H, zw0 + D/2, matBase, x, H/2, (-D/2 + zw0)/2);
     box(G, t, 0.18, zw1 - zw0, matBase, x, H - 0.09, (zw0 + zw1)/2); box(G, t, 0.12, zw1 - zw0, matBase, x, 0.06, (zw0 + zw1)/2); }
   // afdekplaat op het kabelvenster aan de buitenste kopse kant (laatste base; aan de JB-kant komen de kabels binnen)
-  if(i === N_AIO - 1){ tip(box(G, 0.04, H - 0.1, zw1 - zw0 + 0.3, matBase, W/2 + 0.03, H/2, (zw0 + zw1)/2), 'Cover plate Delta (rear side ②, handleiding § 5.9 fig. 5-56) · meegeleverd in de cover plate kit · 4 × M5, 5 ± 0,5 N·m · gaten voor de kabels door de installateur geboord, met wartels (dicht tegen dieren en vocht)');
-    for(const y of [0.25, H - 0.25]) for(const z of [zw0 + 0.15, zw1 - 0.15]) cyl(G, 0.06, 0.04, matZink, W/2 + 0.06, y, z, 'x', 6); }   // 4 × M5
+  if(i === N_AIO - 1){ tip(box(G, 0.05, H - 0.16, zw1 - zw0 + 0.4, M(0xd6d9d8, {roughness: 0.5, metalness: 0.2}), W/2 + 0.045, H/2, (zw0 + zw1)/2), 'Cover plate Delta (rear side ②, handleiding § 5.9 fig. 5-56) · meegeleverd in de cover plate kit · 4 × M5, 5 ± 0,5 N·m · gaten voor de kabels door de installateur geboord, met wartels (dicht tegen dieren en vocht)');
+    for(const y of [0.25, H - 0.25]) for(const z of [zw0 + 0.05, zw1 - 0.05]) cyl(G, 0.07, 0.05, matZink, W/2 + 0.08, y, z, 'x', 6); }   // 4 × M5
   // bovenflenzen rondom en twee dwarsliggers (fig. 5-13)
   for(const s of [-1, 1]){ box(G, W, 0.06, 0.6, matBaseD, 0, H - 0.03, s*(D/2 - 0.3)); box(G, 0.6, 0.06, D, matBaseD, s*(W/2 - 0.3), H - 0.03, 0); }
   for(const z of [-3.4, 1.2]) { box(G, W - 0.2, 0.6, 0.6, matBaseD, 0, H - 0.3, z); }
@@ -2149,6 +2149,7 @@ const EMSV = (function(){
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
   const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3, xK = XA(N_AIO - 1) + AW/2 + 0.35;
   if(!NO_JB || PAD230){ const xs = XA(N_AIO - 1) + AW/2 + 0.05; wartel(K2, xs, PL_H + 0.3, zKan(4), 0.065, '230 V YMvK 3G2,5 naar de EMS-kast'); }
+  { const t = sprite('Delta cover plate (rear side ②, kit meegeleverd) · 4 × M5 · kabels via wartels', V(XA(N_AIO - 1) + AW/2 + 1.2, SKY + 1.2, zKan(3)), 0.45, '#555'); scene.add(t); LABELS.push(t); }
   wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.3, zKan(KAN_DATA) + 0.16, 0.07, 'CAT 6A HVK → EMS-kast'); wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.4, zKan(KAN_DATA), 0.07, 'CAT 6A EMS-kast → AIO #1');
   const kb = z => cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14);   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate
   if(DATA_HVK_PTS.length){ const p = DATA_HVK_PTS[DATA_HVK_PTS.length - 1], d2 = V(dO.x - 0.35, dO.y, dO.z), z1 = zcD + 0.16;
