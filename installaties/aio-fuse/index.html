@@ -1786,20 +1786,20 @@ const matMantel = M(0xe06a1a, {roughness: 0.6, transparent: true, opacity: 0.45,
 function grondRoute(s, a, kn){
   let gs = ['L1', 'L2', 'L3', 'N'].map(f => a.gat[f]), gx = gs.reduce((q, g) => q + g.x, 0)/4, zg = gs.reduce((q, g) => q + g.z, 0)/4;
   const DSP = {x: XA(kn) - AW/2 + 0.1 + 5.98, z: AZ + AD/2 - 2.21}; if(NO_JB){ gx = DSP.x; zg = DSP.z; }   // Delta fig. 5-3: AC-uitvoer kast hart 598 mm vanaf linkerzijde kast (608 vanaf base), 221 mm achter de voorkant
-  const zr = zg - 1.6 - (NO_JB ? kn - 3 : kn)*1.3, yb = -3.4, P = W(V(s.x, -0.6, zF1)), x0 = P.x + 3.0;
+  const zr = zg - 1.6 - (NO_JB ? kn - 3 : kn)*1.3, yb = -5.6, P = W(V(s.x, -0.6, zF1))   /* singles ≥ 0,5 m onder maaiveld (bovenkant kabel): geen extra mechanische bescherming nodig */, x0 = P.x + 3.0;
   if(!NO_JB){ box(K, 1.5, PL_H + 0.04, 1.3, matSpar, s.x, PL_H/2, zF1, false); box(K, 1.8, 0.04, 1.6, M(0x6f7273, {roughness: 0.9}), s.x, PL_H + 0.01, zF1, false); }   // sparing onder de FUSE-strook (alleen met FUSE)
   // geen sparing in plaat of base: door de grond naar de ACHTERKANT van de rij, langs de plaatrand omhoog (mantelbuis), over de plaat en via de open achterzijde de skid in → niet boren
   const zB = -PL/2 - 0.7 - kn*0.3, mb = M(0x9aa1a6, {roughness: 0.6}), alu = M(0xb9bec2, {metalness: 0.6, roughness: 0.4});
   if(NO_JB){                                                                                        // zonder FUSE: achterlangs de skid in
     const t = sprite('AIO #' + (kn + 1) + ': ' + AIOKAB.txt + ' vanuit de HVK door de grond, achterlangs de skid in (niet boren)', V(gx, -1.5, zB - 1.2), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
-    cyl(KAB, 0.32, PL_H + 3.2, mb, gx, (PL_H - 3.2)/2, zB + 0.15, null, 14);
+    cyl(KAB, 0.32, PL_H + 5.4, mb, gx, (PL_H - 5.4)/2, zB + 0.15, null, 14);
     box(KAB, 0.9, 0.06, (AZ - AD/2) - (-PL/2) + 0.2, alu, gx, PL_H + 0.42, ((AZ - AD/2) + (-PL/2))/2, false);
     return {gx, zg, zr, yb, x0, zB}; }
   // met FUSE (AIO #4/#5): door de grond langs de voorzijde naar de EMS-kant, recht omhoog door een boorgat in de stelconplaat vóór de goot, via de open kopse kant de skid in
   const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.45, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = -PL/2 - 1.2 - (kn - 3)*0.6;   // achter de rij langs: geen kruising met de voeding/data aan de voorzijde
   cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18);                // kernboring Ø60 in de stelconplaat
   cyl(KAB, 0.33, 0.04, M(0x6f7273, {roughness: 0.9}), xu, PL_H + 0.02, zc, null, 18);                 // rand / afdichting
-  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×95 mm² SS (super soepel) klasse 5 vanuit de FUSE door de grond achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via wartels in de Delta cover plate aan de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
+  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×95 mm² SS (super soepel) klasse 5 vanuit de FUSE door de grond (≥ 0,5 m diep, dan geen mechanische bescherming nodig) achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via wartels in de Delta cover plate aan de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
   return {gx, zg, zr, yb, x0, zB, xs, xu, zf, zc, zl};
 }
 { const s3 = SLOTS.find(q => q.t === 'SL3'), De = 2*(NO_JB ? AIOKAB.rm : VKAB.rm), nC = NO_JB ? N_AIO : VKAB.n, lane = c => s3.x + (c - (nC - 1)/2)*2*De;   // sleuf vooraf vastleggen (SL2-velden #1/#2 komen vóór de SL3)
