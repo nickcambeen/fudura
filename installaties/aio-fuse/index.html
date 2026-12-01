@@ -2018,16 +2018,13 @@ let PE_GOOT = null;
 { const rT = 0.075, yRun = PL_H + 1.2, zR = AZ - AD/2 - 0.1, zF = AZ + AD/2 + 0.1;
   const pad = (i, kant, sx) => V(XA(i) + (sx || -1)*4.62, SKY + 0.45, kant < 0 ? AZ - AD/2 - 0.12 : AZ + AD/2 + 0.12);
   const klem = (x, z) => box(KAB, 0.16, 0.22, 0.08, matZink, x, yRun, z + Math.sign(z - AZ)*0.04, false);          // zadelklem op de skidwand
-  const lus = (kant, start, naam) => { const z = kant < 0 ? zR : zF, dir = kant < 0 ? '-z' : '+z', uit = kant < 0 ? -1 : 1;
-    let pts = start;
-    for(let i = 0; i < N_AIO; i++){ const p = pad(i, kant), lIn = ringLug(KAB, p, dir, 1.0);
-      tip(kabel(KAB, [...pts, V(lIn.x - 0.6, yRun, z), V(lIn.x, yRun + 0.3, z), V(lIn.x, lIn.y - 0.25, lIn.z), lIn], rT, ader.PE, 0.15, 8),
-        'Aarding ' + naam + ' · 50 mm² gn/ge · ' + (i === 0 ? (NO_JB ? (kant < 0 ? 'PE vanuit de HVK' : 'rondom de kopse kant (ring)') : 'PE-rail FUSE (gat in de plint)') : 'kast #' + i) + ' → aardpunt ' + naam + ' kast #' + (i + 1) + ' (M8, 25 N·m)');
-      if(i === N_AIO - 1) break;
-      const p2 = p.clone().add(V(0, 0, uit*0.06)), lUit = ringLug(KAB, p2, dir, 1.0);                       // tweede kabelschoen op dezelfde bout: doorlussen
-      pts = [lUit, V(lUit.x, lUit.y - 0.25, lUit.z), V(lUit.x + 0.1, yRun + 0.3, z), V(lUit.x + 0.6, yRun, z)];
-      klem((XA(i) + XA(i + 1))/2, z); }
-    for(let i = 0; i < N_AIO; i++) klem(XA(i) + 1.5, z); };
+  const lus = (kant, start, naam) => { const z = kant < 0 ? zR : zF, dir = kant < 0 ? '-z' : '+z';
+    const l0 = ringLug(KAB, pad(0, kant, -1), dir, 1.0);                                                  // vanaf de PE-rail / HVK naar het linker aardpunt van kast #1
+    tip(kabel(KAB, [...start, V(l0.x - 0.6, yRun, z), V(l0.x, yRun + 0.3, z), V(l0.x, l0.y - 0.25, l0.z), l0], rT, ader.PE, 0.15, 8),
+      'Aarding ' + naam + ' · 50 mm² gn/ge · ' + (NO_JB ? (kant < 0 ? 'PE vanuit de HVK' : 'rondom de kopse kant (ring)') : 'PE-rail FUSE (gat in de plint)') + ' → linker aardpunt ' + naam + ' kast #1 (M8, 25 N·m)');
+    if(start.length > 2) klem((start[start.length - 1].x + l0.x)/2, z);
+    for(let i = 0; i < N_AIO - 1; i++){ const a = ringLug(KAB, pad(i, kant, 1), dir, 1.0), b = ringLug(KAB, pad(i + 1, kant, -1), dir, 1.0), yd = Math.min(a.y, b.y) - 0.35;   // korte brug: rechter aardpunt kast #i → linker aardpunt kast #i+1
+      tip(kabel(KAB, [a, V(a.x, a.y - 0.2, a.z), V(a.x + 0.15, yd, a.z), V(b.x - 0.15, yd, b.z), V(b.x, b.y - 0.2, b.z), b], rT, ader.PE, 0.1, 8), 'Aarding ' + naam + ' · 50 mm² gn/ge · brug rechter aardpunt kast #' + (i + 1) + ' → linker aardpunt kast #' + (i + 2) + ' (M8, 25 N·m)'); } };
   let startR = null, startF = null;
   if(!NO_JB){
     const yh = KS - 0.6, gat = xl => { cyl(KG, 0.22, 0.56, M(0x111214, {roughness: 0.8}), xl, yh, zF2, 'x', 16); cyl(KG, 0.26, 0.03, M(0x2a2d30), xl + Math.sign(xl)*0.29, yh, zF2, 'x', 16); };   // geboord gat + doorvoertule
@@ -2052,7 +2049,7 @@ let PE_GOOT = null;
     const k = V(XA(N_AIO - 1) + AW/2 + 0.55, PL_H + 1.4, zKan(5) + 0.3);
     cyl(KAB, 0.05, 0.06, matZink, k.x, k.y, k.z + 0.03, 'z', 6);
     tip(kabel(KAB, [l, V(l.x, l.y - 0.25, l.z), V(l.x + 0.3, yRun + 0.2, zF), V(k.x - 0.2, yRun + 0.2, zF), V(k.x, k.y, k.z + 0.1)], 0.04, ader.PE, 0.12, 8), 'Vereffening afdekkap kopse kant: 16 mm² gn/ge · vrije aardbout rechtsvoor kast #' + N_AIO + ' → aardbout M6 op de kap'); }
-  const t = sprite('aarding (keuze IV\'er): 50 mm² gn/ge achter én voor langs de skids, per kast doorgelust op het aardpunt (M8, 25 N·m)' + (NO_JB ? ', ring om kast #1' : ', beide kanten via een gat in de plint rechtstreeks op de PE-rail FUSE') + ' · Ra < 4 Ω', V(XA((N_AIO - 1)/2), SKY + 1.5, zR - 2.0), 0.5, '#3fa34d'); scene.add(t); LABELS.push(t); }
+  const t = sprite('aarding (keuze IV\'er): 50 mm² gn/ge achter én voor doorgelust: korte bruggen tussen de aardpunten van naastgelegen kasten (M8, 25 N·m)' + (NO_JB ? ', ring om kast #1' : ', beide kanten via een gat in de plint rechtstreeks op de PE-rail FUSE') + ' · Ra < 4 Ω', V(XA((N_AIO - 1)/2), SKY + 1.5, zR - 2.0), 0.5, '#3fa34d'); scene.add(t); LABELS.push(t); }
 // vereffening behuizing FUSE kast (16 mm² gn/ge): PE-rail → aardbout romp (binnen, linkerzijwand) en RVS-plint; deuren met aardbanden
 { const xb = SLOTS[1].x + 0.6; railLug(xb, yPEr, 0.06, 'PE');
   // strak gelegd: beide aders recht omlaag van de rail, haaks naar de linkerwand, kabelschoenen hangend (persbus omlaag), geen diagonalen
