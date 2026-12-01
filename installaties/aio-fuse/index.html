@@ -1904,7 +1904,8 @@ SLOTS.forEach(s => {
     const kop = (f === 'N' || f === 'PE') ? [V(e.x, e.y, z0), V(e.x, yNr - 0.75, z0 + 0.05), V(x, yNr - 1.05, z)] : [V(e.x, e.y, z), V(e.x, e.y - 0.7, z), V(x, e.y - 1.25, z)];
     let pts;
     if(!grondR){ const hj = PL_H + dyB, zl = -1.2 + kn*0.3, xe = zc + dz;               // per bundel een eigen baan (z), aders gestapeld op skidhoogte → haaks, geen kruisingen
-      const lok = [...kop, V(x, KS + 0.1, z), V(x, hj, z), V(x, hj, zl), V(xe, hj, zl), V(xe, hj, -KD/2 - 0.3)];
+      const xi = Math.min(xe, KW/2 - 0.75);                                                          // binnen de plintdoorvoer blijven (zijpaneel 52 mm), buiten de plint pas naar de goot
+      const lok = [...kop, V(x, KS + 0.1, z), V(x, hj, z), V(x, hj, zl), V(xi, hj, zl), V(xi, hj, -KD/2 - 0.15), V(xe, hj, -KD/2 - 0.6)];
       pts = [...lok.map(W), V(XA(0) - AW/2 + 0.6, PL_H + dyB, zc + dz), V(g.x - 1.8, PL_H + dyB, zc + dz), V(g.x - 0.25, PL_H + dyB, zc + dz), V(g.x, PL_H + dyB + 0.25, zc + dz), V(g.x, PL_H + 1.9, zc + dz), V(g.x, PL_H + 2.06, zc + dz + (g.z - zc - dz)*0.15), V(g.x, PL_H + 2.06, g.z - (g.z - zc - dz)*0.15), V(g.x, SKY + 0.05, g.z), V(g.x, SKY - 0.0 + 0.3, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; }
     else { const off = (j - 1.5)*0.17, P = W(V(x, -0.6, z));                    // recht omlaag door de eigen sparing, in de mantelbuis, onder de eigen base omhoog
       let begin;
@@ -2063,7 +2064,8 @@ let PE_GOOT = null;
     const lR = ringLug(KG, V(-KW/2 + 0.12, KS + 1.6, KZ0 + 0.9), '+x'), lP = ringLug(KG, V(-KW/2 + 0.6, KS - 0.6, KD/2 - 0.42), '-z');
     cyl(KG, 0.032, 0.5, matZink, -KW/2 + 0.6, KS - 0.6, KD/2 - 0.2, 'z', 10);
     cyl(KG, 0.072, 0.05, matZink, -KW/2 + 0.6, KS - 0.6, KD/2 + 0.03, 'z', 6); cyl(KG, 0.032, 0.06, matZink, -KW/2 + 0.6, KS - 0.6, KD/2 + 0.07, 'z', 10);
-    kabel(KAB, [W(lR), W(V(-KW/2 + 0.3, KS + 0.9, KZ0 + 0.9)), W(V(-KW/2 + 0.35, KS - 0.1, KZ0 + 1.0)), W(V(-KW/2 + 0.6, KS - 1.2, KD/2 - 0.75)), W(V(lP.x, lP.y - 0.3, lP.z - 0.08)), W(lP)], 0.06, ader.PE, 0.2, 6); }
+    railLug(xb - 0.35, yPEr, 0.06, 'PE');                                                          // plint: eigen ader vanaf de PE-rail (geen Y op de rompbout)
+    kabel(KAB, [W(V(xb - 0.35, yPEr - 0.4, zF2)), W(V(xb - 0.35, KS + 0.3, zF2)), W(V(-KW/2 + 0.6, KS + 0.2, KD/2 - 0.75)), W(V(-KW/2 + 0.6, KS - 0.3, KD/2 - 0.6)), W(V(lP.x, lP.y - 0.3, lP.z - 0.08)), W(lP)], 0.06, ader.PE, 0.2, 6); }
   doors.filter(d => d.naam === 'junction box').forEach(d => { const sx = Math.sign(d.m.position.x) || 1, y = 2.2;                   // aardband 6 mm² met kabelschoenen: deurbout ↔ aardbout romp (vlak bij het scharnier)
     const a = V(-sx*0.55, y, -0.04), b = V(sx*0.12, y, -0.32);
     const la = ringLug(d.m, a, '-z', 0.8), lb = ringLug(d.m, b, '-z', 0.8);
