@@ -1999,10 +1999,13 @@ function ringLug(par, p, n, k){ k = k || 1; const g = new THREE.Group(); g.posit
 // per kast een aftakking ≥ 50 mm² op het aardpunt voor (M8, 25 N·m) met een C-perskoppeling op de hoofdaardingskabel; Ra < 4 Ω
 { const aard = (i, sx) => V(XA(i) + sx*4.62, SKY + 0.45, AZ + AD/2 + 0.12);
   const mmH = N_AIO >= 3 ? 240 : N_AIO === 2 ? 120 : 50, rH = N_AIO >= 3 ? 0.14 : N_AIO === 2 ? 0.11 : 0.075, rT = 0.075;
-  const yH = PL_H + 0.35, zH = AZ + AD/2 + 0.6, xs = aard(0, -1).x, xe = aard(N_AIO - 1, -1).x;
+  const yH = -6.0, zH = PL/2 + 0.6, xs = aard(0, -1).x, xe = aard(N_AIO - 1, -1).x;                        // hoofdaardingskabel ingegraven (−600 mm) vóór de stelconrij
   const tak = i => { const l = ringLug(KAB, aard(i, -1), '+z', 1.0);
-    tip(kabel(KAB, [l, V(l.x, l.y - 0.3, l.z + 0.06), V(l.x, yH + 0.3, zH - 0.08), V(l.x, yH, zH)], rT, ader.PE, 0.2, 8), 'Aftakking kast #' + (i + 1) + ': 50 mm² gn/ge · aardpunt voor, M8 25 N·m');
-    if(N_AIO > 1) box(KAB, 0.34, 0.3, 0.34, matZink, l.x, yH, zH); return l; };                       // C-perskoppeling
+    const zs = AZ + AD/2 + 0.08, zr = PL/2 + 0.18, yp = PL_H + 0.06;                                   // langs de skidvoorkant omlaag, onder een afdekstrip over de plaatrand, in een mantelbuis de grond in
+    tip(kabel(KAB, [l, V(l.x, l.y - 0.3, l.z + 0.02), V(l.x, SKY - 0.3, zs), V(l.x, yp + 0.1, zs), V(l.x, yp, zs + 0.3), V(l.x, yp, zr - 0.1), V(l.x, PL_H - 0.3, zr), V(l.x, yH + 0.4, zr), V(l.x, yH, zH - 0.15), V(l.x, yH, zH)], rT, ader.PE, 0.15, 8), 'Aftakking kast #' + (i + 1) + ': 50 mm² gn/ge · aardpunt voor M8 25 N·m → C-perskoppeling op de hoofdaardingskabel (ingegraven)');
+    const mb = M(0x9aa1a6, {roughness: 0.6}); box(KAB, 0.42, 0.06, (zr - zs), M(0xb9bec2, {metalness: 0.6, roughness: 0.4}), l.x, yp + 0.06, (zs + zr)/2);   // aluminium afdekstrip over de plaatrand
+    cyl(KAB, 0.16, PL_H + 3.5, mb, l.x, (PL_H - 3.5)/2, zr, null, 12);                                  // mantelbuis Ø32 langs de plaatrand de grond in
+    if(N_AIO > 1) box(KAB, 0.34, 0.3, 0.34, matZink, l.x, yH, zH); return l; };                       // C-perskoppeling (ingegraven, in krimpkous)
   let start;                                                                                        // waar de hoofdaardingskabel (of bij 1 kast de aftakking) begint
   if(!NO_JB){                                                                                       // aardbout op de plint (skid) van de junction box; intern kabel naar de PE-rail
     const zP = -KD/2 + 0.9, yP = PL_H + 1.1, uit = ringLug(KG, V(KW/2 + 0.02, yP, zP), '+x', 1.3);
@@ -2014,9 +2017,9 @@ function ringLug(par, p, n, k){ k = k || 1; const g = new THREE.Group(); g.posit
     const o = V(0.45, 0, 0.25), tr = PE_ROUTE.map(p => p.clone().add(o)), e = tr[tr.length - 1];
     start = [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(xs - 0.9, e.y, zH + 0.9), V(xs - 0.9, -0.4, zH + 0.6)];
   }
-  if(N_AIO === 1){ const l = tak(0); if(start) tip(kabel(KAB, [...start, V(xs - 0.6, yH, zH), V(l.x, yH, zH)], rT, ader.PE, 0.4, 8), 'Aardingskabel 50 mm² gn/ge · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → kast #1 (Delta: enkele kast ≥ 50 mm²)'); }
+  if(N_AIO === 1){ const l = tak(0); if(start) tip(kabel(KAB, [...start, V(xs - 0.9, -1.0, zH), V(xs - 0.6, yH, zH), V(l.x, yH, zH)], rT, ader.PE, 0.4, 8), 'Aardingskabel 50 mm² gn/ge · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → kast #1 (Delta: enkele kast ≥ 50 mm²)'); }
   else { for(let i = 0; i < N_AIO; i++) tak(i);
-    if(start) tip(kabel(KAB, [...start, V(xs - 0.7, yH, zH), V(xs, yH, zH), V(xe, yH, zH)], rH, ader.PE, 0.3, 8), 'Hoofdaardingskabel ' + mmH + ' mm² gn/ge · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → langs ' + NR + ' (Delta: ' + (N_AIO >= 3 ? '3–5 kasten ≥ 240' : '2 kasten ≥ 120') + ' mm²)'); }
+    if(start) tip(kabel(KAB, [...start, V(xs - 0.9, -1.0, zH), V(xs - 0.7, yH, zH), V(xs, yH, zH), V(xe, yH, zH)], rH, ader.PE, 0.3, 8), 'Hoofdaardingskabel ' + mmH + ' mm² gn/ge, ingegraven −600 mm · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → langs ' + NR + ' (Delta: ' + (N_AIO >= 3 ? '3–5 kasten ≥ 240' : '2 kasten ≥ 120') + ' mm²)'); }
   const t = sprite('aarding (Delta § 4.10.1): ' + (N_AIO > 1 ? 'hoofdaardingskabel ' + mmH + ' mm² langs de rij, ' : '') + 'per kast 50 mm² op het aardpunt (M8, 25 N·m) → ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB → PE-rail') + ' · Ra < 4 Ω', V(XA((N_AIO - 1)/2), SKY - 0.6, AZ + AD/2 + 2.4), 0.5, '#3fa34d'); scene.add(t); LABELS.push(t); }
 // vereffening behuizing junction box (16 mm² gn/ge): PE-rail → aardbout romp (binnen, linkerzijwand) en RVS-plint; deuren met aardbanden
 { const xb = SLOTS[1].x + 0.6; railLug(xb, yPEr, 0.06, 'PE');
