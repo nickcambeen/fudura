@@ -533,7 +533,7 @@ const zKan = k => KAN_Z0 + (k + 0.5)*KAN_DZ;
 const KAN_AIO = [0, 3, 6], KAN_DATA = 1, N_SKID = Math.min(N_AIO, 3);
 const N_GROND = Math.max(0, N_AIO - 3);                                    // 4/5 AIO's: de linker strook/stroken (AIO #1 (en #2)) direct door de grond, de rechter 3 door de skid
 const kanAio = i => i < N_GROND ? -1 : KAN_AIO[i - N_GROND];
-const KAN_NAAM = [...Array(7)].map((_, k) => { const i = KAN_AIO.indexOf(k); return i >= 0 && i < N_AIO ? 'AIO' + (i + 1) : k === KAN_DATA ? 'DATA' : (k === 4 && N_AIO <= 2) ? '230V EMS' : '–'; });
+const KAN_NAAM = [...Array(7)].map((_, k) => { const i = KAN_AIO.indexOf(k); return i >= 0 && i < N_AIO ? 'AIO' + (i + 1) : k === KAN_DATA ? 'DATA' : k === 4 ? '230V EMS' : '–'; });
 function bouwBase(i){
   const G = new THREE.Group(); G.position.set(XA(i), PL_H, AZ); scene.add(G);
   const W = AW, D = AD, H = SKH, t = 0.06;
@@ -2105,14 +2105,13 @@ const EMSV = (function(){
   box(K2, 1.6, PL_H + 0.04, 2.6, M(0x0b0c0d, {roughness: 0.9}), ex - 0.2, PL_H/2, ez + 1.15, false);                                  // sparing in de stelconplaat onder de kabelinvoer                            // kabels van de EMS-pagina eindigen 650 mm onder maaiveld
   // 230 V vanaf de JB (onderste VMS-kast, -F1) door de plint omlaag, door de grond naar de veldkast
   const jbUit = W(V(JX(1100), KS + 0.3, zF2)), jbG = W(V(JX(1100), -0.6, zF2)), m230 = M(0x1d1e20, {roughness: 0.65});
-  if(NO_JB && PAD230){ const zL = zKan(4), yL = PL_H + 0.3, xh = XA(0) - AW/2 + 0.5, e = PAD230[PAD230.length - 1];          // ≤ 2 AIO's: 230 V vanuit de HVK, door de skid geboord, door goot 5
-    box(K2, 0.5, PL_H + 0.04, 0.5, M(0x0b0c0d, {roughness: 0.9}), xh, PL_H/2, zL, false);
-    kabel(K2, [...PAD230, V(xh - 2.0, e.y, zL), V(xh, e.y, zL), V(xh, -0.6, zL), V(xh, yL, zL), V(xh + 0.6, yL, zL), V(xE, yL, zL), V(xE, -1.0, zL), V(wO.x, -1.0, wO.z), wO], 0.065, m230, 0.6, 8); spar(zL);
-    const t = sprite('230 V YMvK 3G2,5 HVK → EMS-kast, door de skid geboord en door goot 5', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
-  else if(N_AIO <= 2){ const zL = zKan(4), yL = PL_H + 0.3;
+  if(NO_JB && PAD230){ const zL = zKan(4), yL = PL_H + 0.3, xh = XA(0) - AW/2 + 0.5, e = PAD230[PAD230.length - 1], zb = -PL/2 - 0.5, zs = AZ - AD/2;   // geen JB: 230 V vanuit de HVK door de grond, achterlangs de skid in (niet boren), door goot 5
+    cyl(K2, 0.16, PL_H + 3.2, M(0x9aa1a6, {roughness: 0.6}), xh, (PL_H - 3.2)/2, zb, null, 12);
+    kabel(K2, [...PAD230, V(xh - 2.0, e.y, zb - 0.8), V(xh, e.y, zb), V(xh, -0.4, zb), V(xh, yL, zb), V(xh, yL, zs + 0.4), V(xh + 0.4, yL, zL), V(xE, yL, zL), V(xE, -1.0, zL), V(wO.x, -1.0, wO.z), wO], 0.065, m230, 0.6, 8); spar(zL);
+    const t = sprite('230 V YMvK 3G2,5 HVK → EMS-kast: achterlangs de skid in, door goot 5 (< 30 % Iz, telt niet mee in de groepering)', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
+  else { const zL = zKan(4), yL = PL_H + 0.3;                                                     // met JB (alle aantallen): door goot 5 van de skid — belasting < 30 % van Iz, telt niet mee in de groepering
     kabel(K2, [W(V(JX(1100), JB(187) - 0.2, KZ0 + 0.67)), jbUit, V(jbUit.x, yL + 0.2, jbUit.z), V(XA(0) - AW/2 - 0.3, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.1, yL, zL), V(wO.x, yL, zL), V(wO.x, yL, wO.z), V(wO.x, PL_H - 0.6, wO.z), wO], 0.065, m230, 0.6, 8);
-    const t = sprite('230 V YMvK 3G2,5 JB -F1 → EMS-kast door goot 5 van de skid', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
-  else kabel(K2, [W(V(JX(1100), JB(187) - 0.2, KZ0 + 0.67)), jbUit, jbG, V(jbG.x, -6.5, jbG.z), V(jbG.x, -6.5, zT), V(wO.x, -6.5, zT), V(wO.x, -6.5, wO.z), wO], 0.065, m230, 0.6, 8);
+    const t = sprite('230 V YMvK 3G2,5 JB -F1 → EMS-kast door goot 5 van de skid (< 30 % Iz, telt niet mee in de groepering)', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
   // CAT 6A S/FTP (cyaan) vanuit de HVK naar de EMS-kast: tracé uit de HVK, dan door de grond langs de rij naar de kabelinvoer van de veldkast
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
   const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3;
