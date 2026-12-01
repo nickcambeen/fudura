@@ -86,7 +86,6 @@
   <details open><summary>Configuratie</summary>
     <div class="rijK"><span>AIO's</span><div class="knoprij" id="cfgN"></div></div>
     <div class="rijK"><span>Junction box</span><div class="knoprij" id="cfgJB"><button data-jb="0" title="Geen junction box: per AIO een kabel rechtstreeks vanuit de HVK (1–3 AIO's)">Geen</button><button data-jb="1" title="Junction box O&amp;K OFK252082 met per AIO een gG 200">Wel</button></div></div>
-    <div class="rijK"><span>Aarding</span><div class="knoprij" id="cfgPE"><button data-pe="door" title="Eén PE 240 mm² gn/ge vanaf de PE-rail, doorgelust langs de aardpunten van alle kasten (Delta fig. 5-33)">PE doorgelust</button><button data-pe="aio" title="Per AIO een losse PE (1×35 vanaf de JB, 1×50 vanaf de HVK zonder JB), buitenom door de skid geboord naar het aardpunt van de kast">PE per AIO</button></div></div>
     <div class="cfgInfo" id="cfgInfo"></div>
   </details>
   <details><summary>Documenten</summary>
@@ -248,7 +247,7 @@ const XA = i => i*AW;
 const KXW = XA(0) - AW/2 - 0.05 - KD/2, KZW = AZ;                                       // junction box 90° gedraaid tegen de zijkant van #1, deuren naar buiten (-x)
 const BF = false;                                                                    // vast uitgangspunt: gebiedseigen grond, Sww 1,5 K·m/W (zie Kabelberekening)
 const JBX = (() => { try{ return new URLSearchParams(location.search).get('jbx') === '1'; }catch(_){ return false; } })();   // junction box geforceerd bij 1–2 AIO's (knop)
-const PEM = (() => { try{ return new URLSearchParams(location.search).get('pe') === 'aio' ? 'aio' : 'door'; }catch(_){ return 'door'; } })();   // aarding: 'door' = PE 240 mm² doorgelust langs alle kasten (Delta fig. 5-33), 'aio' = losse PE per AIO
+const PEM = 'door';   // aarding: 'door' = PE 240 mm² doorgelust langs alle kasten (Delta fig. 5-33), 'aio' = losse PE per AIO
 let PE_ROUTE = null;
 // PE per AIO buitenom: in de grond naar de voorzijde van de rij, omhoog door een geboord gat in de skid (voorzijde), op het linker aardpunt voor (fig. 5-37)
 function peOmhoog(i, y, p){ const xa = XA(i) - 4.62 + 0.3, zf = AZ + AD/2 - 0.35, zg = AZ + AD/2 + 1.3, a = V(XA(i) - 4.62, SKY + 0.45, AZ + AD/2 + 0.12);
@@ -2370,9 +2369,6 @@ const VIEWS = {
     if(NO_JB ? v === 0 : v === JBOPT) b.classList.add('aan');
     b.addEventListener('click', () => { if(v === 0){ if(!NO_JB) herlaad(true); return; } if(NO_JB) herlaad(false, v); else zetJB(v); }); });
   if(NO_JB){ const sj = document.getElementById('subJB'); if(sj) sj.style.display = 'none'; const bk = document.getElementById('bKast'); if(bk) bk.style.display = 'none'; }
-  document.querySelectorAll('#cfgPE button').forEach(b => { const v = b.dataset.pe; if(v === PEM) b.classList.add('aan');
-    b.addEventListener('click', () => { if(v === PEM) return; const u = new URL(location.href); if(v === 'aio') u.searchParams.set('pe', 'aio'); else u.searchParams.delete('pe'); location.href = u.toString(); }); });
-  setTimeout(() => { try{ meld(PEM === 'aio' ? 'PE per AIO: losse PE buitenom via de grond, door de skid geboord naar het aardpunt voor van elke kast (geen PE-klem in de kast) · keten tussen de kasten = vereffening 35 mm²' : 'PE doorgelust: 240 mm² gn/ge vanaf de PE-rail langs de aardpunten van alle kasten (voorzijde onderstel)'); }catch(_){} }, 1800);
   document.querySelectorAll('#cfgBF button').forEach(b => { const v = b.dataset.bf === '1'; if(v === BF) b.classList.add('aan');
     b.addEventListener('click', () => { if(v === BF) return; const u = new URL(location.href); u.searchParams.set('bf', v ? '1' : '0'); location.href = u.toString(); }); });
   const kW = N_AIO*125, kWh = N_AIO*261, In = Math.round(kW*1000/(Math.sqrt(3)*400));
