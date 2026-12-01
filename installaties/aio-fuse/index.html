@@ -2149,6 +2149,12 @@ const EMSV = (function(){
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
   const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3, xK = XA(N_AIO - 1) + AW/2 + 0.35;
   if(!NO_JB || PAD230){ const xs = XA(N_AIO - 1) + AW/2 + 0.05; wartel(K2, xs, PL_H + 0.3, zKan(4), 0.065, '230 V YMvK 3G2,5 naar de EMS-kast'); }
+  { const xs = XA(N_AIO - 1) + AW/2 + 0.1, z0 = zKan(1) - 0.3, z1 = zKan(5) + 0.3, cw = 0.85, ch = 1.6, cz = (z0 + z1)/2, lz = z1 - z0;   // eigen afdekkap (verzinkt 2 mm) over cover plate + kernboringen: Delta levert hier niets voor (§ 5.9: bescherming door de gebruiker)
+    const kap = M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), piv = new THREE.Group(); K2.add(piv); piv.position.set(xs, PL_H + ch, cz);
+    const top = box(piv, cw, 0.03, lz, kap, cw/2, 0, 0, false), fr = box(piv, 0.03, ch, lz, kap, cw, -ch/2, 0, false);
+    const zij = [box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, -lz/2, false), box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, lz/2, false)];
+    const dr = {m: piv, as: 'z', open: 1.9, dicht: 0, doel: 0, hoek: 0, strook: true, naam: 'afdekkap kopse kant skid'}; doors.push(dr);
+    [top, fr, ...zij].forEach(o => { o.userData.deur = dr; KLIK.push(o); tip(o, 'Afdekkap kopse kant skid (verzinkt staal 2 mm, eigen maakwerk, veiligheidsbouten) · over de Delta cover plate en de kernboringen: dekt AIO #4/#5, 230 V en data af (Delta § 5.9: bescherming buitenkabels door de gebruiker) · klik om te openen'); }); }
   { const t = sprite('Delta cover plate (rear side ②, kit meegeleverd) · 4 × M5 · kabels via wartels', V(XA(N_AIO - 1) + AW/2 + 1.2, SKY + 1.2, zKan(3)), 0.45, '#555'); scene.add(t); LABELS.push(t); }
   wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.3, zKan(KAN_DATA) + 0.16, 0.07, 'CAT 6A HVK → EMS-kast'); wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.4, zKan(KAN_DATA), 0.07, 'CAT 6A EMS-kast → AIO #1');
   const kb = z => cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14);   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate
