@@ -2429,7 +2429,7 @@ const VIEWS = {
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
       + r('Stroom', (N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A') + ' <span style="color:#5d6b73;white-space:nowrap">(incl. auxiliary)</span>')
-      + r(NO_JB ? 'HVK → AIO' : 'HVK → FUSE', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : (N_AIO <= 2 ? 'HVK → FUSE n.t.b. (' + N_AIO*180 + ' A)' : VKAB.n + ' × ' + VKAB.txt + ' · gG ' + VKAB.gG)) + '</span>')
+      + r(NO_JB ? 'HVK → AIO' : 'HVK → FUSE', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : 'n.t.b. per project (Ib ' + N_AIO*180 + ' A)') + '</span>')
       + (NO_JB ? '' : r('FUSE → AIO', '4 × 1×95 mm² SS kl. 5 per AIO'))
       + r('PE', (N_AIO > 1 ? (N_AIO >= 3 ? 240 : 120) + ' mm² + ' : '') + '50 mm² per kast')
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
@@ -2651,11 +2651,11 @@ document.getElementById('b2D').addEventListener('click', () => TEKEN2D.open());
          aio: {1: {k: 'YMvK 4×70', gG: 200, Ib: 180, Iz: 241, du: 0.80, Ik: 6.69, t: 0.007}, 2: {k: 'YMvK 4×95 (2 ketens)', gG: 200, Ib: 180, Iz: 229, du: 0.58, Ik: 7.63, t: 0.005}, 3: {k: 'YMvK 4×95 (3 ketens)', gG: 200, Ib: 180, du: 0.58, pending: true}}}};
   const set = BF ? KB.bf : KB.gr, f = (v, d, e) => v === undefined ? '<span style="color:#9aa">–</span>' : (typeof v === 'number' ? v.toLocaleString('nl-NL', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}) : v) + (e || '');
   const rij = (wat, r) => { const ok = r && r.Ib <= r.gG && r.gG <= r.Iz;
-    return `<tr><td>${wat}</td><td><b>${r ? r.k : '–'}</b></td><td>${r ? 'gG ' + r.gG : '–'}</td><td>${f(r && r.Ib, 0, ' A')}</td><td>${f(r && r.Iz, 0, ' A')}${r && r.est ? '*' : ''}</td><td>${r && r.Iz ? Math.round(r.Ib/r.Iz*100) + ' %' : '–'}</td><td>${f(r && r.du, 2, ' %')}</td><td>${f(r && r.Ik, 1, ' kA')}</td><td>${f(r && r.t, 3, ' s')}</td>
-      <td>${!r ? '<span style="color:#c0281f">ontbreekt</span>' : r.pending ? '<span style="color:#c0281f">nog doorrekenen (B1)</span>' : r.est ? '<span style="color:#e06a1a">schatting</span>' : ok ? '<span style="color:#1f8a4c">✓ Kablix</span>' : '<span style="color:#c0281f">✗</span>'}</td></tr>`; };
+    return `<tr><td>${wat}</td><td><b>${r ? r.k : '–'}</b></td><td>${r && r.gG !== '–' ? 'gG ' + r.gG : '–'}</td><td>${f(r && r.Ib, 0, ' A')}</td><td>${f(r && r.Iz, 0, ' A')}${r && r.est ? '*' : ''}</td><td>${r && r.Iz ? Math.round(r.Ib/r.Iz*100) + ' %' : '–'}</td><td>${f(r && r.du, 2, ' %')}</td><td>${f(r && r.Ik, 1, ' kA')}</td><td>${f(r && r.t, 3, ' s')}</td>
+      <td>${!r ? '<span style="color:#c0281f">ontbreekt</span>' : r.ntb ? '<span style="color:#e06a1a">per project (lengte/aanleg)</span>' : r.pending ? '<span style="color:#c0281f">nog doorrekenen (B1)</span>' : r.est ? '<span style="color:#e06a1a">schatting</span>' : ok ? '<span style="color:#1f8a4c">✓ Kablix</span>' : '<span style="color:#c0281f">✗</span>'}</td></tr>`; };
   let rows = '';
   if(NO_JB) rows += rij('HVK → AIO (per AIO)', set.aio[N_AIO]);
-  else { rows += rij('HVK → FUSE kast', set.feed[N_AIO] || {k: VKAB.n + ' × ' + VKAB.txt + ' (nog doorrekenen)', gG: VKAB.gG, Ib: N_AIO*180, pending: true}); rows += rij('FUSE → AIO (skid, B1 nr. 50)', N_AIO >= 1 ? {k: '4 × 1×95 mm² Cu SS klasse 5', gG: 200, Ib: 180, Iz: undefined, pending: true} : null); }
+  else { rows += rij('HVK → FUSE kast', {k: 'n.t.b. per project', gG: '–', Ib: N_AIO*180, pending: true, ntb: true}); rows += rij('FUSE → AIO (skid, B1 nr. 50)', N_AIO >= 1 ? {k: '4 × 1×95 mm² Cu SS klasse 5', gG: 200, Ib: 180, Iz: undefined, pending: true} : null); }
   const UP = [['Stelsel', 'TN-S, 400/230 V, 50 Hz'], ['Belasting', 'Ib = n × 125 kW, cos φ 1 (Ib AIO 180 A)'], ['Kabellengte', '≤ 30 m (HVK → FUSE / AIO)'], ['Grond', BF ? 'backfillzand, Sww 1 K·m/W (cs 1,5)' : 'gebiedseigen grond, Sww 1,5 K·m/W (cs 1,28)'],
     ['Temperatuur', 'grond 20 °C · lucht 30 °C'], ['Installatie', 'grond: methode 72 (D2), 600 mm diep, groepering 1d · skid: methode 50 (B1)'], ['Beveiliging', 'gG NH volgens tabel; AIO: gG 200 in SL2 / FUSE'], ['Spanningsverlies', '≤ 2 % tot de AIO (NEN 1010 § 525: ≤ 5 %)'], ['Kortsluiting', 'Ik op de HVK-rail uit de netberekening van het project'], ['Kabeltype', 'Cu XLPE, YMvK(as), brandklasse Dca']];
   const d = document.createElement('div'); d.id = 'kbKaart'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:none;align-items:center;justify-content:center;padding:14px';
