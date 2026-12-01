@@ -2045,6 +2045,7 @@ let PE_GOOT = null;
     start = [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(xm - 1.0, e.y, zG), V(xm, e.y + 1.0, zG), V(xm, PL_H - 0.1, zG), V(xm + 0.35, yH, zG)];
   }
   goot(gx0, xe + 0.3, zG, zG);                                                                      // kabelgoot achter de rij
+  for(const xk of [gx0 - 0.5, xe + 0.8]) box(KAB, 0.03, 0.6, 1.0, M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), xk, PL_H + 0.31, zG, false);   // eindkappen: goot dicht, kabel komt via de kernboring van onderen binnen
   { const xv = gx0 + 0.2, l = V(xv, yH + 0.05, zG + 0.25);                                         // vereffening goot: 16 mm² gn/ge van de hoofdaardingskabel naar de aardklem (M6) op de gootwand; OBO Magic-koppelingen houden de goot doorgaand geleidend
     cyl(KAB, 0.06, 0.08, matZink, xv, PL_H + 0.3, zG + 0.47, 'z', 6);
     tip(kabel(KAB, [V(xv + 0.3, yH, zG), V(xv + 0.1, yH + 0.05, zG + 0.15), l, V(xv, PL_H + 0.3, zG + 0.44)], 0.04, ader.PE, 0.1, 6), 'Vereffening kabelgoot: 16 mm² gn/ge · hoofdaardingskabel → aardklem gootwand (OBO Magic-koppelingen zijn doorgaand geleidend)');
@@ -2136,13 +2137,14 @@ const EMSV = (function(){
   const wO = V(ex - 0.2, PL_H - 6.5, ez + 1.6), dO = V(ex - 0.2, PL_H - 6.5, ez + 0.7), zT = AD/2 + 3.0;
   box(K2, 1.6, PL_H + 0.04, 2.6, M(0x0b0c0d, {roughness: 0.9}), ex - 0.2, PL_H/2, ez + 1.15, false);                                  // sparing in de stelconplaat onder de kabelinvoer                            // kabels van de EMS-pagina eindigen 650 mm onder maaiveld
   // 230 V vanaf de JB (onderste VMS-kast, -F1) door de plint omlaag, door de grond naar de veldkast
+  cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), XA(N_AIO - 1) + AW/2 + 0.35, PL_H/2, zKan(4), null, 14);   // kernboring Ø32 in de stelcon (onder de afdekkap) voor de 230 V naar de EMS-kast
   const jbUit = W(V(JX(1100), KS + 0.3, zF2)), jbG = W(V(JX(1100), -0.6, zF2)), m230 = M(0x1d1e20, {roughness: 0.65});
   if(NO_JB && PAD230){ const zL = zKan(4), yL = PL_H + 0.3, xh = XA(0) - AW/2 + 0.5, e = PAD230[PAD230.length - 1], zb = -PL/2 - 0.5, zs = AZ - AD/2;   // geen JB: 230 V vanuit de HVK door de grond, achterlangs de skid in (niet boren), door goot 5
     cyl(K2, 0.16, PL_H + 3.2, M(0x9aa1a6, {roughness: 0.6}), xh, (PL_H - 3.2)/2, zb, null, 12);
-    kabel(K2, [...PAD230, V(xh - 2.0, e.y, zb - 0.8), V(xh, e.y, zb), V(xh, -0.4, zb), V(xh, yL, zb), V(xh, yL, zs + 0.4), V(xh + 0.4, yL, zL), V(xE, yL, zL), V(xE, -1.0, zL), V(wO.x, -1.0, wO.z), wO], 0.065, m230, 0.6, 8); spar(zL);
+    kabel(K2, [...PAD230, V(xh - 2.0, e.y, zb - 0.8), V(xh, e.y, zb), V(xh, -0.4, zb), V(xh, yL, zb), V(xh, yL, zs + 0.4), V(xh + 0.4, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.1, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.35, yL - 0.1, zL), V(XA(N_AIO - 1) + AW/2 + 0.35, -1.0, zL), V(wO.x, -1.0, zL), V(wO.x, -1.0, wO.z), wO], 0.065, m230, 0.6, 8);
     const t = sprite('230 V YMvK 3G2,5 HVK → EMS-kast: achterlangs de skid in, door goot 5 (< 30 % Iz, telt niet mee in de groepering)', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
   else { const zL = zKan(4), yL = PL_H + 0.3;                                                     // met JB (alle aantallen): door goot 5 van de skid — belasting < 30 % van Iz, telt niet mee in de groepering
-    kabel(K2, [W(V(JX(1100), JB(187) - 0.2, KZ0 + 0.67)), jbUit, V(jbUit.x, yL + 0.2, jbUit.z), V(XA(0) - AW/2 - 0.3, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.1, yL, zL), V(wO.x, yL, zL), V(wO.x, yL, wO.z), V(wO.x, PL_H - 0.6, wO.z), wO], 0.065, m230, 0.6, 8);
+    kabel(K2, [W(V(JX(1100), JB(187) - 0.2, KZ0 + 0.67)), jbUit, V(jbUit.x, yL + 0.2, jbUit.z), V(XA(0) - AW/2 - 0.3, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.1, yL, zL), V(XA(N_AIO - 1) + AW/2 + 0.35, yL - 0.1, zL), V(XA(N_AIO - 1) + AW/2 + 0.35, -1.0, zL), V(wO.x, -1.0, zL), V(wO.x, -1.0, wO.z), wO], 0.065, m230, 0.6, 8);
     const t = sprite('230 V YMvK 3G2,5 JB -F1 → EMS-kast door goot 5 van de skid (< 30 % Iz, telt niet mee in de groepering)', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
   // CAT 6A S/FTP (cyaan) vanuit de HVK naar de EMS-kast: tracé uit de HVK, dan door de grond langs de rij naar de kabelinvoer van de veldkast
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
