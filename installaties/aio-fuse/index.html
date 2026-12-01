@@ -2019,7 +2019,10 @@ let PE_GOOT = null;
     box(KAB, lx, 0.04, lz, zinkG, cx, PL_H + 0.02, cz, false);
     if(lx > lz){ box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz - 0.485, false); box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz + 0.485, false); }
     else { box(KAB, 0.03, 0.58, lz, zinkG, cx - 0.485, PL_H + 0.31, cz, false); box(KAB, 0.03, 0.58, lz, zinkG, cx + 0.485, PL_H + 0.31, cz, false); }
-    tip(box(KAB, lx + 0.04, 0.03, lz + 0.04, dek, cx, PL_H + 0.62, cz, false), 'Kabelgoot OBO MKS-Magic 60×100 ongeperforeerd, thermisch verzinkt (MKSMU 610 FT) + deksel, vastgezet met veiligheidsbouten · hoofdaardingskabel + C-perskoppelingen'); };
+    const piv = new THREE.Group(); KAB.add(piv); const hz = lx > lz ? cz - (lz + 0.04)/2 : cz; piv.position.set(lx > lz ? cx : cx - (lx + 0.04)/2, PL_H + 0.635, hz);   // scharnier aan de achterrand: klik op het deksel → open
+    const d = box(piv, lx + 0.04, 0.03, lz + 0.04, dek, lx > lz ? 0 : (lx + 0.04)/2, 0, lx > lz ? (lz + 0.04)/2 : 0, false);
+    tip(d, 'Kabelgoot OBO MKS-Magic 60×100 ongeperforeerd, thermisch verzinkt (MKSMU 610 FT) + deksel, vastgezet met veiligheidsbouten · hoofdaardingskabel + C-perskoppelingen · klik om te openen');
+    const dr = {m: piv, as: lx > lz ? 'x' : 'z', open: lx > lz ? -1.75 : 1.75, dicht: 0, doel: 0, hoek: 0, strook: true, naam: 'deksel aardgoot'}; doors.push(dr); d.userData.deur = dr; KLIK.push(d); };
   const tak = i => { const l = ringLug(KAB, aard(i), '-z', 1.0);
     tip(kabel(KAB, [l, V(l.x, l.y - 0.3, l.z - 0.02), V(l.x, PL_H + 0.75, zG + 0.12), V(l.x, yH + 0.15, zG + 0.08), V(l.x, yH, zG)], rT, ader.PE, 0.15, 8), 'Aftakking kast #' + (i + 1) + ': 50 mm² gn/ge · aardpunt achter M8 25 N·m → C-perskoppeling in de kabelgoot');
     if(N_AIO > 1) box(KAB, 0.3, 0.26, 0.3, matZink, l.x, yH, zG); return l; };
