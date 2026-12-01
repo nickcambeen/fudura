@@ -2035,10 +2035,10 @@ let PE_GOOT = null;
   let start, gx0 = xs - 0.5;
   const boring = x => { cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), x, PL_H/2, zG, null, 18); };   // kernboring Ø60 in de stelconplaat, onder de goot
   if(!NO_JB){                                                                                       // met JB: hoofdaardingskabel rechtstreeks op de PE-rail, recht omlaag door de bodem (geen aardbout in het foutpad),
-    const xr = SLOTS[5].x + 0.55; railLug(xr, yPEr, rH, 'PE');                                          // onder de JB de grond in, achter de plaat in een mantelbuis omhoog de goot in
-    const top = [V(xr, yPEr - 0.45, zF2), V(xr, KS + 0.1, zF2), V(xr, PL_H + 0.3, zF2), V(xr, -0.6, zF2)].map(W), b0 = top[top.length - 1], xm = XA(0) - AW/2 + 0.8;
-    boring(xm); gx0 = xm - 0.3;                                                                     // kernboring in de stelcon onder het begin van de goot (bij kast #1, niet bij de JB)
-    start = [...top, V(b0.x, -2.5, b0.z), V(b0.x, -2.5, zG), V(xm - 1.0, -2.5, zG), V(xm, -1.4, zG), V(xm, PL_H - 0.1, zG), V(xm + 0.35, yH, zG)];
+    const xr = SLOTS[0].x - 0.75; railLug(xr, yPEr, rH, 'PE');                                           // PE-rail links (achterzijde rij) → in de plint omlaag → gat Ø60 in de zijwand van de JB-skid → goot
+    const hL = V(-KW/2, yH, zF2); cyl(KG, 0.3, 0.06, M(0x111214, {roughness: 0.8}), -KW/2 + 0.01, yH, zF2, 'x', 18); cyl(KG, 0.34, 0.03, M(0x2a2d30), -KW/2 - 0.02, yH, zF2, 'x', 18);   // geboord gat + doorvoertule
+    const h = W(hL); gx0 = h.x - 0.15;
+    start = [...[V(xr, yPEr - 0.45, zF2), V(xr, KS + 0.2, zF2), V(-KW/2 + 0.6, yH + 0.2, zF2), V(-KW/2 + 0.2, yH, zF2)].map(W), h, V(h.x, yH, zG + 0.35), V(h.x + 0.35, yH, zG)];
   } else if(PE_ROUTE){                                                                              // geen JB: vanaf de PE-rail in de HVK mee in de sleuf, achter de plaat omhoog (mantelbuis) de goot in
     const o = V(0.45, 0, 0.25), tr = PE_ROUTE.map(p => p.clone().add(o)), e = tr[tr.length - 1], xm = XA(0) - AW/2 + 0.8;
     boring(xm); gx0 = xm - 0.3;
@@ -2148,17 +2148,18 @@ const EMSV = (function(){
     const t = sprite('230 V YMvK 3G2,5 JB -F1 → EMS-kast door goot 5 van de skid (< 30 % Iz, telt niet mee in de groepering)', V((XA(0) + XA(N_AIO - 1))/2, PL_H + 3.0, zL), 0.5, '#333'); scene.add(t); LABELS.push(t); }
   // CAT 6A S/FTP (cyaan) vanuit de HVK naar de EMS-kast: tracé uit de HVK, dan door de grond langs de rij naar de kabelinvoer van de veldkast
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
-  const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3;
+  const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3, xK = XA(N_AIO - 1) + AW/2 + 0.35;
+  const kb = z => cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14);   // kernboring Ø32 in de stelcon onder de afdekkap
   if(DATA_HVK_PTS.length){ const p = DATA_HVK_PTS[DATA_HVK_PTS.length - 1], d2 = V(dO.x - 0.35, dO.y, dO.z), z1 = zcD + 0.16;
     let aanloop;
     if(NO_JB){ box(K2, 0.5, PL_H + 0.04, 0.5, M(0x0b0c0d, {roughness: 0.9}), xIn, PL_H/2, z1, false);
       aanloop = [V(xIn - 1.5, p.y, p.z), V(xIn, p.y, z1 + 1.2), V(xIn, -0.6, z1), V(xIn, yG, z1)]; }
     else { const s3 = SLOTS.find(q => q.t === 'SL3'), xs = s3.x + 0.95, zm = (zF1 + zF2)/2, xg = z1 - KZW, yT = TRENCH.yT;          // met JB: door de kabelinvoer (sparing onder de SL3) de plint in, onderin de plint naar de skid
       aanloop = [V(xs, yT, 2.4), V(xs, yT + 0.6, zm + 0.6), V(xs, -0.6, zm), V(xs, PL_H + 0.25, zm), V(xs, PL_H + 0.25, KZ0 + 0.4), V(xg, PL_H + 0.3, -KD/2 + 0.5), V(xg, yG, -KD/2 - 0.3)].map(W); }
-    kabel(K2, [...DATA_HVK_PTS, ...aanloop, V(xIn + 0.6, yG, z1), V(xE, yG, z1), V(xE, -1.0, z1), V(d2.x, -1.0, d2.z), V(d2.x, PL_H + 0.6, d2.z)], 0.07, matCyaan, 0.6, 8); spar(z1); }
+    kabel(K2, [...DATA_HVK_PTS, ...aanloop, V(xIn + 0.6, yG, z1), V(xK - 0.25, yG, z1), V(xK, yG - 0.1, z1), V(xK, -1.0, z1), V(d2.x, -1.0, z1), V(d2.x, -1.0, d2.z), V(d2.x, PL_H + 0.6, d2.z)], 0.07, matCyaan, 0.6, 8); kb(z1); }
   // CAT 6A S/FTP (paars) naar AIO #1 (master): door de grond, onder de metal base in kanaal DATA naar de controller
   const a0 = AIO[0], tgt = V(XA(0) - 2.2, SKY + 1.0, AZ + a0.MC.z + 0.2), zc = zKan(KAN_DATA);
-  spar(zc); kabel(K2, [V(dO.x, PL_H + 0.6, dO.z), V(dO.x, -1.0, dO.z), V(xE, -1.0, zc), V(xE, PL_H + 0.45, zc), V(XA(0) - 1.0, PL_H + 0.45, zc), V(XA(0) - 2.2, PL_H + 0.45, zc), V(tgt.x, SKY + 0.3, tgt.z), tgt], 0.07, M(0x7a3fbf, {roughness: 0.45}), 0.6, 8);   // EMS → AIO #1 door goot DATA van de skid
+  kb(zc); kabel(K2, [V(dO.x, PL_H + 0.6, dO.z), V(dO.x, -1.0, dO.z), V(dO.x, -1.0, zc), V(xK, -1.0, zc), V(xK, PL_H + 0.35, zc), V(xK - 0.3, PL_H + 0.45, zc), V(XA(0) - 1.0, PL_H + 0.45, zc), V(XA(0) - 2.2, PL_H + 0.45, zc), V(tgt.x, SKY + 0.3, tgt.z), tgt], 0.07, M(0x7a3fbf, {roughness: 0.45}), 0.6, 8);   // EMS → AIO #1 door goot DATA van de skid
   { const t = sprite('EMS-buitenkast (Pegeo KVSP1-413, EMS Groot — zelfde model als de EMS-pagina) · 230 V vanaf JB -F1 · CAT 6A S/FTP vanuit de HVK · CAT 6A S/FTP naar AIO #1 (master), AIO’s onderling gedaisychained', V(ex, 16.5, ez), 0.6, '#7a3fbf'); scene.add(t); LABELS.push(t); }
   return {G, K2, zet: v => { G.visible = v; K2.visible = v; }};
 })();
