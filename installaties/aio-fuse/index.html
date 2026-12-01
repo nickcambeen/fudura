@@ -134,7 +134,7 @@
       <li>Elke kast op een metal base 1020 × 1420 × 220 mm met kabelbanen voorin: AC #1..#5 (goten DATA en AIO-bundels, 2 lege goten ertussen), signaal, comm (handleiding fig. 5-15)</li>
       <li>Binnen: 5 accupacks 780 × 1160 × 240 (MSD), koelunit, PCS 680 × 850 × 240, besturingskast, MCCB QF0 4P, energiemeter, brandbeveiliging in de deur</li>
       <li>FUSE kast Fudura/O&amp;K OFK252082 C03a (uit STEP): romp 1400 × 355 × 1315, kap 375 diep, RVS-plint 220, montageplaat 1290 × 1275; 2 × SL2-3x3/3A, SL3-3x6/1250/HA met 6 × TM-3, 3 × SL2 op Cu-rails 60 × 10; N- en PE-rail 40 × 10 × 750; VMS64 + VMS43 met S203-B10 3P+N, DS201 B16 30 mA, 2 × wcd; kastverlichting en deurschakelaar</li>
-      <li>Zonder FUSE kast (≤ 30 m; met backfillzand 1–3 AIO's, zonder backfill 1–2): per AIO een YMvK 4×70 / 4×95 rechtstreeks vanuit de HVK, door de skid geboord; met FUSE kast: 2–3 × YMvKas 4×185/95 of 4×240/120 vanuit de HVK en per AIO 4 × 1×95 mm² enkeladerig SS (super soepel), klasse 5 (L1 L2 L3 N) door baan AC #n naar de MCCB-aansluitvlaggen links; kasten onderling via de aardpunten doorverbonden en vanaf #1 naar de PE-rail (vereffening)</li>
+      <li>Zonder FUSE kast (≤ 30 m; met backfillzand 1–3 AIO's, zonder backfill 1–2): per AIO 4 singles SS klasse 5 (doorsnede n.t.b. via berekening, max. 1×95 mm²) rechtstreeks vanuit de HVK, door de skid geboord; met FUSE kast: 2–3 × YMvKas 4×185/95 of 4×240/120 vanuit de HVK en per AIO 4 × 1×95 mm² enkeladerig SS (super soepel), klasse 5 (L1 L2 L3 N) door baan AC #n naar de MCCB-aansluitvlaggen links; kasten onderling via de aardpunten doorverbonden en vanaf #1 naar de PE-rail (vereffening)</li>
       <li>Voeding SL3 met 3F + N + PE (4 × 240 mm² per fase) via Jean Müller aansluitset VS-SL123/4x240 per fase (getrapt, 4 kabelschoenen 240 mm²) met afdekking HA-SL123/10, door de sparing in de stelconplaat en een kort stuk door de grond</li>
       <li>Alles op stelconplaten 2000 × 2000 × 140, per configuratie de kortste rij met ≥ 100 mm speling (zo nodig één plaat 1000 × 2000 aan de EMS-zijde)</li>
     </ul>
@@ -258,7 +258,7 @@ function peOmhoog(i, y, p){ const xa = XA(i) - 4.62 + 0.3, zf = AZ + AD/2 - 0.35
   return [V(p.x, y, zg), V(xa, y, zg), V(xa, -0.5, zg), V(xa, PL_H*0.5, zf), V(xa, SKY + 0.05, zf), V(l.x, l.y - 0.35, l.z + 0.05), l]; }
 const NOJB3 = (() => { try{ return new URLSearchParams(location.search).get('nojb') === '1'; }catch(_){ return false; } })();   // 3 AIO's zonder FUSE kast (knop)
 const NO_JB = !JBX && (N_AIO <= (BF ? 3 : 2) || (N_AIO === 3 && NOJB3));                                                                    // 1–3 AIO's: geen FUSE kast, per AIO een YMvK 4×70 (1–2) / 4×95 (3) rechtstreeks vanuit de HVK (≤ 30 m, backfill ρ 1 K·m/W)
-const AIOKAB = N_AIO <= (BF ? 2 : 1) ? {txt: 'YMvK 4×70 mm²', rm: 0.21, ra: 0.075, mm: 70} : {txt: 'YMvK 4×95 mm²', rm: 0.24, ra: 0.085, mm: 95};
+const AIOKAB = {txt: '4 × 1×… mm² singles SS kl. 5 (n.t.b. via berekening, max. 1×95)', kort: 'singles n.t.b. (max. 1×95)', rm: 0.24, ra: 0.1, mm: 95};   // zonder FUSE: singles, doorsnede per project uit de berekening, maximaal 95 mm² (past op de MCCB)
 // voeding HVK → FUSE kast (30 m, D2): 3 AIO's 2 × 4×185/95 gG 630 · 4 AIO's 3 × 4×185/95 gG 800 · 5 AIO's 3 × 4×240/120 gG 1000 (met backfill; zonder backfill nog door te rekenen)
 const VKAB = N_AIO >= 5 ? (BF ? {n: 3, txt: 'YMvKas 4×240/120', rm: 0.33, ra: 0.105, gG: 1000} : {n: 4, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 1000}) : N_AIO === 4 ? {n: 3, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 800} : {n: 2, txt: 'YMvKas 4×185/95', rm: 0.29, ra: 0.095, gG: 630};   // Sww 1,5: bij 5 AIO 4 × 4×185/95 (3 × 240 haalt 1000 A niet)
 const SX0 = NO_JB ? XA(0) - AW/2 : KXW - KD/2, SX1 = XA(N_AIO - 1) + AW/2;
@@ -1873,17 +1873,15 @@ SLOTS.forEach(s => {
   if(s.naar >= N_AIO){ const t = sprite('SL2 reserve (AIO #' + (s.naar + 1) + ')', W(V(s.x, yRail[1] + 2.4, KZ0 + 1.2)), 0.5, '#5d6b73'); scene.add(t); LABELS.push(t); return; }
   CAT = 'aio'; const a = AIO[s.naar], kn = s.naar, ch = NO_JB ? -1 : kanAio(kn), grondR = ch < 0, zc = grondR ? 0 : zKan(ch);
   const GR = grondR ? grondRoute(s, a, kn) : null; if(grondR) CAT = 'aiogrond';
-  if(NO_JB){                                                                                          // 1–3 AIO's: één 4-aderige YMvK per AIO vanuit een SL2-veld in de HVK, door de skid geboord, één grote wartel
+  if(NO_JB){                                                                                          // 1–3 AIO's: per AIO 4 singles (max. 1×95) vanuit een SL2-veld in de HVK, door de skid geboord, één grote wartel
     const H2 = HVK.sl2(kn + 1), hz = HVK.hz, yT = TRENCH.yT, xL = TRENCH.lane(kn), gs = ['L1', 'L2', 'L3', 'N'].map(f => a.gat[f]);
     const gc = V(gs.reduce((q, g) => q + g.x, 0)/4, gs[0].y, gs.reduce((q, g) => q + g.z, 0)/4), P = W(V(s.x, -0.6, zF1)), mantelM = M(0x1d1e20, {roughness: 0.65});
     const S0 = W(V(H2.onder.x, H2.onder.y - 0.2, H2.onder.z)), yTop = gc.y + 0.5;
     const pts = [S0, ...[V(H2.onder.x, HVK.P - 0.2, H2.onder.z), V(H2.onder.x, -1.2, H2.onder.z), V(H2.onder.x, yT, hz - 6.0), V(xL, yT, hz - 9.8), V(xL, yT, 3.2), V(s.x, yT, zF1)].map(W),
       V(P.x, GR.yb, P.z), V(GR.x0, GR.yb, GR.zr), V(GR.gx - 2.6, GR.yb, GR.zr), V(GR.gx, GR.yb, GR.zg), V(GR.gx, -0.4, GR.zg), V(gc.x, PL_H + 0.6, gc.z), V(gc.x, yTop, gc.z)];
-    const km = kabel(KAB, pts, AIOKAB.rm, mantelM, 0.8, 8); KABELS.push(km); FLOW.push({curve: km.userData.curve, aio: kn, voeding: false});
-    ['L1', 'L2', 'L3', 'N'].forEach((f, j) => { const t = a.klem[f], dx = (j % 2 ? 0.08 : -0.08), dz = (j < 2 ? 0.08 : -0.08);
-      kabel(KAB, [V(gc.x + dx, yTop - 0.05, gc.z + dz), V(gc.x + dx, yTop + 0.35, gc.z + dz), V(t.x, t.y - 0.3, t.z), t], AIOKAB.ra*(f === 'PE' ? 0.8 : 1), ader[f], 0.25, 8);      // aders uit de mantel naar de vlaggen (PE = scherm, getwist)
-      const hp = f === 'N' ? H2.nul : H2.fase[{L1: 0, L2: 1, L3: 2}[f]];
-      kabel(KAB, [V(S0.x + dx, S0.y + 0.05, S0.z + dz), V(S0.x + dx, S0.y + 0.4, S0.z + dz), W(V(hp.x, hp.y - 0.4, hp.z)), W(hp)], AIOKAB.ra, ader[f], 0.25, 8); });   // HVK: aders naar het SL2-veld
+    ['L1', 'L2', 'L3', 'N'].forEach((f, j) => { const t = a.klem[f], o = V(j % 2 ? 0.1 : -0.1, 0, j < 2 ? 0.1 : -0.1), hp = f === 'N' ? H2.nul : H2.fase[{L1: 0, L2: 1, L3: 2}[f]];   // 4 singles (2 × 2 gebundeld) HVK → AIO
+      const k = kabel(KAB, [W(hp), W(V(hp.x, hp.y - 0.4, hp.z)), S0.clone().add(V(o.x, 0.4, o.z)), ...pts.map(q => q.clone().add(o)), V(t.x, t.y - 0.3, t.z), t], AIOKAB.ra, ader[f], 0.6, 8);
+      tip(k, 'AIO #' + (kn + 1) + ' ' + f + ': ' + AIOKAB.txt + ' · HVK SL2 → MCCB'); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
     if(kn === 0) PE_ROUTE = pts.slice(1, 7);
     if(PEM === 'aio'){ CAT = 'pe'; const o = V(0.3 + kn*0.05, 0, 0.2), tr = pts.slice(2, 7).map(p => p.clone().add(o)), e = tr[tr.length - 1];   // losse PE 1×50 gn/ge vanaf de PE-rail HVK, mee in de sleuf
       kabel(KAB, [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), W(V(H2.onder.x + 0.3, HVK.P - 0.2, H2.onder.z)), ...tr, ...peOmhoog(kn, e.y, V(e.x, e.y, e.z))], 0.07, ader.PE, 0.6, 8); }
@@ -2426,7 +2424,7 @@ const VIEWS = {
     document.getElementById('cfgInfo').innerHTML = '<table class="cfgT">'
       + r('Vermogen', kW + ' kW · ' + kWh + ' kWh')
       + r('Stroom', (N_AIO > 1 ? N_AIO + ' × 180 A = ' + N_AIO*180 + ' A' : '180 A') + ' <span style="color:#5d6b73;white-space:nowrap">(incl. auxiliary)</span>')
-      + r(NO_JB ? 'HVK → AIO' : 'HVK → FUSE', '<span style="white-space:nowrap">' + (NO_JB ? N_AIO + ' × ' + AIOKAB.txt.replace(' mm²', '') + ' · gG 200' : 'n.t.b. per project (Ib ' + N_AIO*180 + ' A)') + '</span>')
+      + r(NO_JB ? 'HVK → AIO' : 'HVK → FUSE', '<span style="white-space:nowrap">' + (NO_JB ? AIOKAB.kort + ' · gG 200' : 'n.t.b. per project (Ib ' + N_AIO*180 + ' A)') + '</span>')
       + (NO_JB ? '' : r('FUSE → AIO', '4 × 1×95 mm² SS kl. 5 per AIO'))
       + r('PE', '50 mm² voor + achter doorgelust')
       + '</table>' + ('<div class="cfgLet">Standaard kabelberekeningen volgen nog</div>');
@@ -2651,7 +2649,7 @@ document.getElementById('b2D').addEventListener('click', () => TEKEN2D.open());
     return `<tr><td>${wat}</td><td><b>${r ? r.k : '–'}</b></td><td>${r && r.gG !== '–' ? 'gG ' + r.gG : '–'}</td><td>${f(r && r.Ib, 0, ' A')}</td><td>${f(r && r.Iz, 0, ' A')}${r && r.est ? '*' : ''}</td><td>${r && r.Iz ? Math.round(r.Ib/r.Iz*100) + ' %' : '–'}</td><td>${f(r && r.du, 2, ' %')}</td><td>${f(r && r.Ik, 1, ' kA')}</td><td>${f(r && r.t, 3, ' s')}</td>
       <td>${!r ? '<span style="color:#c0281f">ontbreekt</span>' : r.ntb ? '<span style="color:#e06a1a">per project (lengte/aanleg)</span>' : r.pending ? '<span style="color:#c0281f">nog doorrekenen (B1)</span>' : r.est ? '<span style="color:#e06a1a">schatting</span>' : ok ? '<span style="color:#1f8a4c">✓ Kablix</span>' : '<span style="color:#c0281f">✗</span>'}</td></tr>`; };
   let rows = '';
-  if(NO_JB) rows += rij('HVK → AIO (per AIO)', set.aio[N_AIO]);
+  if(NO_JB) rows += rij('HVK → AIO (per AIO)', {k: AIOKAB.txt, gG: 200, Ib: 180, pending: true, ntb: true});
   else { rows += rij('HVK → FUSE kast', {k: 'n.t.b. per project', gG: '–', Ib: N_AIO*180, pending: true, ntb: true}); rows += rij('FUSE → AIO (skid, B1 nr. 50)', N_AIO >= 1 ? {k: '4 × 1×95 mm² Cu SS klasse 5', gG: 200, Ib: 180, Iz: undefined, pending: true} : null); }
   const UP = [['Stelsel', 'TN-S, 400/230 V, 50 Hz'], ['Belasting', 'Ib = n × 125 kW, cos φ 1 (Ib AIO 180 A)'], ['Kabellengte', '≤ 30 m (HVK → FUSE / AIO)'], ['Grond', BF ? 'backfillzand, Sww 1 K·m/W (cs 1,5)' : 'gebiedseigen grond, Sww 1,5 K·m/W (cs 1,28)'],
     ['Temperatuur', 'grond 20 °C · lucht 30 °C'], ['Installatie', 'grond: methode 72 (D2), 600 mm diep, groepering 1d · skid: methode 50 (B1)'], ['Beveiliging', 'gG NH volgens tabel; AIO: gG 200 in SL2 / FUSE'], ['Spanningsverlies', '≤ 2 % tot de AIO (NEN 1010 § 525: ≤ 5 %)'], ['Kortsluiting', 'Ik op de HVK-rail uit de netberekening van het project'], ['Kabeltype', 'Cu XLPE, YMvK(as), brandklasse Dca']];
