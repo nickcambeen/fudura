@@ -2009,17 +2009,17 @@ function ringLug(par, p, n, k){ k = k || 1; const g = new THREE.Group(); g.posit
   cyl(g, 0.072, 0.06, matZink, 0, 0, 0.068, 'z', 6); cyl(g, 0.032, 0.09, matZink, 0, 0, 0.1, 'z', 10);    // moer M8 + draadeind
   return V(0, -0.47, 0.045).multiplyScalar(k).applyEuler(g.rotation).add(p); }
 // aarding volgens Delta (NL-manual nov. 2025 § 4.10.1, EN V1.6 fig. 5-33): hoofdaardingskabel langs de rij (2 kasten ≥ 120 mm², 3–5 kasten ≥ 240 mm²),
-// per kast een aftakking ≥ 50 mm² op het aardpunt ACHTER (M8, 25 N·m) met een C-perskoppeling; alles aan de achterzijde (geen werkzijde) in een afgedekte verzinkte kabelgoot 60×60 op de plaat
+// per kast een aftakking ≥ 50 mm² op het aardpunt ACHTER (M8, 25 N·m) met een C-perskoppeling; alles aan de achterzijde (geen werkzijde) in een afgedekte verzinkte kabelgoot 60×100 (OBO MKS-Magic) op de plaat
 let PE_GOOT = null;
 { const aard = i => V(XA(i) - 4.62, SKY + 0.45, AZ - AD/2 - 0.12);
   const mmH = N_AIO >= 3 ? 240 : N_AIO === 2 ? 120 : 50, rH = N_AIO >= 3 ? 0.14 : N_AIO === 2 ? 0.11 : 0.075, rT = 0.075;
-  const zG = AZ - AD/2 - 0.36, yH = PL_H + 0.24, xs = aard(0).x, xe = aard(N_AIO - 1).x;
+  const zG = AZ - AD/2 - 0.56, yH = PL_H + 0.24, xs = aard(0).x, xe = aard(N_AIO - 1).x;
   const zinkG = M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), dek = M(0xc9cdd0, {metalness: 0.6, roughness: 0.4});
-  const goot = (x0, x1, z0, z1) => { const cx = (x0 + x1)/2, cz = (z0 + z1)/2, lx = Math.abs(x1 - x0) + 0.6, lz = Math.abs(z1 - z0) + 0.6;   // U-profiel + deksel
+  const goot = (x0, x1, z0, z1) => { const cx = (x0 + x1)/2, cz = (z0 + z1)/2, lx = Math.abs(x1 - x0) + 1.0, lz = Math.abs(z1 - z0) + 1.0;   // OBO MKS-Magic 60×100 ongeperforeerd FT + deksel
     box(KAB, lx, 0.04, lz, zinkG, cx, PL_H + 0.02, cz, false);
-    if(lx > lz){ box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz - 0.285, false); box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz + 0.285, false); }
-    else { box(KAB, 0.03, 0.58, lz, zinkG, cx - 0.285, PL_H + 0.31, cz, false); box(KAB, 0.03, 0.58, lz, zinkG, cx + 0.285, PL_H + 0.31, cz, false); }
-    tip(box(KAB, lx + 0.04, 0.03, lz + 0.04, dek, cx, PL_H + 0.62, cz, false), 'Kabelgoot 60×60 verzinkt, afgedekt · hoofdaardingskabel + C-perskoppelingen'); };
+    if(lx > lz){ box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz - 0.485, false); box(KAB, lx, 0.58, 0.03, zinkG, cx, PL_H + 0.31, cz + 0.485, false); }
+    else { box(KAB, 0.03, 0.58, lz, zinkG, cx - 0.485, PL_H + 0.31, cz, false); box(KAB, 0.03, 0.58, lz, zinkG, cx + 0.485, PL_H + 0.31, cz, false); }
+    tip(box(KAB, lx + 0.04, 0.03, lz + 0.04, dek, cx, PL_H + 0.62, cz, false), 'Kabelgoot OBO MKS-Magic 60×100 ongeperforeerd, thermisch verzinkt (MKSMU 610 FT) + deksel, vastgezet met veiligheidsbouten · hoofdaardingskabel + C-perskoppelingen'); };
   const tak = i => { const l = ringLug(KAB, aard(i), '-z', 1.0);
     tip(kabel(KAB, [l, V(l.x, l.y - 0.3, l.z - 0.02), V(l.x, PL_H + 0.75, zG + 0.12), V(l.x, yH + 0.15, zG + 0.08), V(l.x, yH, zG)], rT, ader.PE, 0.15, 8), 'Aftakking kast #' + (i + 1) + ': 50 mm² gn/ge · aardpunt achter M8 25 N·m → C-perskoppeling in de kabelgoot');
     if(N_AIO > 1) box(KAB, 0.3, 0.26, 0.3, matZink, l.x, yH, zG); return l; };
