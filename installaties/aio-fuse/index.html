@@ -1797,6 +1797,12 @@ function grondRoute(s, a, kn){
   const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.45, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = -PL/2 - 1.2 - (kn - 3)*0.6;   // achter de rij langs: geen kruising met de voeding/data aan de voorzijde
   cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18);                // kernboring Ø60 in de stelconplaat
   cyl(KAB, 0.33, 0.04, M(0x6f7273, {roughness: 0.9}), xu, PL_H + 0.02, zc, null, 18);                 // rand / afdichting
+  if(kn === 3){ const z0 = zKan(1) - 0.25, z1 = zKan(5) + 0.25, cw = 0.85, ch = 1.6, cz = (z0 + z1)/2, lz = z1 - z0;   // afdekkap kopse kant skid (verzinkt, 2 mm): dekt de kabelinvoer af, scharniert open aan de skid
+    const kap = M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), piv = new THREE.Group(); KAB.add(piv); piv.position.set(xs, PL_H + ch, cz);
+    const top = box(piv, cw, 0.03, lz, kap, cw/2, 0, 0, false), fr = box(piv, 0.03, ch, lz, kap, cw, -ch/2, 0, false);
+    const zij = [box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, -lz/2, false), box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, lz/2, false)];
+    const dr = {m: piv, as: 'z', open: 1.9, dicht: 0, doel: 0, hoek: 0, strook: true, naam: 'afdekkap kopse kant skid'}; doors.push(dr);
+    [top, fr, ...zij].forEach(o => { o.userData.deur = dr; KLIK.push(o); tip(o, 'Afdekkap kopse kant skid (verzinkt staal, veiligheidsbouten) · dekt de kabelinvoer AIO #4/#5, 230 V en data af · klik om te openen'); }); }
   const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×70 mm² vanuit de JB door de grond achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
   return {gx, zg, zr, yb, x0, zB, xs, xu, zf, zc, zl};
 }
@@ -2027,18 +2033,16 @@ let PE_GOOT = null;
     tip(kabel(KAB, [l, V(l.x, l.y - 0.3, l.z - 0.02), V(l.x, PL_H + 0.75, zG + 0.12), V(l.x, yH + 0.15, zG + 0.08), V(l.x, yH, zG)], rT, ader.PE, 0.15, 8), 'Aftakking kast #' + (i + 1) + ': 50 mm² gn/ge · aardpunt achter M8 25 N·m → C-perskoppeling in de kabelgoot');
     if(N_AIO > 1) box(KAB, 0.3, 0.26, 0.3, matZink, l.x, yH, zG); return l; };
   let start, gx0 = xs - 0.5;
-  if(!NO_JB){                                                                                       // aardbout op de plint (skid) van de junction box; intern kabel naar de PE-rail
-    const zP = -KD/2 + 0.9, yP = PL_H + 1.1, uit = ringLug(KG, V(KW/2 + 0.02, yP, zP), '+x', 1.3);
-    cyl(KG, 0.08, 0.06, matZink, KW/2 - 0.55, yP, zP, 'x', 6); cyl(KG, 0.05, 0.58, matZink, KW/2 - 0.25, yP, zP, 'x', 10);
-    const xr = SLOTS[5].x + 0.55; railLug(xr, yPEr, 0.085, 'PE');
-    tip(kabel(KAB, [W(V(xr, yPEr - 0.45, zF2)), W(V(xr, KS + 0.4, zF2)), W(V(KW/2 - 0.7, yP + 0.2, zP)), W(V(KW/2 - 0.6, yP, zP))], 0.085, ader.PE, 0.3, 8), 'Intern: aardbout skid → PE-rail JB · doorsnede n.t.b. O&K (min. 35 mm²)');
-    const u = W(uit), xg = u.x + 0.45; gx0 = Math.min(gx0, xg);
-    goot(xg, xg, u.z, zG);                                                                          // korte goot langs de JB naar de achterzijde
-    start = [u, V(u.x + 0.3, u.y - 0.2, u.z), V(xg, yH + 0.1, u.z), V(xg, yH, u.z - 0.4), V(xg, yH, zG + 0.4), V(xg + 0.4, yH, zG)];
+  const boring = x => { cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), x, PL_H/2, zG, null, 18); };   // kernboring Ø60 in de stelconplaat, onder de goot
+  if(!NO_JB){                                                                                       // met JB: hoofdaardingskabel rechtstreeks op de PE-rail, recht omlaag door de bodem (geen aardbout in het foutpad),
+    const xr = SLOTS[5].x + 0.55; railLug(xr, yPEr, rH, 'PE');                                          // onder de JB de grond in, achter de plaat in een mantelbuis omhoog de goot in
+    const top = [V(xr, yPEr - 0.45, zF2), V(xr, KS + 0.1, zF2), V(xr, PL_H + 0.3, zF2), V(xr, -0.6, zF2)].map(W), b0 = top[top.length - 1], xm = XA(0) - AW/2 + 0.8;
+    boring(xm); gx0 = xm - 0.3;                                                                     // kernboring in de stelcon onder het begin van de goot (bij kast #1, niet bij de JB)
+    start = [...top, V(b0.x, -2.5, b0.z), V(b0.x, -2.5, zG), V(xm - 1.0, -2.5, zG), V(xm, -1.4, zG), V(xm, PL_H - 0.1, zG), V(xm + 0.35, yH, zG)];
   } else if(PE_ROUTE){                                                                              // geen JB: vanaf de PE-rail in de HVK mee in de sleuf, achter de plaat omhoog (mantelbuis) de goot in
-    const o = V(0.45, 0, 0.25), tr = PE_ROUTE.map(p => p.clone().add(o)), e = tr[tr.length - 1], xm = xs - 0.9, zm = -PL/2 - 0.35;
-    cyl(KAB, 0.2, PL_H + 3.0, M(0x9aa1a6, {roughness: 0.6}), xm, (PL_H - 3.0)/2, zm, null, 12); goot(xm, xm, -PL/2 + 0.2, zG); gx0 = xm;
-    start = [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(xm, e.y, zm - 0.8), V(xm, e.y, zm), V(xm, -0.4, zm), V(xm, yH, zm + 0.1), V(xm, yH, zm + 0.6), V(xm, yH, zG + 0.3), V(xm + 0.4, yH, zG)];
+    const o = V(0.45, 0, 0.25), tr = PE_ROUTE.map(p => p.clone().add(o)), e = tr[tr.length - 1], xm = XA(0) - AW/2 + 0.8;
+    boring(xm); gx0 = xm - 0.3;
+    start = [W(HVK.pe), W(V(HVK.pe.x, HVK.pe.y - 0.4, HVK.pe.z)), ...tr, V(xm - 1.0, e.y, zG), V(xm, e.y + 1.0, zG), V(xm, PL_H - 0.1, zG), V(xm + 0.35, yH, zG)];
   }
   goot(gx0, xe + 0.3, zG, zG);                                                                      // kabelgoot achter de rij
   { const xv = gx0 + 0.2, l = V(xv, yH + 0.05, zG + 0.25);                                         // vereffening goot: 16 mm² gn/ge van de hoofdaardingskabel naar de aardklem (M6) op de gootwand; OBO Magic-koppelingen houden de goot doorgaand geleidend
@@ -2046,9 +2050,9 @@ let PE_GOOT = null;
     tip(kabel(KAB, [V(xv + 0.3, yH, zG), V(xv + 0.1, yH + 0.05, zG + 0.15), l, V(xv, PL_H + 0.3, zG + 0.44)], 0.04, ader.PE, 0.1, 6), 'Vereffening kabelgoot: 16 mm² gn/ge · hoofdaardingskabel → aardklem gootwand (OBO Magic-koppelingen zijn doorgaand geleidend)');
     box(KAB, 0.18, 0.16, 0.18, matZink, xv + 0.3, yH, zG); }
   PE_GOOT = {x: gx0, y: yH, z: zG};
-  if(N_AIO === 1){ const l = tak(0); if(start) tip(kabel(KAB, [...start, V(l.x, yH, zG)], rT, ader.PE, 0.3, 8), 'Aardingskabel 50 mm² gn/ge in de kabelgoot · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → aardpunt achter kast #1 (Delta: enkele kast ≥ 50 mm²)'); }
+  if(N_AIO === 1){ const l = tak(0); if(start) tip(kabel(KAB, [...start, V(l.x, yH, zG)], rT, ader.PE, 0.3, 8), 'Aardingskabel 50 mm² gn/ge in de kabelgoot · ' + (NO_JB ? 'PE-rail HVK' : 'PE-rail JB') + ' → aardpunt achter kast #1 (Delta: enkele kast ≥ 50 mm²)'); }
   else { for(let i = 0; i < N_AIO; i++) tak(i);
-    if(start) tip(kabel(KAB, [...start, V(xs, yH, zG), V(xe, yH, zG)], rH, ader.PE, 0.3, 8), 'Hoofdaardingskabel ' + mmH + ' mm² gn/ge in afgedekte kabelgoot achter de rij · ' + (NO_JB ? 'PE-rail HVK' : 'aardbout JB') + ' → langs ' + NR + ' (Delta: ' + (N_AIO >= 3 ? '3–5 kasten ≥ 240' : '2 kasten ≥ 120') + ' mm²)'); }
+    if(start) tip(kabel(KAB, [...start, V(xs, yH, zG), V(xe, yH, zG)], rH, ader.PE, 0.3, 8), 'Hoofdaardingskabel ' + mmH + ' mm² gn/ge in afgedekte kabelgoot achter de rij · ' + (NO_JB ? 'PE-rail HVK' : 'PE-rail JB (rechtstreeks, geen tussenbout)') + ' → langs ' + NR + ' (Delta: ' + (N_AIO >= 3 ? '3–5 kasten ≥ 240' : '2 kasten ≥ 120') + ' mm²)'); }
   const t = sprite('aarding (Delta § 4.10.1): ' + (N_AIO > 1 ? 'hoofdaardingskabel ' + mmH + ' mm² ' : '50 mm² ') + 'in kabelgoot achter de rij, per kast 50 mm² op het aardpunt achter (M8, 25 N·m) · Ra < 4 Ω', V(XA((N_AIO - 1)/2), SKY + 1.5, zG - 2.0), 0.5, '#3fa34d'); scene.add(t); LABELS.push(t); }
 // vereffening behuizing junction box (16 mm² gn/ge): PE-rail → aardbout romp (binnen, linkerzijwand) en RVS-plint; deuren met aardbanden
 { const xb = SLOTS[1].x + 0.6; railLug(xb, yPEr, 0.06, 'PE');
@@ -2082,8 +2086,8 @@ CAT = 'pen';
     const top = [V(xr, yPEr - 0.45, zF2), V(xr, KS + 0.1, zF2), V(xr, -0.8, zF2)].map(W);
     tip(kabel(KAB, [...top, V(top[2].x, -1.2, top[2].z), V(px, -1.2, pz + 0.6), V(px + 0.05, -0.8, pz + 0.18)], 0.085, ader.PE, 0.6, 8), 'Aardpen → PE-rail JB: 50 mm² gn/ge · aardpen 1,5 m, Ra < 4 Ω'); }
   else if(PE_GOOT){ const g = PE_GOOT, xm = g.x, zm = -PL/2 - 0.35;                                  // geen JB: aardpen op de hoofdaardingskabel (C-perskoppeling in de goot)
-    tip(kabel(KAB, [V(px + 0.05, -0.8, pz + 0.18), V(px, -1.2, pz - 0.6), V(xm + 0.25, -1.2, zm - 0.6), V(xm + 0.25, -0.4, zm), V(xm + 0.25, g.y + 0.05, zm + 0.1), V(xm + 0.25, g.y, g.z + 0.3), V(xm + 0.35, g.y, g.z)], 0.085, ader.PE, 0.6, 8), 'Aardpen → hoofdaardingskabel: 50 mm² gn/ge · aardpen 1,5 m, Ra < 4 Ω');
-    box(KAB, 0.3, 0.26, 0.3, matZink, xm + 0.35, g.y, g.z); }
+    tip(kabel(KAB, [V(px + 0.05, -0.8, pz + 0.18), V(px, -1.2, pz - 0.6), V(xm + 0.15, -1.4, g.z + 0.1), V(xm + 0.45, -0.8, g.z + 0.1), V(xm + 0.45, PL_H - 0.1, g.z + 0.1), V(xm + 0.6, g.y, g.z)], 0.085, ader.PE, 0.6, 8), 'Aardpen → hoofdaardingskabel: 50 mm² gn/ge · aardpen 1,5 m, Ra < 4 Ω');
+    box(KAB, 0.3, 0.26, 0.3, matZink, xm + 0.6, g.y, g.z); }
   const t = sprite('aardpen 1,5 m · 50 mm² → ' + (NO_JB ? 'hoofdaardingskabel' : 'PE-rail JB') + ' · Ra < 4 Ω', V(px, 2.0, pz + 2), 0.55, '#3fa34d'); scene.add(t); LABELS.push(t); }
 CAT = null;
 { const t = sprite((NO_JB ? 'voeding per AIO: ' + AIOKAB.txt + ' vanuit de HVK' : 'voeding junction box: ' + VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ') door sparing stelconplaat'), W(V(-2.5, 2.0, KD/2 + 150)), 0.75, '#c0281f'); scene.add(t); LABELS.push(t); }
