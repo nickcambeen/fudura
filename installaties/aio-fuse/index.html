@@ -205,7 +205,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function kabel(par, pts, r, m, R, seg){ const c = new THREE.CatmullRomCurve3(filletPath(pts.map(p => p.isVector3 ? p : V(p[0], p[1], p[2])), R === undefined ? 1.2 : R, seg || 8), false, 'centripetal');
   const o = new THREE.Mesh(new THREE.TubeGeometry(c, Math.max(30, pts.length*24), r, 10, false), m); o.castShadow = true; par.add(o); o.userData.curve = c; if(CAT) o.userData.cat = CAT; return o; }
 const HOVER = []; const tip = (o, t) => { o.userData.tip = t; HOVER.push(o); return o; };
-const wartel = (par, x, y, z, r, wat) => { const g = new THREE.MeshStandardMaterial({color: 0x2a2c2e, roughness: 0.6}); const a = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.12, 12), g); a.rotation.z = Math.PI/2; a.position.set(x + 0.06, y, z); par.add(a); const b = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.09, r + 0.09, 0.05, 6), g); b.rotation.z = Math.PI/2; b.position.set(x + 0.02, y, z); par.add(b); return tip(a, '🔩 BOREN · gat in de Delta cover plate (door de installateur) + wartel · ' + wat); };   // kabelwartel (M-schroefdraad) in de cover plate aan de kopse kant   // hover-info (bijv. doorsnede aardkabels)
+const wartel = (par, x, y, z, r, wat) => { const g = new THREE.MeshStandardMaterial({color: 0x2a2c2e, roughness: 0.6}); const a = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.12, 12), g); a.rotation.z = Math.PI/2; a.position.set(x + 0.06, y, z); par.add(a); const b = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.09, r + 0.09, 0.05, 6), g); b.rotation.z = Math.PI/2; b.position.set(x + 0.02, y, z); par.add(b); const mt = /1×95/.test(wat) ? 'M32 (gat Ø32,5)' : /CAT/.test(wat) ? 'M25 (gat Ø25,5, RJ45-stekker past erdoor)' : 'M20 (gat Ø20,5)'; return tip(a, '🔩 BOREN · gat ' + mt.replace(/^M\d+ \(gat (Ø\d+(?:,\d)?).*$/, '$1') + ' in de Delta cover plate (door de installateur) + wartel ' + mt.split(' (')[0] + ' · ' + wat); };   // kabelwartel (M-schroefdraad) in de cover plate aan de kopse kant   // hover-info (bijv. doorsnede aardkabels)
 function sprite(txt, p, s, kleur){ const c = document.createElement('canvas'); const m = c.getContext('2d'); m.font = 'bold 40px system-ui, Arial'; const tw = Math.ceil(m.measureText(txt).width + 40), W = Math.max(512, tw + 20);
   c.width = W; c.height = 96; const g = c.getContext('2d'); g.font = 'bold 40px system-ui, Arial';
   g.fillStyle = 'rgba(255,255,255,0.94)'; rr(g, (W - tw)/2, 10, tw, 76, 14); g.fill(); g.strokeStyle = kleur || '#1b4f8a'; g.lineWidth = 4; g.stroke();
@@ -1795,7 +1795,7 @@ function grondRoute(s, a, kn){
     box(KAB, 0.9, 0.06, (AZ - AD/2) - (-PL/2) + 0.2, alu, gx, PL_H + 0.42, ((AZ - AD/2) + (-PL/2))/2, false);
     return {gx, zg, zr, yb, x0, zB}; }
   // met FUSE (AIO #4/#5): door de grond langs de voorzijde naar de EMS-kant, recht omhoog door een boorgat in de stelconplaat vóór de goot, via de open kopse kant de skid in
-  const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.45, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = -PL/2 - 1.2 - (kn - 3)*0.6;   // achter de rij langs: geen kruising met de voeding/data aan de voorzijde
+  const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.9, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = -PL/2 - 1.2 - (kn - 3)*0.6;   // achter de rij langs: geen kruising met de voeding/data aan de voorzijde
   tip(cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18), '🔩 BOREN · kernboring Ø60 in de stelconplaat (140 mm) vóór de Delta cover plate · AIO #' + (kn + 1) + ' 4 × 1×95 SS komt hier uit de grond omhoog · afdichten met kabeldoorvoer/PU-schuim');                // kernboring Ø60 in de stelconplaat
   cyl(KAB, 0.33, 0.04, M(0x6f7273, {roughness: 0.9}), xu, PL_H + 0.02, zc, null, 18);                 // rand / afdichting
   const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×95 mm² SS (super soepel) klasse 5 vanuit de FUSE door de grond (≥ 0,5 m diep, dan geen mechanische bescherming nodig) achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via wartels in de Delta cover plate aan de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
@@ -2024,7 +2024,7 @@ let PE_GOOT = null;
       tip(kabel(KAB, [a, V(a.x, a.y - 0.2, a.z), V(a.x + 0.15, yd, a.z), V(b.x - 0.15, yd, b.z), V(b.x, b.y - 0.2, b.z), b], rT, ader.PE, 0.1, 8), 'Aarding ' + naam + ' · 50 mm² gn/ge · brug rechter aardpunt kast #' + (i + 1) + ' → linker aardpunt kast #' + (i + 2) + ' · ' + KS50); } };
   let startR = null, startF = null;
   if(!NO_JB){
-    const yh = KS - 0.6, gat = xl => { const tt = '🔩 BOREN · gat Ø40 in de RVS-zijplaat van de plint (' + (xl < 0 ? 'achterzijde' : 'voorzijde') + ') + doorvoertule · aarding 50 mm² naar de PE-rail · ontbramen, tule tegen schuren'; tip(cyl(KG, 0.22, 0.56, M(0x111214, {roughness: 0.8}), xl, yh, zF2, 'x', 16), tt); tip(cyl(KG, 0.26, 0.03, M(0x2a2d30), xl + Math.sign(xl)*0.29, yh, zF2, 'x', 16), tt); };   // geboord gat + doorvoertule
+    const yh = KS - 0.6, gat = xl => { const tt = '🔩 BOREN · gat Ø40 in de RVS-zijplaat van de plint (' + (xl < 0 ? 'achterzijde' : 'voorzijde') + ') + doorvoertule · aarding 50 mm² naar de PE-rail · ontbramen, tule tegen schuren'; tip(cyl(KG, 0.22, 0.56, M(0x111214, {roughness: 0.8}), xl, yh, zF2, 'x', 16), tt); cyl(KG, 0.26, 0.03, M(0x2a2d30), xl + Math.sign(xl)*0.29, yh, zF2, 'x', 16); };   // geboord gat + doorvoertule
     const xa = JX(135), xb2 = JX(818);
     railLug(xa, yPEr, rT, 'PE'); railLug(xb2, yPEr, rT, 'PE');
     gat(-KW/2 + 0.26); gat(KW/2 - 0.26);
@@ -2054,7 +2054,7 @@ let PE_GOOT = null;
   { const lR = ringLug(KG, V(-KW/2 + 0.12, KS + 0.9, z1), '+x');                                      // aardbout M8 romp, binnenzijde linkerwand
     tip(kabel(KAB, [W(V(xb, yPEr - 0.4, z1)), W(V(xb, KS + 0.3, z1)), W(V(xw, KS + 0.3, z1)), W(V(lR.x, lR.y - 0.25, lR.z)), W(lR)], 0.06, ader.PE, 0.15, 6), 'Vereffening romp FUSE kast · 16 mm² gn/ge · PE-rail → aardbout M8 linkerwand' + ' · ' + KS16); }
   { const xp = -KW/2 + 0.52, lP = ringLug(KG, V(xp + 0.01, KS - 0.6, z2), '+x');                         // aardbout M8 door de linker zijplaat van de RVS-plint (buiten: moer + draadeind)
-    tip(cyl(KG, 0.032, 0.55, matZink, xp - 0.26, KS - 0.6, z2, 'x', 10), '🔩 BOREN · gat Ø9 in de linker zijplaat van de plint · aardbout M8 vereffening plint'); tip(cyl(KG, 0.072, 0.05, matZink, -KW/2 - 0.03, KS - 0.6, z2, 'x', 6), '🔩 BOREN · gat Ø9 in de linker zijplaat van de plint · aardbout M8 (moer buitenzijde)');
+    tip(cyl(KG, 0.032, 0.55, matZink, xp - 0.26, KS - 0.6, z2, 'x', 10), '🔩 BOREN · gat Ø9 in de linker zijplaat van de plint · aardbout M8 vereffening plint'); cyl(KG, 0.072, 0.05, matZink, -KW/2 - 0.03, KS - 0.6, z2, 'x', 6);
     railLug(xb - 0.35, yPEr, 0.06, 'PE');                                                            // plint: eigen ader vanaf de PE-rail (geen Y op de rompbout)
     tip(kabel(KAB, [W(V(xb - 0.35, yPEr - 0.4, z2)), W(V(xb - 0.35, KS + 0.15, z2)), W(V(xp + 0.3, KS + 0.15, z2)), W(V(xp + 0.3, lP.y - 0.35, z2)), W(V(lP.x, lP.y - 0.25, lP.z)), W(lP)], 0.06, ader.PE, 0.15, 6), 'Vereffening RVS-plint FUSE kast · 16 mm² gn/ge · PE-rail → aardbout M8 linker zijplaat' + ' · ' + KS16); }
   doors.filter(d => d.naam === 'FUSE kast').forEach(d => { const sx = Math.sign(d.m.position.x) || 1, y = 2.2;                   // aardband 6 mm² met kabelschoenen: deurbout ↔ aardbout romp (vlak bij het scharnier)
@@ -2143,7 +2143,7 @@ const EMSV = (function(){
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
   const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3, xK = XA(N_AIO - 1) + AW/2 + 0.35;
   if(!NO_JB || PAD230){ const xs = XA(N_AIO - 1) + AW/2 + 0.05; wartel(K2, xs, PL_H + 0.3, zKan(4), 0.065, '230 V YMvK 3G2,5 naar de EMS-kast'); }
-  { const xs = XA(N_AIO - 1) + AW/2 + 0.1, z0 = zKan(1) - 0.3, z1 = zKan(5) + 0.3, cw = 0.85, ch = 1.6, cz = (z0 + z1)/2, lz = z1 - z0;   // eigen afdekkap (verzinkt 2 mm) over cover plate + kernboringen: Delta levert hier niets voor (§ 5.9: bescherming door de gebruiker)
+  { const xs = XA(N_AIO - 1) + AW/2 + 0.1, z0 = zKan(1) - 0.3, z1 = zKan(5) + 0.3, cw = 1.25, ch = 1.6, cz = (z0 + z1)/2, lz = z1 - z0;   // eigen afdekkap (verzinkt 2 mm) over cover plate + kernboringen: Delta levert hier niets voor (§ 5.9: bescherming door de gebruiker)
     const kap = M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), piv = new THREE.Group(); K2.add(piv); piv.position.set(xs, PL_H + ch, cz);
     const top = box(piv, cw, 0.03, lz, kap, cw/2, 0, 0, false), fr = box(piv, 0.03, ch, lz, kap, cw, -ch/2, 0, false);
     const zij = [box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, -lz/2, false), box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, lz/2, false)];
@@ -2151,7 +2151,7 @@ const EMSV = (function(){
     [top, fr, ...zij].forEach(o => { o.userData.deur = dr; KLIK.push(o); tip(o, '⚠ NOG GEEN BESTELBAAR PRODUCT: maatwerk, moet custom gemaakt worden (leverancier/tekening nog te bepalen) · Afdekkap kopse kant skid (verzinkt staal 2 mm, veiligheidsbouten) · over de Delta cover plate en de kernboringen: dekt AIO #4/#5, 230 V en data af (Delta § 5.9: bescherming buitenkabels door de gebruiker) · klik om te openen'); });  const t = sprite('⚠ Afdekkap kopse kant: maatwerk, nog niet bestelbaar — moet custom gemaakt worden', V(xs + 0.6, PL_H + ch + 1.6, cz), 0.45, '#c0392b'); scene.add(t); LABELS.push(t); }
   { const t = sprite('Delta cover plate (rear side ②, kit meegeleverd) · 4 × M5 · kabels via wartels', V(XA(N_AIO - 1) + AW/2 + 1.2, SKY + 1.2, zKan(3)), 0.45, '#555'); scene.add(t); LABELS.push(t); }
   wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.3, zKan(KAN_DATA) + 0.16, 0.07, 'CAT 6A HVK → EMS-kast'); wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.4, zKan(KAN_DATA), 0.07, 'CAT 6A EMS-kast → AIO #1');
-  const kb = z => tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de Delta cover plate · CAT 6A naar/van de EMS-kast');   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate
+  const KBZ = [], kb = z => { if(KBZ.some(q => Math.abs(q - z) < 0.4)) return; KBZ.push(z); return tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de Delta cover plate · 2 × CAT 6A naar/van de EMS-kast'); };   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate
   if(DATA_HVK_PTS.length){ const p = DATA_HVK_PTS[DATA_HVK_PTS.length - 1], d2 = V(dO.x - 0.35, dO.y, dO.z), z1 = zcD + 0.16;
     let aanloop;
     if(NO_JB){ tip(box(K2, 0.5, PL_H + 0.04, 0.5, M(0x0b0c0d, {roughness: 0.9}), xIn, PL_H/2, z1, false), '🔩 BOREN · kernboring/sparing ± Ø50 in de stelconplaat · CAT 6A HVK → EMS-kast');
@@ -2554,15 +2554,29 @@ const TEKEN2D = (() => {
     T('HEKWERK', X(ZN.hx0) + 200, Y(ZN.hz1) + 120, 'hekwerk h = 2000', 70, 0);
     // sparingen in de stelconplaten
     scene.updateMatrixWorld(true); const sp = [];
-    scene.traverse(o => { if(!o.isMesh || !o.geometry || o.geometry.type !== 'BoxGeometry' || !o.material || !o.material.color || o.material.color.getHex() !== 0x0b0c0d) return; const pr = o.geometry.parameters;
-      if(Math.abs(pr.height - (PL_H + 0.04)) > 0.01) return; if(!o.visible || !o.parent.visible) return; const bb = new THREE.Box3().setFromObject(o); sp.push({x: (bb.min.x + bb.max.x)/2, z: (bb.min.z + bb.max.z)/2, w: bb.max.x - bb.min.x, d: bb.max.z - bb.min.z}); });
+    const tipWat = o => { const t = (o.userData.tip || '').replace('🔩 BOREN · ', ''), p = t.split(' · '); return (p.slice(1).join(' · ') || p[0] || '').slice(0, 80); };
+    const zicht = o => { for(let q = o; q; q = q.parent) if(!q.visible) return false; return true; }, KB = [];
+    scene.traverse(o => { if(!o.isMesh || !o.geometry || !o.material || !o.material.color || o.material.color.getHex() !== 0x0b0c0d || !zicht(o)) return; const pr = o.geometry.parameters, bb = new THREE.Box3().setFromObject(o);
+      if(o.geometry.type === 'BoxGeometry' && Math.abs(pr.height - (PL_H + 0.04)) < 0.01) sp.push({x: (bb.min.x + bb.max.x)/2, z: (bb.min.z + bb.max.z)/2, w: bb.max.x - bb.min.x, d: bb.max.z - bb.min.z, wat: tipWat(o)});
+      if(o.geometry.type === 'CylinderGeometry' && Math.abs(pr.height - (PL_H + 0.06)) < 0.01) KB.push({x: (bb.min.x + bb.max.x)/2, z: (bb.min.z + bb.max.z)/2, r: pr.radiusTop, wat: tipWat(o)}); });
+    // kernboringen in de stelcon: cirkel + nummer + tabel (Ø, hart x / y vanaf 0,0)
+    KB.sort((p, q) => p.x - q.x || q.z - p.z); const KBT = [];
+    KB.forEach((q, k) => { const nr = 'K' + (k + 1), cx = X(q.x), cy = Y(q.z), rr = q.r*100; for(let i = 0; i < 24; i++){ const f0 = i/24*2*Math.PI, f1 = (i + 1)/24*2*Math.PI; L('SPARING', cx + rr*Math.cos(f0), cy + rr*Math.sin(f0), cx + rr*Math.cos(f1), cy + rr*Math.sin(f1)); }
+      L('SPARING', cx - rr*1.6, cy, cx + rr*1.6, cy); L('SPARING', cx, cy - rr*1.6, cx, cy + rr*1.6); T('SPARING', cx + rr + 40, cy + rr + 20, nr + ' Ø' + Math.round(rr*2), 60, 0, 'links');
+      KBT.push([nr, 'Ø' + Math.round(rr*2), mm(q.x - PX0), mm(PL/2 - q.z), q.wat]); });
+    // overige boorgaten (in kasten, plint, cover plate, kap) uit de hoverteksten
+    const OB = {}; HOVER.forEach(o => { const t = o.userData.tip || ''; if(!t.startsWith('🔩 BOREN') || /stelcon/.test(t) || (NO_JB && /plint/.test(t)) || !zicht(o)) return; const k = t.replace('🔩 BOREN · ', '').split(' · ')[0].slice(0, 110); OB[k] = (OB[k] || 0) + 1; });
     // sparingen genummerd + tabel met maat en positie (hart) t.o.v. hoek links-voor van de stelconrij
     sp.sort((p, q) => p.x - q.x || q.z - p.z); const SPT = [];
-    sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
+    sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.wat ? q.wat : q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
       T('SPARING', X(q.x + q.w/2) + 60, Y(q.z + q.d/2) + 30, nr, 70, 0, 'links'); SPT.push([nr, mm(q.w) + ' x ' + mm(q.d), dx, dy, wat]); });
     { const tx = X(ZN.hx0), rh = 130, ty = Y(ZN.hz1) - 2900 - SPT.length*rh; T('SPARING', tx, ty + (SPT.length + 0.6)*rh, 'Sparingen stelcon — maat b x d, hart x / y vanaf 0,0 (hoek stelconrij)', 75, 0, 'links');
       
       SPT.forEach(([nr, m, x, y, wat], k) => T('SPARING', tx, ty + (SPT.length - 1 - k)*rh, nr + '   ' + m + '   x ' + x + '   y ' + y + '   ' + wat, 65, 0, 'links')); }
+    { const tx = X(ZN.hx0) + 9000, rh = 130, ty = Y(ZN.hz1) - 2900 - KBT.length*rh; T('SPARING', tx, ty + (KBT.length + 0.6)*rh, 'Kernboringen stelcon (140 mm) — Ø, hart x / y vanaf 0,0 (hoek stelconrij)', 75, 0, 'links');
+      KBT.forEach(([nr, d, x, y, wat], k) => T('SPARING', tx, ty + (KBT.length - 1 - k)*rh, nr + '   ' + d + '   x ' + x + '   y ' + y + '   ' + wat, 65, 0, 'links')); }
+    { const ob = Object.entries(OB), tx = X(ZN.hx0) + 18500, rh = 130, ty = Y(ZN.hz1) - 2900 - ob.length*rh; if(ob.length){ T('SPARING', tx, ty + (ob.length + 0.6)*rh, 'Overige boorgaten (plint, cover plate, kap)', 75, 0, 'links');
+      ob.forEach(([t, n], k) => T('SPARING', tx, ty + (ob.length - 1 - k)*rh, n + ' x  ' + t, 65, 0, 'links')); } }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) + 60, Y(PL/2) + 80, '0,0', 55, 0, 'links');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
