@@ -2128,7 +2128,7 @@ const EMSV = (function(){
   // kopse kant: kabels aan het einde van de skid recht omlaag door een sparing in de stelcon, onder de plaat door en onder de EMS-kast omhoog (niets los over de plaat)
   const xE = XA(N_AIO - 1) + AW/2 - 0.45, spar = z => tip(box(K2, 0.5, PL_H + 0.04, 0.5, M(0x0b0c0d, {roughness: 0.9}), xE, PL_H/2, z, false), '🔩 BOREN · sparing in de stelconplaat aan de kopse kant');
   const wO = V(ex - 0.2, PL_H - 6.5, ez + 1.6), dO = V(ex - 0.2, PL_H - 6.5, ez + 0.7), zT = AD/2 + 3.0;
-  tip(box(K2, 1.6, PL_H + 0.04, 2.6, M(0x0b0c0d, {roughness: 0.9}), ex - 0.2, PL_H/2, ez + 1.15, false), '🔩 BOREN · sparing 160 × 260 in de stelconplaat onder de kabelinvoer van de EMS-kast (zagen)');                                  // sparing in de stelconplaat onder de kabelinvoer                            // kabels van de EMS-pagina eindigen 650 mm onder maaiveld
+  tip(box(K2, 1.6, PL_H + 0.04, 2.6, M(0x0b0c0d, {roughness: 0.9}), ex - 0.2, PL_H/2, ez + 1.15, false), '🔩 BOREN · sparing 160 × 260 in de stelconplaat (zagen) · kabelinvoer onder de EMS-kast');                                  // sparing in de stelconplaat onder de kabelinvoer                            // kabels van de EMS-pagina eindigen 650 mm onder maaiveld
   // 230 V vanaf de FUSE (onderste VMS-kast, -F1) door de plint omlaag, door de grond naar de veldkast
   tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), XA(N_AIO - 1) + AW/2 + 0.35, PL_H/2, zKan(4), null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de Delta cover plate · 230 V YMvK 3G2,5 naar de EMS-kast');   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate voor de 230 V naar de EMS-kast
   const jbUit = W(V(JX(1100), KS + 0.3, zF2)), jbG = W(V(JX(1100), -0.6, zF2)), m230 = M(0x1d1e20, {roughness: 0.65});
@@ -2560,9 +2560,9 @@ const TEKEN2D = (() => {
       if(o.geometry.type === 'BoxGeometry' && Math.abs(pr.height - (PL_H + 0.04)) < 0.01) sp.push({x: (bb.min.x + bb.max.x)/2, z: (bb.min.z + bb.max.z)/2, w: bb.max.x - bb.min.x, d: bb.max.z - bb.min.z, wat: tipWat(o)});
       if(o.geometry.type === 'CylinderGeometry' && Math.abs(pr.height - (PL_H + 0.06)) < 0.01) KB.push({x: (bb.min.x + bb.max.x)/2, z: (bb.min.z + bb.max.z)/2, r: pr.radiusTop, wat: tipWat(o)}); });
     // kernboringen in de stelcon: cirkel + nummer + tabel (Ø, hart x / y vanaf 0,0)
-    KB.sort((p, q) => p.x - q.x || q.z - p.z); const KBT = [];
+    KB.sort((p, q) => p.x - q.x || q.z - p.z); const KBT = [], LBL = [];
     KB.forEach((q, k) => { const nr = 'K' + (k + 1), cx = X(q.x), cy = Y(q.z), rr = q.r*100; for(let i = 0; i < 24; i++){ const f0 = i/24*2*Math.PI, f1 = (i + 1)/24*2*Math.PI; L('SPARING', cx + rr*Math.cos(f0), cy + rr*Math.sin(f0), cx + rr*Math.cos(f1), cy + rr*Math.sin(f1)); }
-      L('SPARING', cx - rr*1.6, cy, cx + rr*1.6, cy); L('SPARING', cx, cy - rr*1.6, cx, cy + rr*1.6); T('SPARING', cx + rr + 40, cy + rr + 20, nr + ' Ø' + Math.round(rr*2), 60, 0, 'links');
+      L('SPARING', cx - rr*1.6, cy, cx + rr*1.6, cy); L('SPARING', cx, cy - rr*1.6, cx, cy + rr*1.6); { let ly = cy + rr + 20; while(LBL.some(q => Math.abs(q[0] - (cx + rr + 40)) < 450 && Math.abs(q[1] - ly) < 90)) ly -= 100; LBL.push([cx + rr + 40, ly]); T('SPARING', cx + rr + 40, ly, nr, 60, 0, 'links'); }
       KBT.push([nr, 'Ø' + Math.round(rr*2), mm(q.x - PX0), mm(PL/2 - q.z), q.wat]); });
     // overige boorgaten (in kasten, plint, cover plate, kap) uit de hoverteksten
     const OB = {}; HOVER.forEach(o => { const t = o.userData.tip || ''; if(!t.startsWith('🔩 BOREN') || /stelcon/.test(t) || (NO_JB && /plint/.test(t)) || !zicht(o)) return; const k = t.replace('🔩 BOREN · ', '').split(' · ')[0].slice(0, 110); OB[k] = (OB[k] || 0) + 1; });
@@ -2570,13 +2570,14 @@ const TEKEN2D = (() => {
     sp.sort((p, q) => p.x - q.x || q.z - p.z); const SPT = [];
     sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.wat ? q.wat : q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
       T('SPARING', X(q.x + q.w/2) + 60, Y(q.z + q.d/2) + 30, nr, 70, 0, 'links'); SPT.push([nr, mm(q.w) + ' x ' + mm(q.d), dx, dy, wat]); });
-    { const tx = X(ZN.hx0), rh = 130, ty = Y(ZN.hz1) - 2900 - SPT.length*rh; T('SPARING', tx, ty + (SPT.length + 0.6)*rh, 'Sparingen stelcon — maat b x d, hart x / y vanaf 0,0 (hoek stelconrij)', 75, 0, 'links');
-      
-      SPT.forEach(([nr, m, x, y, wat], k) => T('SPARING', tx, ty + (SPT.length - 1 - k)*rh, nr + '   ' + m + '   x ' + x + '   y ' + y + '   ' + wat, 65, 0, 'links')); }
-    { const tx = X(ZN.hx0) + 9000, rh = 130, ty = Y(ZN.hz1) - 2900 - KBT.length*rh; T('SPARING', tx, ty + (KBT.length + 0.6)*rh, 'Kernboringen stelcon (140 mm) — Ø, hart x / y vanaf 0,0 (hoek stelconrij)', 75, 0, 'links');
-      KBT.forEach(([nr, d, x, y, wat], k) => T('SPARING', tx, ty + (KBT.length - 1 - k)*rh, nr + '   ' + d + '   x ' + x + '   y ' + y + '   ' + wat, 65, 0, 'links')); }
-    { const ob = Object.entries(OB), tx = X(ZN.hx0) + 18500, rh = 130, ty = Y(ZN.hz1) - 2900 - ob.length*rh; if(ob.length){ T('SPARING', tx, ty + (ob.length + 0.6)*rh, 'Overige boorgaten (plint, cover plate, kap)', 75, 0, 'links');
-      ob.forEach(([t, n], k) => T('SPARING', tx, ty + (ob.length - 1 - k)*rh, n + ' x  ' + t, 65, 0, 'links')); } }
+    // tabellen onder de titel, onder elkaar, met vaste kolommen (netjes uitgelijnd)
+    { const tx = X(ZN.hx0), rh = 140, th = 72; let y = Y(ZN.hz1) - 2900;
+      const tabel = (titel, kols, rijen) => { if(!rijen.length) return; T('SPARING', tx, y, titel, 85, 0, 'links'); y -= rh*1.1;
+        kols.forEach(([kop, dx]) => T('SPARING', tx + dx, y, kop, th, 0, 'links')); L('SPARING', tx, y - rh*0.35, tx + 7500, y - rh*0.35); y -= rh;
+        rijen.forEach(r => { r.forEach((c, j) => T('SPARING', tx + kols[j][1], y, String(c), th, 0, 'links')); y -= rh; }); y -= rh*1.2; };
+      tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 450], ['x', 1450], ['y', 2100], ['waarvoor', 2750]], SPT);
+      tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 450], ['x', 1450], ['y', 2100], ['waarvoor', 2750]], KBT);
+      tabel('Overige boorgaten (plint, cover plate, kap)', [['aantal', 0], ['omschrijving', 450]], Object.entries(OB).map(([t, n]) => [n + ' x', t])); }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) + 60, Y(PL/2) + 80, '0,0', 55, 0, 'links');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
