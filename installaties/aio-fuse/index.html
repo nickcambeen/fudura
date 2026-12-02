@@ -545,8 +545,6 @@ function bouwBase(i){
     box(G, t, H, zw0 + D/2, matBase, x, H/2, (-D/2 + zw0)/2);
     box(G, t, 0.18, zw1 - zw0, matBase, x, H - 0.09, (zw0 + zw1)/2); box(G, t, 0.12, zw1 - zw0, matBase, x, 0.06, (zw0 + zw1)/2); }
   // afdekplaat op het kabelvenster aan de buitenste kopse kant (laatste base; aan de FUSE-kant komen de kabels binnen)
-  if(i === N_AIO - 1){ tip(box(G, 0.05, H - 0.16, zw1 - zw0 + 0.4, M(0xd6d9d8, {roughness: 0.5, metalness: 0.2}), W/2 + 0.045, H/2, (zw0 + zw1)/2), 'Cover plate Delta (rear side ②, handleiding § 5.9 fig. 5-56) · meegeleverd in de cover plate kit · 4 × M5, 5 ± 0,5 N·m · gaten voor de kabels door de installateur geboord, met wartels (dicht tegen dieren en vocht)');
-    for(const y of [0.25, H - 0.25]) for(const z of [zw0 + 0.05, zw1 - 0.05]) cyl(G, 0.07, 0.05, matZink, W/2 + 0.08, y, z, 'x', 6); }   // 4 × M5
   // bovenflenzen rondom en twee dwarsliggers (fig. 5-13)
   for(const s of [-1, 1]){ box(G, W, 0.06, 0.6, matBaseD, 0, H - 0.03, s*(D/2 - 0.3)); box(G, 0.6, 0.06, D, matBaseD, s*(W/2 - 0.3), H - 0.03, 0); }
   for(const z of [-3.4, 1.2]) { box(G, W - 0.2, 0.6, 0.6, matBaseD, 0, H - 0.3, z); }
@@ -1796,9 +1794,9 @@ function grondRoute(s, a, kn){
     return {gx, zg, zr, yb, x0, zB}; }
   // met FUSE (AIO #4/#5): door de grond langs de voorzijde naar de EMS-kant, recht omhoog door een boorgat in de stelconplaat vóór de goot, via de open kopse kant de skid in
   const xs = XA(N_AIO - 1) + AW/2, xu = xs + 0.9, zf = PL/2 + 0.25, zc = zKan(KAN_EMS[kn]), zl = -PL/2 - 1.2 - (kn - 3)*0.6;   // achter de rij langs: geen kruising met de voeding/data aan de voorzijde
-  tip(cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18), '🔩 BOREN · kernboring Ø60 in de stelconplaat (140 mm) vóór de Delta cover plate · AIO #' + (kn + 1) + ' 4 × 1×95 SS komt hier uit de grond omhoog · afdichten met kabeldoorvoer/PU-schuim');                // kernboring Ø60 in de stelconplaat
+  tip(cyl(KAB, 0.3, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xu, PL_H/2, zc, null, 18), '🔩 BOREN · kernboring Ø60 in de stelconplaat (140 mm) vóór de open kopse kant van de skid (onder de afdekkap) · AIO #' + (kn + 1) + ' 4 × 1×95 SS komt hier uit de grond omhoog · afdichten met kabeldoorvoer/PU-schuim');                // kernboring Ø60 in de stelconplaat
   cyl(KAB, 0.33, 0.04, M(0x6f7273, {roughness: 0.9}), xu, PL_H + 0.02, zc, null, 18);                 // rand / afdichting
-  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×95 mm² SS (super soepel) klasse 5 vanuit de FUSE door de grond (≥ 0,5 m diep, dan geen mechanische bescherming nodig) achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via wartels in de Delta cover plate aan de kopse kant de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
+  const t = sprite('AIO #' + (kn + 1) + ': 4 × 1×95 mm² SS (super soepel) klasse 5 vanuit de FUSE door de grond (≥ 0,5 m diep, dan geen mechanische bescherming nodig) achter de rij langs, aan de EMS-zijde door een boorgat in de stelconplaat, via de open kopse kant (onder de afdekkap) de skid in (goot ' + (KAN_EMS[kn] + 1) + ')', V(xu + 3, -1.5, zl - 1.5), 0.55, '#e06a1a'); scene.add(t); LABELS.push(t);
   return {gx, zg, zr, yb, x0, zB, xs, xu, zf, zc, zl};
 }
 { const s3 = SLOTS.find(q => q.t === 'SL3'), De = 2*(NO_JB ? AIOKAB.rm : VKAB.rm), nC = NO_JB ? N_AIO : VKAB.n, lane = c => s3.x + (c - (nC - 1)/2)*2*De;   // sleuf vooraf vastleggen (SL2-velden #1/#2 komen vóór de SL3)
@@ -1911,7 +1909,6 @@ SLOTS.forEach(s => {
       else { const hj = PL_H + dyB, zc2 = GR.zc + dz, zl = GR.zl + j*0.12, xu = GR.xu + off*0.35;     // EMS-zijde: grond voorlangs → mantelbuis aan de plaatrand → over de plaat → kopse kant skid → goot → onder de AC-invoer omhoog
         pts = [...begin, V(P.x, GR.yb, P.z), V(P.x, GR.yb, zl), V(xu - 1.4, GR.yb, zl), V(xu, GR.yb, zl), V(xu, GR.yb, zc2), V(xu, -0.4, zc2), V(xu, PL_H + 0.2, zc2),
           V(GR.xs + 0.25, hj, zc2), V(g.x + 1.8, hj, zc2), V(g.x + 0.25, hj, zc2), V(g.x, hj + 0.25, zc2), V(g.x, PL_H + 1.9, zc2), V(g.x, PL_H + 2.06, zc2 + (g.z - zc2)*0.15), V(g.x, PL_H + 2.06, g.z - (g.z - zc2)*0.15), V(g.x, SKY + 0.05, g.z), V(g.x, SKY + 0.3, g.z), V(g.x, SKY + 0.95 + 0.35, g.z), V(t.x, t.y - 0.3, t.z), V(t.x, t.y, t.z)]; } }
-    if(grondR && !NO_JB) wartel(KAB, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + dyB, GR.zc + dz, RR, 'AIO #' + (kn + 1) + ' ' + f + ' 1×95 mm² SS (super soepel) klasse 5');
     const k = tip(kabel(KAB, pts, RR, ader[f], 0.5, 8), 'AIO #' + (kn + 1) + ' ' + f + ': 1×95 mm² SS klasse 5 · FUSE → MCCB · ' + KS95); KABELS.push(k); if(f === 'L1') FLOW.push({curve: k.userData.curve, aio: kn, voeding: false}); });
   // aderlabels (wit) net onder de strook
   ['L1', 'L2', 'L3'].forEach((f, p) => { const e = s.fase[p][0]; KABDEEL.push(cyl(K, R95 + 0.015, 0.2, M(0xf4f4f0), e.x, e.y - 0.9, zF1, null, 12)); });
@@ -2043,7 +2040,7 @@ let PE_GOOT = null;
   if(startR) lus(-1, startR, 'achter');
   lus(1, startF, 'voor');
   { const p = pad(N_AIO - 1, 1, 1), l = ringLug(KAB, p, '+z', 1.0);                                   // vrije aardbout rechtsvoor laatste kast → vereffening afdekkap kopse kant (EMS-zijde)
-    const k = V(XA(N_AIO - 1) + AW/2 + 0.55, PL_H + 1.4, zKan(5) + 0.3);
+    const k = V(XA(N_AIO - 1) + AW/2 + 0.55, PL_H + 1.4, zKan(6) + 0.38);
     tip(cyl(KAB, 0.05, 0.06, matZink, k.x, k.y, k.z + 0.03, 'z', 6), '🔩 BOREN · gat Ø7 in de afdekkap · aardbout M6 vereffening kap');
     tip(kabel(KAB, [l, V(l.x, l.y - 0.25, l.z), V(l.x + 0.3, yRun + 0.2, zF), V(k.x - 0.2, yRun + 0.2, zF), V(k.x, k.y, k.z + 0.1)], 0.04, ader.PE, 0.12, 8), 'Vereffening afdekkap kopse kant: 16 mm² gn/ge · vrije aardbout rechtsvoor kast #' + N_AIO + ' → aardbout M6 op de kap' + ' · ' + KS16); }
   const t = sprite('aarding (keuze IV\'er): 50 mm² gn/ge achter én voor doorgelust: korte bruggen tussen de aardpunten van naastgelegen kasten (M8, 25 N·m)' + (NO_JB ? ', ring om kast #1' : ', beide kanten via een gat in de plint rechtstreeks op de PE-rail FUSE') + ' · Ra < 4 Ω', V(XA((N_AIO - 1)/2), SKY + 1.5, zR - 2.0), 0.5, '#3fa34d'); scene.add(t); LABELS.push(t); }
@@ -2130,7 +2127,7 @@ const EMSV = (function(){
   const wO = V(ex - 0.2, PL_H - 6.5, ez + 1.6), dO = V(ex - 0.2, PL_H - 6.5, ez + 0.7), zT = AD/2 + 3.0;
   tip(box(K2, 1.6, PL_H + 0.04, 2.6, M(0x0b0c0d, {roughness: 0.9}), ex - 0.2, PL_H/2, ez + 1.15, false), '🔩 BOREN · sparing 160 × 260 in de stelconplaat (zagen) · kabelinvoer onder de EMS-kast');                                  // sparing in de stelconplaat onder de kabelinvoer                            // kabels van de EMS-pagina eindigen 650 mm onder maaiveld
   // 230 V vanaf de FUSE (onderste VMS-kast, -F1) door de plint omlaag, door de grond naar de veldkast
-  tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), XA(N_AIO - 1) + AW/2 + 0.35, PL_H/2, zKan(4), null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de Delta cover plate · 230 V YMvK 3G2,5 naar de EMS-kast');   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate voor de 230 V naar de EMS-kast
+  tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), XA(N_AIO - 1) + AW/2 + 0.35, PL_H/2, zKan(4), null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de open kopse kant van de skid (onder de afdekkap) · 230 V YMvK 3G2,5 naar de EMS-kast');   // kernboring Ø32 in de stelcon direct vóór de open kopse kant van de skid (onder de afdekkap) voor de 230 V naar de EMS-kast
   const jbUit = W(V(JX(1100), KS + 0.3, zF2)), jbG = W(V(JX(1100), -0.6, zF2)), m230 = M(0x1d1e20, {roughness: 0.65});
   if(NO_JB && PAD230){ const zL = zKan(4), yL = PL_H + 0.3, xh = XA(0) - AW/2 + 0.5, e = PAD230[PAD230.length - 1], zb = -PL/2 - 0.5, zs = AZ - AD/2;   // geen FUSE: 230 V vanuit de HVK door de grond, achterlangs de skid in (niet boren), door goot 5
     cyl(K2, 0.16, PL_H + 3.2, M(0x9aa1a6, {roughness: 0.6}), xh, (PL_H - 3.2)/2, zb, null, 12);
@@ -2142,16 +2139,13 @@ const EMSV = (function(){
   // CAT 6A S/FTP vanuit de HVK naar de EMS-kast: tracé uit de HVK, dan door de grond langs de rij naar de kabelinvoer van de veldkast
   // … via de skid: bij AIO #1 omhoog in goot DATA (samen met de andere datakabels), langs de rij en aan de kopse kant door de sparing omlaag naar de kabelinvoer
   const zcD = zKan(KAN_DATA), xIn = XA(0) - AW/2 + 0.6, yG = PL_H + 0.3, xK = XA(N_AIO - 1) + AW/2 + 0.35;
-  if(!NO_JB || PAD230){ const xs = XA(N_AIO - 1) + AW/2 + 0.05; wartel(K2, xs, PL_H + 0.3, zKan(4), 0.065, '230 V YMvK 3G2,5 naar de EMS-kast'); }
-  { const xs = XA(N_AIO - 1) + AW/2 + 0.1, z0 = zKan(1) - 0.3, z1 = zKan(5) + 0.3, cw = 1.25, ch = 1.6, cz = (z0 + z1)/2, lz = z1 - z0;   // eigen afdekkap (verzinkt 2 mm) over cover plate + kernboringen: Delta levert hier niets voor (§ 5.9: bescherming door de gebruiker)
+  { const xs = XA(N_AIO - 1) + AW/2 + 0.1, z0 = zKan(0) - 0.35, z1 = zKan(6) + 0.35, cw = 1.25, ch = SKY - PL_H + 0.05, cz = (z0 + z1)/2, lz = z1 - z0;   // eigen afdekkap (verzinkt 2 mm) over de open kopse kant + kernboringen (Delta cover plate vervalt): Delta levert hier niets voor (§ 5.9: bescherming door de gebruiker)
     const kap = M(0xb8bdc1, {metalness: 0.7, roughness: 0.45}), piv = new THREE.Group(); K2.add(piv); piv.position.set(xs, PL_H + ch, cz);
     const top = box(piv, cw, 0.03, lz, kap, cw/2, 0, 0, false), fr = box(piv, 0.03, ch, lz, kap, cw, -ch/2, 0, false);
     const zij = [box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, -lz/2, false), box(piv, cw, ch, 0.03, kap, cw/2, -ch/2, lz/2, false)];
     const dr = {m: piv, as: 'z', open: 1.9, dicht: 0, doel: 0, hoek: 0, strook: true, naam: 'afdekkap kopse kant skid'}; doors.push(dr);
-    [top, fr, ...zij].forEach(o => { o.userData.deur = dr; KLIK.push(o); tip(o, '⚠ NOG GEEN BESTELBAAR PRODUCT: maatwerk, moet custom gemaakt worden (leverancier/tekening nog te bepalen) · Afdekkap kopse kant skid (verzinkt staal 2 mm, veiligheidsbouten) · over de Delta cover plate en de kernboringen: dekt AIO #4/#5, 230 V en data af (Delta § 5.9: bescherming buitenkabels door de gebruiker) · klik om te openen'); });  const t = sprite('⚠ Afdekkap kopse kant: maatwerk, nog niet bestelbaar — moet custom gemaakt worden', V(xs + 0.6, PL_H + ch + 1.6, cz), 0.45, '#c0392b'); scene.add(t); LABELS.push(t); }
-  { const t = sprite('Delta cover plate (rear side ②, kit meegeleverd) · 4 × M5 · kabels via wartels', V(XA(N_AIO - 1) + AW/2 + 1.2, SKY + 1.2, zKan(3)), 0.45, '#555'); scene.add(t); LABELS.push(t); }
-  wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.3, zKan(KAN_DATA) + 0.16, 0.07, 'CAT 6A HVK → EMS-kast'); wartel(K2, XA(N_AIO - 1) + AW/2 + 0.05, PL_H + 0.4, zKan(KAN_DATA), 0.07, 'CAT 6A EMS-kast → AIO #1');
-  const KBZ = [], kb = z => { if(KBZ.some(q => Math.abs(q - z) < 0.4)) return; KBZ.push(z); return tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de Delta cover plate · 2 × CAT 6A naar/van de EMS-kast'); };   // kernboring Ø32 in de stelcon direct vóór de Delta cover plate
+    [top, fr, ...zij].forEach(o => { o.userData.deur = dr; KLIK.push(o); tip(o, '⚠ NOG GEEN BESTELBAAR PRODUCT: maatwerk, moet custom gemaakt worden (leverancier/tekening nog te bepalen) · Afdekkap kopse kant skid (verzinkt staal 2 mm, veiligheidsbouten) · sluit de open kopse kant van de skid af (geen Delta cover plate, dus geen wartelgaten) en dekt de kernboringen met AIO #4/#5, 230 V en data af (Delta § 5.9: bescherming buitenkabels door de gebruiker) · zijkanten aansluitend op skid en stelcon (dicht tegen dieren) · klik om te openen'); });  const t = sprite('⚠ Afdekkap kopse kant: maatwerk, nog niet bestelbaar — moet custom gemaakt worden', V(xs + 0.6, PL_H + ch + 1.6, cz), 0.45, '#c0392b'); scene.add(t); LABELS.push(t); }
+  const KBZ = [], kb = z => { if(KBZ.some(q => Math.abs(q - z) < 0.4)) return; KBZ.push(z); return tip(cyl(K2, 0.16, PL_H + 0.06, M(0x0b0c0d, {roughness: 0.9}), xK, PL_H/2, z, null, 14), '🔩 BOREN · kernboring Ø32 in de stelconplaat vóór de open kopse kant van de skid (onder de afdekkap) · 2 × CAT 6A naar/van de EMS-kast'); };   // kernboring Ø32 in de stelcon direct vóór de open kopse kant van de skid (onder de afdekkap)
   if(DATA_HVK_PTS.length){ const p = DATA_HVK_PTS[DATA_HVK_PTS.length - 1], d2 = V(dO.x - 0.35, dO.y, dO.z), z1 = zcD + 0.16;
     let aanloop;
     if(NO_JB){ tip(box(K2, 0.5, PL_H + 0.04, 0.5, M(0x0b0c0d, {roughness: 0.9}), xIn, PL_H/2, z1, false), '🔩 BOREN · kernboring/sparing ± Ø50 in de stelconplaat · CAT 6A HVK → EMS-kast');
@@ -2562,14 +2556,18 @@ const TEKEN2D = (() => {
     // kernboringen in de stelcon: cirkel + nummer + tabel (Ø, hart x / y vanaf 0,0)
     KB.sort((p, q) => p.x - q.x || q.z - p.z); const KBT = [], LBL = [];
     KB.forEach((q, k) => { const nr = 'K' + (k + 1), cx = X(q.x), cy = Y(q.z), rr = q.r*100; for(let i = 0; i < 24; i++){ const f0 = i/24*2*Math.PI, f1 = (i + 1)/24*2*Math.PI; L('SPARING', cx + rr*Math.cos(f0), cy + rr*Math.sin(f0), cx + rr*Math.cos(f1), cy + rr*Math.sin(f1)); }
-      L('SPARING', cx - rr*1.6, cy, cx + rr*1.6, cy); L('SPARING', cx, cy - rr*1.6, cx, cy + rr*1.6); { let ly = cy + rr + 20; while(LBL.some(q => Math.abs(q[0] - (cx + rr + 40)) < 450 && Math.abs(q[1] - ly) < 90)) ly -= 100; LBL.push([cx + rr + 40, ly]); T('SPARING', cx + rr + 40, ly, nr, 60, 0, 'links'); }
+      L('SPARING', cx - rr*1.6, cy, cx + rr*1.6, cy); L('SPARING', cx, cy - rr*1.6, cx, cy + rr*1.6); LBL.push({nr, cx, cy, rr});
       KBT.push([nr, 'Ø' + Math.round(rr*2), mm(q.x - PX0), mm(PL/2 - q.z), q.wat]); });
     // overige boorgaten (in kasten, plint, cover plate, kap) uit de hoverteksten
     const OB = {}; HOVER.forEach(o => { const t = o.userData.tip || ''; if(!t.startsWith('🔩 BOREN') || /stelcon/.test(t) || (NO_JB && /plint/.test(t)) || !zicht(o)) return; const k = t.replace('🔩 BOREN · ', '').split(' · ')[0].slice(0, 110); OB[k] = (OB[k] || 0) + 1; });
     // sparingen genummerd + tabel met maat en positie (hart) t.o.v. hoek links-voor van de stelconrij
     sp.sort((p, q) => p.x - q.x || q.z - p.z); const SPT = [];
     sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.wat ? q.wat : q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
-      T('SPARING', X(q.x + q.w/2) + 60, Y(q.z + q.d/2) + 30, nr, 70, 0, 'links'); SPT.push([nr, mm(q.w) + ' x ' + mm(q.d), dx, dy, wat]); });
+      LBL.push({nr, cx: X(q.x), cy: Y(q.z), rr: Math.max(q.w, q.d)*50}); SPT.push([nr, mm(q.w) + ' x ' + mm(q.d), dx, dy, wat]); });
+    // labels sparingen + kernboringen: per groep (binnen 600 mm) in een kolom naast de groep (links van de rij → links, anders rechts), met verwijslijn
+    { const gr = []; LBL.forEach(q => { const g = gr.find(G => G.some(o => Math.hypot(o.cx - q.cx, o.cy - q.cy) < 600)); g ? g.push(q) : gr.push([q]); });
+      gr.forEach(G => { const links = Math.max(...G.map(q => q.cx)) < X(XA(0) - AW/2), lx = links ? Math.min(...G.map(q => q.cx - q.rr)) - 300 : Math.max(...G.map(q => q.cx + q.rr)) + 300; G.sort((p, q) => q.cy - p.cy); let ly = null;
+        G.forEach(q => { ly = ly === null ? q.cy : Math.min(q.cy, ly - 115); L('SPARING', q.cx + (links ? -q.rr : q.rr), q.cy, lx + (links ? 30 : -30), ly + 25); T('SPARING', lx, ly, q.nr, 75, 0, links ? 'eind' : 'links'); }); }); }
     // tabellen onder de titel, onder elkaar, met vaste kolommen (netjes uitgelijnd)
     { const tx = X(ZN.hx1) + 2200, rh = 175, th = 95; let y = Y(ZN.hz0) + 1500 - 900;   // rechts naast de tekening, onder de titel
       const tabel = (titel, kols, rijen) => { if(!rijen.length) return; T('SPARING', tx, y, titel, 115, 0, 'links'); y -= rh*1.15;
@@ -2577,7 +2575,7 @@ const TEKEN2D = (() => {
         rijen.forEach(r => { r.forEach((c, j) => T('SPARING', tx + kols[j][1], y, String(c), th, 0, 'links')); y -= rh; }); y -= rh*1.2; };
       tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], SPT);
       tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], KBT);
-      tabel('Overige boorgaten (plint, cover plate, kap)', [['aantal', 0], ['omschrijving', 550]], Object.entries(OB).map(([t, n]) => [n + ' x', t])); }
+      tabel('Overige boorgaten (plint, kap)', [['aantal', 0], ['omschrijving', 550]], Object.entries(OB).map(([t, n]) => [n + ' x', t])); }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) + 60, Y(PL/2) + 80, '0,0', 55, 0, 'links');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
@@ -2638,11 +2636,23 @@ const TEKEN2D = (() => {
   const bestand = (inhoud, naam, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], {type})); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); };
   const naam = () => (NO_JB ? 'AIO_' : 'AIO-FUSE_') + N_AIO + 'xAIO_2D';
   function open(){ const E = verzamel(), s = svg(E); let d = document.getElementById('t2d');
-    if(!d){ d = document.createElement('div'); d.id = 't2d'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:14px';
-      d.innerHTML = '<div style="background:#fff;border-radius:10px;max-width:1400px;width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e3e6e8;font:13px system-ui,Arial"><b style="margin-right:auto">2D-tekening · bovenaanzicht · maten in mm</b><button id="t2dDxf">Download DXF</button><button id="t2dSvg">Download SVG</button><button id="t2dPdf">Afdrukken / PDF</button><button id="t2dX">Sluiten</button></div><div id="t2dBody" style="overflow:auto;padding:8px;flex:1"></div></div>';
+    if(!d){ d = document.createElement('div'); d.id = 't2d'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:8px';
+      d.innerHTML = '<div style="background:#fff;border-radius:10px;width:100%;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e3e6e8;font:13px system-ui,Arial"><b style="margin-right:auto">2D-tekening · bovenaanzicht · maten in mm <span style="font-weight:400;color:#5d6b73">· scroll = zoomen, slepen = schuiven, dubbelklik = passend</span></b><button id="t2dIn">+</button><button id="t2dUit">−</button><button id="t2dFit">Passend</button><button id="t2dDxf">Download DXF</button><button id="t2dSvg">Download SVG</button><button id="t2dPdf">Afdrukken / PDF</button><button id="t2dX">Sluiten</button></div><div id="t2dBody" style="overflow:auto;padding:8px;flex:1"></div></div>';
       document.body.appendChild(d); d.addEventListener('click', e => { if(e.target === d) d.style.display = 'none'; }); ['keydown', 'keyup'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
       d.querySelector('#t2dX').onclick = () => d.style.display = 'none'; }
-    d.querySelector('#t2dBody').innerHTML = s; const sv = d.querySelector('#t2dBody svg'); sv.style.width = '100%'; sv.style.height = 'auto'; sv.style.maxHeight = 'calc(100vh - 120px)';
+    d.querySelector('#t2dBody').innerHTML = s; const sv = d.querySelector('#t2dBody svg'); sv.style.width = '100%'; sv.style.height = '100%'; sv.style.display = 'block'; sv.style.cursor = 'grab';
+    { const b = d.querySelector('#t2dBody'); b.style.flex = '1'; b.style.minHeight = '0'; b.style.overflow = 'hidden'; b.style.padding = '0';
+      const vb0 = sv.getAttribute('viewBox').split(' ').map(Number); let vb = vb0.slice();
+      const zet = () => sv.setAttribute('viewBox', vb.join(' '));
+      const zoom = (f, cx, cy) => { const r = sv.getBoundingClientRect(), sc = Math.max(vb[2]/r.width, vb[3]/r.height), ox = (r.width*sc - vb[2])/2, oy = (r.height*sc - vb[3])/2;
+        const px = cx === undefined ? vb[0] + vb[2]/2 : vb[0] - ox + (cx - r.left)*sc, py = cy === undefined ? vb[1] + vb[3]/2 : vb[1] - oy + (cy - r.top)*sc;
+        vb = [px - (px - vb[0])*f, py - (py - vb[1])*f, vb[2]*f, vb[3]*f]; zet(); };
+      sv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); }, {passive: false});
+      let sl = null; sv.addEventListener('pointerdown', e => { sl = {x: e.clientX, y: e.clientY, vb: vb.slice()}; sv.setPointerCapture(e.pointerId); sv.style.cursor = 'grabbing'; });
+      sv.addEventListener('pointermove', e => { if(!sl) return; const r = sv.getBoundingClientRect(), sc = Math.max(vb[2]/r.width, vb[3]/r.height); vb[0] = sl.vb[0] - (e.clientX - sl.x)*sc; vb[1] = sl.vb[1] - (e.clientY - sl.y)*sc; zet(); });
+      sv.addEventListener('pointerup', () => { sl = null; sv.style.cursor = 'grab'; });
+      sv.addEventListener('dblclick', () => { vb = vb0.slice(); zet(); });
+      d.querySelector('#t2dIn').onclick = () => zoom(1/1.4); d.querySelector('#t2dUit').onclick = () => zoom(1.4); d.querySelector('#t2dFit').onclick = () => { vb = vb0.slice(); zet(); }; }
     d.querySelector('#t2dDxf').onclick = () => bestand(dxf(E), naam() + '.dxf', 'application/dxf');
     d.querySelector('#t2dSvg').onclick = () => bestand(s, naam() + '.svg', 'image/svg+xml');
     d.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam() + '</title><style>@page{size:A3 landscape;margin:10mm}html,body{margin:0}svg{width:100%;height:auto}</style>' + s + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
