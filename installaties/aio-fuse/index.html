@@ -2571,13 +2571,13 @@ const TEKEN2D = (() => {
     sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.wat ? q.wat : q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
       T('SPARING', X(q.x + q.w/2) + 60, Y(q.z + q.d/2) + 30, nr, 70, 0, 'links'); SPT.push([nr, mm(q.w) + ' x ' + mm(q.d), dx, dy, wat]); });
     // tabellen onder de titel, onder elkaar, met vaste kolommen (netjes uitgelijnd)
-    { const tx = X(ZN.hx0), rh = 140, th = 72; let y = Y(ZN.hz1) - 2900;
-      const tabel = (titel, kols, rijen) => { if(!rijen.length) return; T('SPARING', tx, y, titel, 85, 0, 'links'); y -= rh*1.1;
-        kols.forEach(([kop, dx]) => T('SPARING', tx + dx, y, kop, th, 0, 'links')); L('SPARING', tx, y - rh*0.35, tx + 7500, y - rh*0.35); y -= rh;
+    { const tx = X(ZN.hx1) + 2200, rh = 175, th = 95; let y = Y(ZN.hz0) + 1500 - 900;   // rechts naast de tekening, onder de titel
+      const tabel = (titel, kols, rijen) => { if(!rijen.length) return; T('SPARING', tx, y, titel, 115, 0, 'links'); y -= rh*1.15;
+        kols.forEach(([kop, dx]) => T('SPARING', tx + dx, y, kop, th, 0, 'links')); L('SPARING', tx, y - rh*0.35, tx + 9000, y - rh*0.35); y -= rh;
         rijen.forEach(r => { r.forEach((c, j) => T('SPARING', tx + kols[j][1], y, String(c), th, 0, 'links')); y -= rh; }); y -= rh*1.2; };
-      tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 450], ['x', 1450], ['y', 2100], ['waarvoor', 2750]], SPT);
-      tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 450], ['x', 1450], ['y', 2100], ['waarvoor', 2750]], KBT);
-      tabel('Overige boorgaten (plint, cover plate, kap)', [['aantal', 0], ['omschrijving', 450]], Object.entries(OB).map(([t, n]) => [n + ' x', t])); }
+      tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], SPT);
+      tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], KBT);
+      tabel('Overige boorgaten (plint, cover plate, kap)', [['aantal', 0], ['omschrijving', 550]], Object.entries(OB).map(([t, n]) => [n + ' x', t])); }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) + 60, Y(PL/2) + 80, '0,0', 55, 0, 'links');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
@@ -2613,7 +2613,7 @@ const TEKEN2D = (() => {
     const g1 = sp.filter(q => q.w > 1.55 && q.w < 1.65 && Math.abs(q.x - XA(0)) < AW/2).sort((p, q) => p.x - q.x)[0];
     if(g1){ maat('h', X(XA(0) - AW/2), X(g1.x), Y(AZ - AD/2) + 300, mm(g1.x - (XA(0) - AW/2)) + ' (hart gat)'); maat('v', Y(AZ + AD/2), Y(g1.z), X(g1.x) + 300, mm(AZ + AD/2 - g1.z)); T('SPARING', X(g1.x) + 900, Y(g1.z) + 200, 'voedingsgat ' + mm(g1.w) + ' x ' + mm(g1.d), 60); }
     // titel
-    const tx = X(ZN.hx0), ty = Y(ZN.hz1) - 2300;
+    const tx = X(ZN.hx1) + 2200, ty = Y(ZN.hz0) + 1500;   // titel rechtsboven naast de tekening
     T('TEKST', tx, ty, (NO_JB ? 'AIO-opstelling (zonder FUSE-kast)' : 'AIO + FUSE kast') + ' - ' + N_AIO + ' x DELTerra C 125 kW - bovenaanzicht - maten in mm', 150, 0, 'links');
     T('TEKST', tx, ty - 230, (NO_JB ? 'zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit HVK' : 'FUSE kast, voeding ' + VKAB.n + ' x ' + VKAB.txt + ' (gG ' + VKAB.gG + ')') + ' - Fudura ' + new Date().toLocaleDateString('nl-NL'), 90, 0, 'links');
     return E; }
