@@ -144,9 +144,6 @@
       <label>Lopen <small>P</small><input type="checkbox" id="tFP"></label>
       <label>Step <small>F</small><input type="checkbox" id="tStep"></label>
       <label>Tuktuk <small>T</small><input type="checkbox" id="tTuk"></label>
-      <label>Graaf&shy;machine <small>G</small><input type="checkbox" id="tGraaf"></label>
-      <label>Drone <small>Y</small><input type="checkbox" id="tDrone"></label>
-      <label>Olifant <small>O</small><input type="checkbox" id="tOlif"></label>
     </div>
   </details>
   <details><summary>Bediening</summary>
@@ -157,7 +154,6 @@
       <li>Rondlopen (P): WASD of pijltjes, muis = kijken, shift = rennen, Q/C = bukken, E = opstaan, spatie = springen</li>
       <li>Elektrische step (F): W = gas, S = remmen/achteruit, A/D = sturen, shift = turbo (± 50 km/h)</li>
       <li>Tuktuk (T): zelfde besturing, sneller en je zit voorin achter de voorruit</li>
-      <li>Graafmachine (G), drone (Y) en olifant (O): verschijnen pas als je ze kiest (toets of vinkje), op de plek waar je staat; E = uitstappen; camera in 3rd person</li>
       <li>Telefoon: 1 vinger draaien, 2 vingers zoomen/schuiven, knoppen om te lopen</li>
     </ul>
   </details>
@@ -2678,9 +2674,6 @@ window.addEventListener('keydown', e => {
   if(SHOOTER && GUN.toets(e.key)){ e.preventDefault(); return; }
   if(e.key === 'f' || e.key === 'F'){ if(FP.rit) RIT.uit(true); zetStep(!(FP.step && !FP.tuk)); return; }
   if(e.key === 't' || e.key === 'T'){ if(FP.rit) RIT.uit(true); zetTuk(!FP.tuk); return; }
-  if(e.key === 'g' || e.key === 'G'){ FP.rit === 'graaf' ? RIT.uit() : RIT.inStap('graaf'); return; }
-  if(e.key === 'y' || e.key === 'Y'){ FP.rit === 'drone' ? RIT.uit() : RIT.inStap('drone'); return; }
-  if(e.key === 'o' || e.key === 'O'){ FP.rit === 'olifant' ? RIT.uit() : RIT.inStap('olifant'); return; }
   if((e.key === 'e' || e.key === 'E') && RIT.e()){ e.preventDefault(); return; }
   if((e.key === 'r' || e.key === 'R') && !FP.aan && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))){ resetView(); return; }
   if(FP.aan && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'c', 'q', 'z', 'x', 'v'].includes(e.key.toLowerCase())) e.preventDefault();
@@ -3378,7 +3371,7 @@ const MP = (() => {
       cl.on('close', () => { verbonden = false; toonBadge(); }); cl.on('message', (tp, buf) => ontvang(buf.toString())); }catch(e){ console.warn('MP', e); } };
     if(window.mqtt) go(); else { const sc = document.createElement('script'); sc.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; sc.onload = go; sc.onerror = () => console.warn('MP: mqtt.js niet geladen'); document.head.appendChild(sc); } }
   window.addEventListener('beforeunload', () => { stuur({t: 'bye'}); });
-  setTimeout(verbind, 1500);
+  // multiplayer uitgeschakeld (geen verbinding, geen online-badge)
   // status los van de tekenlus (ook als het tabblad op de achtergrond staat): lopend 10×/s, anders 1×/s
   let tel = 0; setInterval(() => { if(!verbonden) return; tel++; if(!FP.aan && tel % 10) return; const yv = Math.abs(FP.pos.z) < PL/2 + 0.3 && FP.pos.x > PX0 && FP.pos.x < PX1 ? PL_H : 0;
     let vt = null, vg = null; if(FP.rit){ vt = FP.rit; vg = RIT.S[FP.rit].g; } else if(FP.tuk){ vt = 'tuk'; vg = TUK.g; } else if(FP.step){ vt = 'step'; vg = STEP.g; }
