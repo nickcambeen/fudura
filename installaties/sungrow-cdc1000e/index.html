@@ -738,7 +738,7 @@ const RIS = [
 $('kBody').innerHTML = '<p style="color:#5d6b73;margin:8px 0">Eerste screening op basis van productsheets en installatiehandleidingen (versie 2026). <span class="r3">●</span> blokkerend / opvragen · <span class="r2">●</span> aandacht · <span class="r1">●</span> akkoord</p><table><tr><th></th><th>Onderwerp</th><th>Bevinding / actie</th></tr>'
   + RIS.filter(([k, a]) => FILTER(a)).map(([k, a, b]) => `<tr><td class="${k}">●</td><td style="white-space:nowrap;font-weight:600">${a}</td><td>${b}</td></tr>`).join('') + '</table>';
 const RIS_HTML = $('kBody').innerHTML;
-const MAX_HTML = '<p style="color:#5d6b73;margin:8px 0">Volgens Sungrow CDC1000E User Manual (UEN Ver10, 2026-01): tabel 3-1, tabel 4-1, fig. 4-2, § 4.4–4.6. Wat er niet in staat (grotere doorsnede, meer parallel) → schriftelijk bij Sungrow bevestigen.</p><table>'
+const MAX_HTML = '<p style="color:#5d6b73;margin:8px 0">Volgens Sungrow <a href="docs/CDC1000E_User_Manual_UEN_Ver10_202601.pdf" target="_blank">CDC1000E User Manual (UEN Ver10, 2026-01)</a>: tabel 3-1, tabel 4-1, fig. 4-2, § 4.4–4.6. Wat er niet in staat (grotere doorsnede, meer parallel) → schriftelijk bij Sungrow bevestigen.</p><table>'
   + [['Aansluiting', 'Max. parallel', 'Max. doorsnede per kabel', 'Schoen · bout · moment', 'Hoogte'],
      ['AC per 500 kW-helft (L1 L2 L3 N)', '2 sets per helft (L1 L2 L3 N · PE · N L1 L2 L3), 1 schoen per klem', '4×185 + 95 Cu of 4×300 + 150 Al (kern of 1-aderig)', 'SC185-10 / SC300-10 · M10×35 · 34–40 Nm', 'fase 690 · N 740 mm'],
      ['AC PE', '2 (1 per set, voor + achter op dezelfde vlag)', '95 Cu / 150 Al', 'SC95-10 / SC150-10 · M10', '690 mm'],
