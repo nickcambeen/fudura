@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Werkinstructie engineeringproces · Fudura</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root { --bg:#eef1f2; --kaart:#fff; --fg:#1b2a36; --muted:#5d6b73; --lijn:#d3d9dc; --blauw:#1b4f8a; --oranje:#e2701c; --groen:#2e7d4f; --zacht:#f6f8f9;
+    --f0:#6b7c88; --f1:#1b4f8a; --f2:#2e7d4f; --f3:#8a6d1b; --f4:#7a3e8a; --f5:#5d6b73; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#12181c; --kaart:#1b232a; --fg:#e6ebee; --muted:#93a1a9; --lijn:#2c363d; --blauw:#6fa4e0; --oranje:#f08a3c; --groen:#5cbf86; --zacht:#161e23;
+    --f0:#93a1a9; --f1:#6fa4e0; --f2:#5cbf86; --f3:#d4b35c; --f4:#c08ad0; --f5:#93a1a9; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Barlow, system-ui, sans-serif; }
+  a { color:var(--blauw); }
+  .wrap { max-width:1180px; margin:0 auto; padding:max(24px, env(safe-area-inset-top)) 16px 48px; }
+  .terug { font-size:14px; text-decoration:none; color:var(--muted); }
+  header { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin:8px 0 4px; }
+  h1 { font:700 clamp(28px, 4.6vw, 42px)/1.05 "Barlow Semi Condensed", Arial, sans-serif; margin:0; }
+  h1 span { color:var(--blauw); }
+  .tag { font:700 12px/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--oranje); padding:5px 9px; border-radius:5px; }
+  .sub { color:var(--muted); margin:0 0 18px; max-width:820px; }
+  h2 { font:600 13px "Barlow Semi Condensed", Arial, sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:30px 0 10px; }
+  .knoppen { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 6px; }
+  .knop { border:1px solid var(--lijn); background:var(--kaart); color:var(--fg); border-radius:7px; padding:6px 12px; font:500 14px Barlow, sans-serif; cursor:pointer; text-decoration:none; }
+  .knop:hover { border-color:var(--blauw); }
+  .knop.aan { background:var(--blauw); border-color:var(--blauw); color:#fff; }
+
+  /* ---------- processtroom met blokjes ---------- */
+  .stroom { display:flex; flex-direction:column; gap:14px; }
+  .fase { background:var(--kaart); border:1px solid var(--lijn); border-left:5px solid var(--fc); border-radius:10px; padding:12px 14px 14px; }
+  .fase.dim { opacity:.55; }
+  .fkop { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .fnr { font:700 13px "Barlow Semi Condensed", sans-serif; color:#fff; background:var(--fc); border-radius:5px; padding:2px 8px; letter-spacing:.04em; }
+  .fnaam { font:700 21px/1.1 "Barlow Semi Condensed", sans-serif; }
+  .fwie { color:var(--muted); font-size:14px; }
+  .rij { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; row-gap:10px; }
+  .blok { position:relative; display:flex; flex-direction:column; gap:3px; width:168px; min-height:86px; padding:9px 10px 8px; background:var(--zacht);
+    border:1.5px solid var(--lijn); border-radius:8px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+  .blok:hover { border-color:var(--fc); }
+  .blok.sel { border-color:var(--fc); box-shadow:0 0 0 3px color-mix(in srgb, var(--fc) 25%, transparent); background:var(--kaart); }
+  .blok .nr { font:700 12px "Barlow Semi Condensed", sans-serif; color:var(--fc); }
+  .blok .t { font:600 15px/1.2 "Barlow Semi Condensed", sans-serif; overflow-wrap:anywhere; hyphens:auto; }
+  .blok .r { margin-top:auto; font-size:12px; color:var(--muted); }
+  .blok.poort { border-style:double; border-width:3px; }
+  .blok.eng::after { content:"engineering"; position:absolute; top:-8px; right:8px; font:700 10px/1 "Barlow Semi Condensed", sans-serif; letter-spacing:.06em; text-transform:uppercase;
+    background:var(--oranje); color:#fff; padding:3px 5px; border-radius:4px; }
+  .pijl { width:22px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:18px; flex:0 0 22px; }
+  .faseovergang { text-align:center; color:var(--muted); font-size:20px; line-height:1; margin:-6px 0; }
+  .legenda { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin:10px 0 0; align-items:center; }
+  .legenda i { display:inline-block; width:26px; height:16px; border:1.5px solid var(--lijn); border-radius:4px; vertical-align:-3px; margin-right:6px; background:var(--zacht); }
+  .legenda i.p { border-style:double; border-width:3px; }
+  .legenda i.e { border-color:var(--oranje); }
+
+  /* ---------- detailpaneel ---------- */
+  .detail { background:var(--kaart); border:1px solid var(--lijn); border-top:5px solid var(--fc, var(--blauw)); border-radius:10px; padding:18px 20px; margin-top:16px; scroll-margin-top:12px; }
+  .detail .dk { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .detail h3 { font:700 26px/1.1 "Barlow Semi Condensed", sans-serif; margin:0; }
+  .detail .meta { color:var(--muted); font-size:14px; }
+  .detail .doel { margin:8px 0 14px; font-size:16px; }
+  .kolommen { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px 22px; }
+  .vak h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 5px; }
+  .vak ul, .vak ol { margin:0; padding-left:19px; font-size:15px; display:flex; flex-direction:column; gap:3px; }
+  .vak li::marker { color:var(--oranje); }
+  .vak.check li { list-style:none; margin-left:-19px; padding-left:22px; position:relative; }
+  .vak.check li::before { content:"☐"; position:absolute; left:0; color:var(--groen); }
+  .letop { margin-top:14px; background:color-mix(in srgb, var(--oranje) 10%, var(--kaart)); border:1px solid color-mix(in srgb, var(--oranje) 40%, var(--lijn)); border-radius:8px; padding:10px 12px; font-size:14.5px; }
+  .letop b { color:var(--oranje); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .tools a { font-size:14px; text-decoration:none; border:1px solid var(--blauw); color:var(--blauw); border-radius:6px; padding:4px 10px; }
+  .tools a:hover { background:var(--blauw); color:#fff; }
+  .nav { display:flex; justify-content:space-between; margin-top:16px; gap:8px; }
+
+  /* ---------- tabellen / overige secties ---------- */
+  .kaart { background:var(--kaart); border:1px solid var(--lijn); border-radius:10px; padding:14px 18px; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--lijn); vertical-align:top; }
+  th { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .uitg { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px 24px; margin:0; padding:0; list-style:none; font-size:15px; }
+  .uitg li { padding-left:16px; position:relative; }
+  .uitg li::before { content:""; position:absolute; left:0; top:.6em; width:7px; height:7px; border-radius:2px; background:var(--oranje); }
+  footer { margin-top:34px; color:var(--muted); font-size:13px; }
+  .alles .detail { break-inside:avoid; }
+  [hidden] { display:none !important; }
+
+  @media (max-width:640px) {
+    .rij { flex-direction:column; }
+    .blok { width:100%; min-height:0; }
+    .pijl { width:100%; height:16px; transform:rotate(90deg); }
+  }
+  @media print {
+    :root { --bg:#fff; }
+    .knoppen, .terug, .nav, #detailEen { display:none !important; }
+    #alles { display:block !important; }
+    .wrap { max-width:none; padding:0; }
+    .fase, .detail, .kaart { break-inside:avoid; }
+    .blok { width:150px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="/#werkinstructies">← Werkinstructies</a>
+  <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
+  <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De stappen en rollen zijn dezelfde als in het projectmanagement systeem (standaardwerkwijze <b>BESS op LS</b>, ook bruikbaar voor BESS op MS). Klik op een blokje voor de uitleg.</p>
+  <div class="knoppen">
+    <button class="knop aan" id="kEen" type="button">Per stap</button>
+    <button class="knop" id="kAlles" type="button">Alles onder elkaar</button>
+    <button class="knop" type="button" onclick="window.print()">Afdrukken / PDF</button>
+    <a class="knop" href="/projecten/">Projectmanagement systeem →</a>
+  </div>
+
+  <h2>Processtroom</h2>
+  <div class="stroom" id="stroom"></div>
+  <div class="legenda">
+    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span>
+  </div>
+
+  <div id="detailEen"></div>
+  <div id="alles" hidden></div>
+
+  <h2>Wijziging tijdens het project</h2>
+  <div class="kaart">
+    <p style="margin:0 0 8px">Verandert er na vrijgave iets aan het ontwerp (andere plek, ander vermogen, ander product)? Dan loopt het ontwerp opnieuw door de engineeringstappen die geraakt worden.</p>
+    <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px">
+      <li>Projectleider legt de wijziging vast in het projectmanagement systeem (meerwerk registreren als het geld kost).</li>
+      <li>Engineer levert de bijgewerkte <b>opstellingstekening, kabellooptekening, kabelberekening en het E-schema</b>.</li>
+      <li>Vragen over de EMS gaan naar het EMS-team; revisietekeningen gaan naar de tekenaar.</li>
+      <li>Opnieuw review door de IV'er en opnieuw vrijgeven. Wijzigt het netcode-type of de netaansluiting, dan ook de PGMD/ESMD en de netberekening bijwerken.</li>
+    </ol>
+  </div>
+
+  <h2>Rollen</h2>
+  <div class="kaart">
+    <table>
+      <thead><tr><th>Rol</th><th>Verantwoordelijk voor</th></tr></thead>
+      <tbody id="rollen"></tbody>
+    </table>
+  </div>
+
+  <h2>Vaste ontwerpuitgangspunten Fudura</h2>
+  <div class="kaart">
+    <ul class="uitg">
+      <li><b>Netberekening</b> start altijd met 100 % belasting en alle opwek uit (geen PV, WKK, batterij). Daarna de terugleversituatie.</li>
+      <li><b>Transformatoren</b>: schakelgroep Dyn5.</li>
+      <li><b>CS EOS</b> (Alfen Diabolo) zonder eigen MS-installatie: vaak is 25 kA kortsluitvastheid nodig. De trafo wordt gevoed uit een veld van de centrale MS-installatie.</li>
+      <li><b>PCS</b>: WSTECH APS, standaard 2,5 MW per PCS (1 set AC-aansluitstrips).</li>
+      <li><b>Kabelberekening NEN 1010</b> met de werkelijke legwijze (kabelgoot, grond, gesloten bak), groepering per parallelle geleider. Geen LS-beveiliging tussen trafo en PCS: overbelasting volgens §433.3 (Ib = Imax PCS ≤ Iz) en kortsluiting volgens §434 tegen de uitschakeltijd van het MS-relais.</li>
+      <li><b>Selectiviteit MS</b>: beveiligingsinstellingen afstemmen op de instellingen van de netbeheerder (bij Enexis TA 1027).</li>
+      <li><b>Netcode</b>: type bepalen met de PGMD/ESMD-wijzer. Type B en hoger: tijdig PGMD/ESMD, simulaties en praktijktesten plannen. De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
+      <li><b>PGS 37-1</b>: vrije ruimtes rondom (iwell: 2,00 m, plus 0,50 m aan één zijde), afstand tot gebouwen en erfgrens vroeg toetsen; akkoord brandweer in de projectfase.</li>
+      <li><b>Tekeningen</b> in het voortraject altijd als <i>indicatief / niet bindend</i> markeren; definitief pas na opdracht en vrijgave.</li>
+    </ul>
+  </div>
+
+  <footer>Fudura · Team PER · Engineering MS &amp; LS — concept, ter afstemming. Bron van de stappen: standaardwerkwijze in het projectmanagement systeem.</footer>
+</div>
+
+<script>
+const FASEN = [
+  { id:0, naam:"Intake & aanvraag", kort:"Intake", wie:"Sales engineer (voorkant)", kleur:"--f0" },
+  { id:1, naam:"Ontwerp & engineering", kort:"Engineering", wie:"Projectleider, detailengineer, tekenaar", kleur:"--f1" },
+  { id:2, naam:"Werkvoorbereiding & inkoop", kort:"Werkvoorbereiding", wie:"Werkvoorbereider, detailengineer", kleur:"--f2" },
+  { id:3, naam:"Realisatie", kort:"Realisatie", wie:"Aannemer, uitvoerder", kleur:"--f3", dim:true },
+  { id:4, naam:"Oplevering & inbedrijfname", kort:"Oplevering", wie:"Detailengineer, tekenaar, projectleider", kleur:"--f4" },
+  { id:5, naam:"Afronding & nazorg", kort:"Afronding", wie:"Projectleider", kleur:"--f5", dim:true },
+];
+
+const PM = "/projecten/", PP = "/projectplan/", CONF = "/tools/conformiteit/", SAT = "/tools/sat/";
+
+/* stappen: f = fase, rol, poort, eng = engineeringwerk */
+const STAPPEN = [
+  // ---------- fase 0 ----------
+  { f:0, t:"Aanvraag registreren", rol:"Sales engineer",
+    doel:"De aanvraag compleet binnen hebben en het project aanmaken, zodat iedereen vanaf één plek werkt.",
+    input:["Vraag van klant of accountmanager","Adres, EAN / aansluitgegevens, contactpersoon","Wens: vermogen, energie, doel (peak shaving, handel, PV-opslag)"],
+    doen:["Project aanmaken in het projectmanagement systeem (type BESS op LS of MS)","Projectmap aanmaken op SharePoint: projectnummer – projectnaam","Ontbrekende gegevens direct opvragen (verbruiksdata / kwartierdata, aansluitwaarde, bestaande tekeningen)"],
+    uit:["Project in het systeem met kopgegevens","Projectmap met de aanvraag"],
+    klaar:["Klantvraag is helder in één zin","Kwartierdata en aansluitwaarde zijn binnen of opgevraagd"],
+    tools:[["Projectmanagement systeem",PM]] },
+  { f:0, t:"Schouw op locatie", rol:"Sales engineer",
+    doel:"Zien waar de installatie kan komen en hoe hij aangesloten wordt.",
+    input:["Aanvraag","Luchtfoto / BAG, bestaande eendraadschema's"],
+    doen:["Plek batterij, PCS en CS bekijken: ondergrond, bereikbaarheid kraan en brandweer","Bestaande HVK / MS-installatie bekijken: ruimte voor velden of stroken, typeplaatjes","Kabeltracé lopen en afstanden schatten","Afstand tot gebouwen en erfgrens meten (PGS 37-1)","Foto's maken van alles wat je later nodig hebt"],
+    uit:["Schouwverslag met foto's in de projectmap"],
+    klaar:["Aansluitpunt bekend (HVK of MS-veld)","Plek en globaal tracé bekend","Typeplaatjes en bestaande beveiligingen op de foto"] },
+  { f:0, t:"Oplossing uitwerken (concept)", rol:"Sales engineer", eng:true,
+    doel:"De technische oplossing bedenken: wat komt er, waar, en hoe sluit het aan. Dit is het voorkant-engineeringwerk.",
+    input:["Schouwverslag","Kwartierdata / verbruiksprofiel","Productdata (batterij, PCS, CS)"],
+    doen:["Vermogen en energie kiezen op basis van de data","Aansluitconcept kiezen: LS achter HVK of MS met CS EOS","Netcode-type bepalen (A/B/C/D) met de PGMD/ESMD-wijzer","Indicatieve opstellingstekening met maatvoering en vrije ruimtes","Grove kabelkeuze en spanningsval voor de lange kabels","Risico's en open punten noteren (netcapaciteit, kortsluitvastheid, PGS-afstanden)"],
+    uit:["Conceptopstelling (indicatief, niet bindend)","Uitgangspunten en uitsluitingen voor het projectplan"],
+    klaar:["Opstelling past op de plek inclusief vrije ruimtes","Netcode-type bekend","Grootste technische risico's benoemd"],
+    letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht.",
+    tools:[["PGMD / ESMD-wijzer",CONF]] },
+  { f:0, t:"Projectplan opstellen", rol:"Sales engineer",
+    doel:"Scope, uitgangspunten, uitsluitingen en planning vastleggen voor de klant en voor engineering.",
+    input:["Conceptoplossing","Schouwverslag"],
+    doen:["Projectplan maken met de projectplan generator","Uitgangspunten en uitsluitingen expliciet opnemen (bijv. netanalyse bij de IV'er van de klant)","Conceptopstelling bijvoegen"],
+    uit:["Projectplan (PDF) in de projectmap"],
+    klaar:["Scope en uitsluitingen staan erin","Open punten staan erin met wie ze oplost"],
+    tools:[["Projectplan generator",PP]] },
+  { f:0, t:"Calculatie opstellen", rol:"Sales engineer",
+    doel:"De kosten van de oplossing bepalen.",
+    input:["Projectplan","Offertes leveranciers (batterij, PCS, CS, kabels, aannemer)"],
+    doen:["Materiaal en uren begroten","Engineering, netcode-traject en testen meenemen","Risicopost voor open punten"],
+    uit:["Calculatie"],
+    klaar:["Alle onderdelen uit het projectplan zitten in de calculatie"] },
+  { f:0, t:"Doorzetten naar accountmanager", rol:"Sales engineer",
+    doel:"Projectplan en calculatie in Salesforce overdragen.",
+    input:["Projectplan","Calculatie"], doen:["In Salesforce doorzetten naar de accountmanager"], uit:["Opportunity met projectplan en calculatie"], klaar:["Accountmanager heeft alles"] },
+  { f:0, t:"Offerte opstellen", rol:"Accountmanager",
+    doel:"Commercieel voorstel aan de klant.", input:["Projectplan","Calculatie"], doen:["Offerte maken en versturen"], uit:["Offerte"], klaar:["Offerte verstuurd"] },
+  { f:0, t:"Offerte getekend door klant", rol:"Klant", poort:true,
+    doel:"Opdracht. Zonder getekende offerte geen detailengineering.", input:["Offerte"], doen:["Getekende offerte opslaan in de projectmap"], uit:["Opdracht"], klaar:["Getekende offerte in de projectmap"] },
+  { f:0, t:"Doorzetten naar Engineering", rol:"Projectleider", poort:true,
+    doel:"Formele overgang naar fase Engineering.", input:["Getekende offerte","Projectplan"], doen:["Fase doorzetten in het projectmanagement systeem"], uit:["Project in fase Engineering"], klaar:["Alle stappen van Intake afgerond"],
+    tools:[["Projectmanagement systeem",PM]] },
+
+  // ---------- fase 1 ----------
+  { f:1, t:"Kennismaking met klant", rol:"Projectleider",
+    doel:"Verwachtingen afstemmen en contactpersonen vastleggen.", input:["Projectplan","Offerte"],
+    doen:["Eerste contact: planning, aanspreekpunten, toegang tot de locatie","Vragen welke gegevens de klant nog moet leveren (IV'er, bestaande installatie, netbeheerder)"],
+    uit:["Contactpersonen en afspraken in het project"], klaar:["Klant weet wat er gaat gebeuren en wat hij moet leveren"] },
+  { f:1, t:"Uitgangspunten en programma van eisen", rol:"Projectleider", eng:true,
+    doel:"Vastleggen waar het ontwerp aan moet voldoen voordat er getekend en gerekend wordt.",
+    input:["Projectplan met uitgangspunten en uitsluitingen","Conceptopstelling"],
+    doen:["Uitgangspunten uit het projectplan controleren en aanvullen","Vastleggen: vermogen, energie, netcode-type, aansluitpunt, kortsluitniveau, normen (NEN 1010, NEN 3140, PGS 37-1)","Vastleggen wat de klant levert (o.a. netanalyse, IV-schap)"],
+    uit:["Programma van eisen / uitgangspuntendocument"], klaar:["Ontwerpteam kan zonder aannames beginnen"] },
+  { f:1, t:"Projectteam samenstellen", rol:"Projectleider",
+    doel:"Wie doet wat in dit project.", input:["Programma van eisen"], doen:["Detailengineer, tekenaar en werkvoorbereider toewijzen in het systeem"], uit:["Team met eigenaren per stap"], klaar:["Elke stap in fase Engineering heeft een eigenaar"],
+    tools:[["Projectmanagement systeem",PM]] },
+  { f:1, t:"Overdrachtsmoment", rol:"Projectleider",
+    doel:"Sales engineer draagt de oplossing over aan projectleider, tekenaar en detailengineer.",
+    input:["Projectplan","Conceptopstelling","Schouwverslag"],
+    doen:["Overdracht inplannen met sales engineer, projectleider, tekenaar en detailengineer","Keuzes en open punten uit de conceptfase doorlopen"],
+    uit:["Actielijst open punten"], klaar:["Detailengineer en tekenaar kennen de keuzes en de open punten"] },
+  { f:1, t:"Afspraken met onderaannemer", rol:"Projectleider",
+    doel:"Vroeg afstemmen met de aannemer over uitvoerbaarheid.", input:["Conceptopstelling"], doen:["Contact opnemen, uitvoerbaarheid en planning afstemmen"], uit:["Afspraken met de onderaannemer"], klaar:["Aannemer kan reageren op het ontwerp"] },
+  { f:1, t:"Projecttekening", rol:"Tekenaar", eng:true,
+    doel:"Opstellings- en kabellooptekening op basis van het concept en het programma van eisen.",
+    input:["Conceptopstelling","Programma van eisen","Productdata (maten, vrije ruimtes, aansluitzijden)"],
+    doen:["Opstelling uitwerken op de werkelijke plek met maatvoering","Vrije ruimtes (fabrikant en PGS 37-1) en afstand tot gebouwen en erfgrens intekenen","Kabeltracés met lengtes (AC, DC, aux, data/glasvezel)","Aansluitzijden van de componenten goed zetten (DC, AC, aux)"],
+    uit:["Opstellingstekening","Kabellooptekening"], klaar:["Alle kabellengtes zijn bekend voor de kabelberekening","Vrije ruimtes kloppen met de fabrikantdocumentatie"] },
+  { f:1, t:"Eendraadschema (SLD)", rol:"Tekenaar", eng:true,
+    doel:"Het elektrisch ontwerp in één schema.",
+    input:["Projecttekening","Programma van eisen"],
+    doen:["SLD tekenen: aansluitpunt, MS-veld of HVK-strook, trafo, PCS, batterij, aux, EMS, meting","Beveiligingen en schakelaars aangeven","Kabeltypen en lengtes overnemen uit de kabellooptekening"],
+    uit:["Eendraadschema"], klaar:["Elke kabel en elke beveiliging uit de tekening staat op het schema"] },
+  { f:1, t:"Netberekening en netcode", rol:"Detailengineer", eng:true,
+    doel:"Aantonen dat de aansluiting en het net het aankunnen en dat de installatie aan de netcode voldoet.",
+    input:["SLD","Gegevens netbeheerder (kortsluitvermogen, instellingen)","Productdata PCS (PQ-diagram, spanningsbereik)"],
+    doen:["Netmodel in Vision opbouwen; starten met 100 % belasting en alle opwek uit","Daarna terugleversituatie en kortsluitberekening","Netcode-type bevestigen en PGMD/ESMD voorbereiden (type B en hoger: simulaties en testen inplannen)","Bij MS: kortsluitvastheid van MS-installatie en trafo toetsen"],
+    uit:["Netberekening (Vision)","Concept PGMD / ESMD"], klaar:["Spanningen en belastingen binnen grenzen","Kortsluitvastheid aangetoond","Netcode-traject en planning bekend"],
+    letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
+    tools:[["PGMD / ESMD-wijzer",CONF]] },
+  { f:1, t:"Kabelberekening NEN 1010", rol:"Detailengineer", eng:true,
+    doel:"Alle kabels dimensioneren en de beveiliging toetsen.",
+    input:["Kabellooptekening","SLD","Kortsluitgegevens uit de netberekening"],
+    doen:["Per kabel: belasting, werkelijke legwijze en groepering, omgevingstemperatuur","Spanningsval, kortsluitvastheid en automatische uitschakeling (Zs) toetsen","Trafo → PCS zonder LS-beveiliging: §433.3 (Ib = Imax PCS ≤ Iz) en §434 tegen het MS-relais","Klemmaten van de componenten controleren (bijv. aux max. 35 mm²)"],
+    uit:["Kabelberekening (rapport)","Bijgewerkte kabeltypen op SLD en tekening"], klaar:["Elke kabel voldoet","Doorsneden passen op de klemmen"] },
+  { f:1, t:"Beveiligingsinstellingen", rol:"Detailengineer", eng:true,
+    doel:"Selectieve MS- en LS-beveiliging, afgestemd op de netbeheerder.",
+    input:["SLD","Instellingen netbeheerder","Kortsluitberekening"],
+    doen:["Selectiviteit bepalen tussen netbeheerder, eigen MS-velden en LS","Instelbladen aanvragen via de engineering-mailbox (actie SI); map: Engineering > 00 aanvraag beveiligingsinstellingen > projectnummer – projectnaam","Afwijkingen met de netbeheerder afstemmen"],
+    uit:["Instelbladen","Selectiviteitsoverzicht"], klaar:["Instellingen passen binnen die van de netbeheerder","Instelbladen in de projectmap"] },
+  { f:1, t:"Review ontwerp (IV'er)", rol:"Detailengineer",
+    doel:"Vier-ogen-controle door de installatieverantwoordelijke voordat het ontwerp vrijkomt.",
+    input:["Tekeningen","SLD","Kabelberekening","Netberekening","Instelbladen"],
+    doen:["Ontwerpdossier aan de IV'er voorleggen","Opmerkingen verwerken en terugkoppelen"], uit:["Gereviewd ontwerp met reviewverslag"], klaar:["Alle opmerkingen verwerkt of beantwoord"] },
+  { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
+    doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
+    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:["Vrijgegeven ontwerpdossier"], klaar:["Alle stappen van Engineering afgerond","Indicatief-stempel vervangen door de vrijgavestatus"] },
+  { f:1, t:"Doorzetten naar Werkvoorbereiding", rol:"Projectleider", poort:true,
+    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase doorzetten in het projectmanagement systeem"], uit:["Project in fase Werkvoorbereiding"], klaar:["Ontwerp vrijgegeven"], tools:[["Projectmanagement systeem",PM]] },
+
+  // ---------- fase 2 ----------
+  { f:2, t:"Lange-levertijd bestellen", rol:"Werkvoorbereider",
+    doel:"Batterij, PCS, CS en MS-materiaal op tijd binnen.", input:["Vrijgegeven ontwerp"], doen:["Bestellen op basis van het vrijgegeven ontwerp"], uit:["Bestellingen met leverdata"], klaar:["Leverdata passen in de planning"] },
+  { f:2, t:"PGS 37-1 analyse", rol:"Detailengineer", eng:true,
+    doel:"Aantonen dat de installatie voldoet aan PGS 37-1, als basis voor gemeente en brandweer.",
+    input:["Opstellingstekening","Productdata (testrapporten, explosie-onderbouwing)"],
+    doen:["Maatregelen per typical doorlopen","Afstanden, vrije ruimtes en brandweerbereikbaarheid toetsen","Open punten met de brandweer afstemmen"],
+    uit:["PGS 37-1 analyse"], klaar:["Alle maatregelen beoordeeld, open punten belegd"] },
+  { f:2, t:"Aannemer, V&G en planning", rol:"Werkvoorbereider",
+    doel:"Uitvoering voorbereiden.", input:["Vrijgegeven ontwerp"], doen:["Aannemer contracteren","V&G-plan en TRA","Uitvoeringsplanning vastleggen"], uit:["Contract, V&G-plan, planning"], klaar:["Aannemer werkt op het vrijgegeven ontwerp"] },
+  { f:2, t:"SAT-formulier voorbereiden", rol:"Projectleider",
+    doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp","Netcode-testen (PGMD/ESMD)"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["Netcode-testen staan in de testplanning"], tools:[["SAT-formulier",SAT]] },
+  { f:2, t:"Kick-off aannemer → Realisatie", rol:"Projectleider", poort:true,
+    doel:"Ontwerp overdragen aan de uitvoering.", input:["Vrijgegeven ontwerp","Planning"], doen:["Kick-off houden","Fase doorzetten naar Realisatie"], uit:["Project in fase Realisatie"], klaar:["Aannemer kent het ontwerp en de risico's"] },
+
+  // ---------- fase 3 ----------
+  { f:3, t:"Uitvoering", rol:"Aannemer / uitvoerder",
+    doel:"Bouwen volgens het vrijgegeven ontwerp.", input:["Vrijgegeven ontwerp"], doen:["Montage, kabels leggen en aansluiten","Afwijkingen melden bij de projectleider: geen wijziging zonder engineering (zie Wijziging tijdens het project)"], uit:["Gebouwde installatie","Afwijkingen en meerwerk geregistreerd"], klaar:["Gebouwd en klaar voor inspectie"] },
+
+  // ---------- fase 4 ----------
+  { f:4, t:"Inspectie en inbedrijfname", rol:"Aannemer / werkvoorbereider",
+    doel:"Veilig in bedrijf nemen.", input:["Gebouwde installatie"], doen:["Eerste inspectie NEN 1010 / NEN 3140","Inschakelen volgens schakelprogramma"], uit:["Inspectierapport"], klaar:["Inspectie zonder openstaande gebreken"] },
+  { f:4, t:"SAT uitvoeren", rol:"Detailengineer", eng:true,
+    doel:"Aantonen dat de installatie werkt zoals ontworpen, inclusief netcode-testen.",
+    input:["SAT-formulier","Instelbladen","PGMD/ESMD-testplan"],
+    doen:["SAT doorlopen: OK / NOK / NVT","Netcode-testen uitvoeren of bijwonen (type B: o.a. LFSM-O/U, blindvermogen, herinschakelen)","NOK's vastleggen als niet-conformiteit met eigenaar"],
+    uit:["Ingevuld SAT-formulier","Testrapporten"], klaar:["Geen open NOK's, of afgesproken met eigenaar en datum"], tools:[["SAT-formulier",SAT]] },
+  { f:4, t:"Revisie verwerken", rol:"Tekenaar", eng:true,
+    doel:"Tekeningen en SLD gelijk aan wat er gebouwd is.",
+    input:["Opleverdossier aannemer (inmeetgegevens, meetrapporten)"],
+    doen:["Revisie uit de uitvoering verwerken in tekeningen en SLD","Kabelberekening bijwerken als lengtes of typen afwijken"],
+    uit:["Revisietekeningen en SLD"], klaar:["Tekening = werkelijkheid"] },
+  { f:4, t:"Opleverdossier en overdracht", rol:"Projectleider", poort:true,
+    doel:"Klant krijgt een compleet dossier.", input:["Revisies","SAT","Inspectie"], doen:["Opleverdossier samenstellen","Overdracht aan de klant","Fase doorzetten naar Afronding"], uit:["Opleverdossier"], klaar:["Klant heeft het dossier en de installatie"] },
+
+  // ---------- fase 5 ----------
+  { f:5, t:"Nacalculatie en evaluatie", rol:"Projectleider",
+    doel:"Leren voor het volgende project.", input:["Projectadministratie"], doen:["Nacalculatie","Lessons learned, ook voor de engineering-standaarden","Project administratief sluiten"], uit:["Evaluatie"], klaar:["Lessons learned verwerkt in deze werkinstructie of de standaarden"] },
+];
+STAPPEN.forEach((s, i) => s.i = i);
+
+const ROLLEN = [
+  ["Sales engineer","Voorkant: aanvraag, schouw, oplossing bedenken (concept), projectplan en calculatie."],
+  ["Accountmanager","Offerte en klantrelatie."],
+  ["Projectleider","Regie over planning, team, klant en fase-overgangen; vrijgave ontwerp; opleverdossier."],
+  ["Detailengineer","Netberekening en netcode, kabelberekening NEN 1010, beveiligingsinstellingen, review met de IV'er, PGS 37-1, SAT."],
+  ["Tekenaar","Projecttekening (opstelling, kabelloop), eendraadschema, revisie."],
+  ["IV'er","Review en akkoord op het ontwerp (installatieverantwoordelijke)."],
+  ["Werkvoorbereider","Inkoop, aannemer, V&G, planning, inbedrijfname."],
+  ["Aannemer / uitvoerder","Bouwen volgens het vrijgegeven ontwerp, inspectie, opleverdossier."],
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const kleur = f => `var(${FASEN[f].kleur})`;
+let sel = 2;
+
+function stroom() {
+  const el = document.getElementById("stroom");
+  el.innerHTML = FASEN.map((F, k) => {
+    const st = STAPPEN.filter(s => s.f === F.id);
+    const blokken = st.map((s, j) => (j ? '<span class="pijl" aria-hidden="true">→</span>' : "") +
+      `<button type="button" class="blok${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}" data-i="${s.i}">
+        <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${esc(s.rol)}</span></button>`).join("");
+    return (k ? '<div class="faseovergang" aria-hidden="true">↓</div>' : "") +
+      `<section class="fase${F.dim ? " dim" : ""}" style="--fc:${kleur(F.id)}">
+        <div class="fkop"><span class="fnr">Fase ${F.id}</span><span class="fnaam">${esc(F.naam)}</span><span class="fwie">${esc(F.wie)}</span></div>
+        <div class="rij">${blokken}</div></section>`;
+  }).join("");
+  el.querySelectorAll(".blok").forEach(b => b.addEventListener("click", () => { kies(+b.dataset.i, true); }));
+}
+
+const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
+function detailHTML(s, nav) {
+  const F = FASEN[s.f], nrInFase = STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1;
+  return `<article class="detail" id="stap-${s.i}" style="--fc:${kleur(s.f)}">
+    <div class="dk"><h3>${F.id}.${nrInFase} ${esc(s.t)}</h3><span class="meta">${esc(F.naam)} · <b>${esc(s.rol)}</b>${s.poort ? " · poort" : ""}</span></div>
+    <p class="doel">${esc(s.doel)}</p>
+    <div class="kolommen">
+      <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
+      <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
+      <div class="vak"><h4>Oplevering</h4>${lijst(s.uit)}</div>
+      <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
+    </div>
+    ${s.letop ? `<div class="letop"><b>Let op:</b> ${s.letop}</div>` : ""}
+    ${s.tools ? `<div class="tools">${s.tools.map(([n, h]) => `<a href="${h}">${esc(n)} →</a>`).join("")}</div>` : ""}
+    ${nav ? `<div class="nav"><button class="knop" type="button" data-n="${s.i - 1}" ${s.i ? "" : "disabled"}>← Vorige stap</button><button class="knop" type="button" data-n="${s.i + 1}" ${s.i < STAPPEN.length - 1 ? "" : "disabled"}>Volgende stap →</button></div>` : ""}
+  </article>`;
+}
+function kies(i, scroll) {
+  if (i < 0 || i >= STAPPEN.length) return;
+  sel = i; stroom();
+  const d = document.getElementById("detailEen");
+  d.innerHTML = detailHTML(STAPPEN[i], true);
+  d.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.n, true)));
+  history.replaceState(null, "", "#stap-" + (i + 1));
+  if (scroll) d.firstElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, false)).join("");
+document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b>${esc(r)}</b></td><td>${esc(t)}</td></tr>`).join("");
+
+const kEen = document.getElementById("kEen"), kAlles = document.getElementById("kAlles");
+function modus(alles) {
+  kEen.classList.toggle("aan", !alles); kAlles.classList.toggle("aan", alles);
+  document.getElementById("alles").hidden = !alles; document.getElementById("detailEen").hidden = alles;
+}
+kEen.addEventListener("click", () => modus(false));
+kAlles.addEventListener("click", () => modus(true));
+
+const m = location.hash.match(/^#stap-(\d+)$/);
+kies(m ? Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1 : 2, false);
+</script>
+</body>
+</html>

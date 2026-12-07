@@ -37,15 +37,50 @@
   .beta-tag { font: 700 13px/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--oranje); padding: 5px 9px; border-radius: 5px; align-self: center; }
   .beta { display: flex; gap: 10px; align-items: flex-start; background: color-mix(in srgb, var(--oranje) 12%, var(--kaart)); border: 1px solid color-mix(in srgb, var(--oranje) 45%, var(--lijn)); border-radius: 10px; padding: 12px 14px; margin: 0 0 22px; font-size: 14.5px; }
   .beta b { color: var(--oranje); }
+  .kruimel { margin: 4px 0 -8px; font-size: 14px; } .kruimel a { color: var(--muted); text-decoration: none; } .kruimel a:hover { color: var(--blauw); }
+  a.cattegel { min-height: 150px; }
   footer { margin-top: 34px; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header><h1><span>Fudura</span> · Installaties in 3D</h1><span class="beta-tag">Beta</span></header>
-  <p class="sub">Kies een installatie. Alles is in 3D te bekijken en door te lopen, ook op je telefoon.</p>
+  <p class="sub">Kies een categorie.</p>
   <div class="beta" role="note"><span aria-hidden="true">⚠</span><span><b>Beta-versie.</b> De modellen zijn in ontwikkeling en nog niet alles klopt: maten, componenten en kabels zijn deels voorlopig of aangenomen. Gebruik ze als illustratie en controleer altijd tegen de actuele tekeningen, datasheets en berekeningen.</span></div>
 
+  <div class="grid" id="overzicht">
+    <a class="kaart cattegel" href="#installaties">
+      <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3l12 7v14l-12 7-12-7V10z"/><path d="M5 10l12 7 12-7M17 17v14"/></svg>
+      <span class="type">3D-modellen</span>
+      <h3>Installaties</h3>
+      <p>AIO + FUSE kast, EMS-kast, Xiria, Sungrow-laders</p>
+      <span class="voet">Bekijken →</span>
+    </a>
+    <a class="kaart cattegel" href="#voorbeeldprojecten">
+      <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="15" width="12" height="12" rx="1"/><path d="M19 27V12l5-4 5 4v15"/><path d="M2 30h30"/></svg>
+      <span class="type">Projecten</span>
+      <h3>Voorbeeldprojecten</h3>
+      <p>Bol, HEMA DC Utrecht, Getec Emmen</p>
+      <span class="voet">Bekijken →</span>
+    </a>
+    <a class="kaart cattegel" href="#tools">
+      <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="22" height="28" rx="2"/><path d="M10 9h14M10 15h4M16 15h4M22 15h2M10 21h4M16 21h4M22 21h2M10 26h4M16 26h4"/></svg>
+      <span class="type">Rekenen & formulieren</span>
+      <h3>Tools</h3>
+      <p>SAT-formulier, PGMD/ESMD-wijzer en wat er nog aankomt</p>
+      <span class="voet">Bekijken →</span>
+    </a>
+    <a class="kaart cattegel" href="#werkinstructies">
+      <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h13l6 6v22H8z"/><path d="M21 3v6h6M12 16h11M12 21h11M12 26h7"/></svg>
+      <span class="type">Proces</span>
+      <h3>Werkinstructies</h3>
+      <p>Engineeringproces: van aanvraag tot revisie</p>
+      <span class="voet">Bekijken →</span>
+    </a>
+  </div>
+
+  <section class="cat" id="installaties" hidden>
+  <div class="kruimel"><a href="#">← Overzicht</a></div>
   <h2>Type installatie</h2>
   <div class="grid">
     <a class="kaart" href="installaties/aio-fuse/">
@@ -84,7 +119,10 @@
       <span class="voet">Openen →</span>
     </a>
   </div>
+  </section>
 
+  <section class="cat" id="voorbeeldprojecten" hidden>
+  <div class="kruimel"><a href="#">← Overzicht</a></div>
   <h2>Voorbeeldprojecten</h2>
   <div class="grid">
     <a class="kaart" href="installaties/bol/">
@@ -109,7 +147,10 @@
       <span class="voet">Openen →</span>
     </a>
   </div>
+  </section>
 
+  <section class="cat" id="tools" hidden>
+  <div class="kruimel"><a href="#">← Overzicht</a></div>
   <h2>Tools</h2>
   <div class="grid">
     <a class="kaart" href="tools/sat/">
@@ -141,7 +182,35 @@
       <span class="voet">Binnenkort</span>
     </div>
   </div>
+  </section>
+
+  <section class="cat" id="werkinstructies" hidden>
+  <div class="kruimel"><a href="#">← Overzicht</a></div>
+  <h2>Werkinstructies</h2>
+  <div class="grid">
+    <a class="kaart" href="werkinstructies/engineering/">
+      <svg class="ico" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="12" width="8" height="10" rx="1.5"/><rect x="13" y="12" width="8" height="10" rx="1.5"/><rect x="24" y="12" width="8" height="10" rx="1.5"/><path d="M10 17h3M21 17h3"/></svg>
+      <span class="type">Team PER · Proces</span>
+      <h3>Engineeringproces</h3>
+      <ul><li>Van aanvraag tot revisie in blokjes per fase</li><li>Per stap: rol, input, wat doe je, oplevering, klaar als</li><li>Zelfde stappen als het projectmanagement systeem</li><li>Vaste ontwerpuitgangspunten Fudura</li></ul>
+      <span class="voet">Openen →</span>
+    </a>
+  </div>
+  </section>
   <footer>Fudura · Engineering MS &amp; LS</footer>
 </div>
+<script>
+  // categorieën: overzicht of één categorie via #hash
+  function toon() {
+    const id = location.hash.slice(1);
+    const cats = document.querySelectorAll('section.cat');
+    let gevonden = false;
+    cats.forEach(c => { const aan = c.id === id; c.hidden = !aan; if (aan) gevonden = true; });
+    document.getElementById('overzicht').hidden = gevonden;
+    document.querySelector('.sub').textContent = gevonden ? '' : 'Kies een categorie.';
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', toon); toon();
+</script>
 </body>
 </html>
