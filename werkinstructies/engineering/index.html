@@ -84,6 +84,25 @@
   .uitg { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px 24px; margin:0; padding:0; list-style:none; font-size:15px; }
   .uitg li { padding-left:16px; position:relative; }
   .uitg li::before { content:""; position:absolute; left:0; top:.6em; width:7px; height:7px; border-radius:2px; background:var(--oranje); }
+  dialog#pop { width:min(980px, calc(100vw - 24px)); max-height:calc(100vh - 40px); padding:0; border:0; border-radius:12px; background:transparent; color:var(--fg); overflow:visible; }
+  dialog#pop::backdrop { background:rgba(15,25,32,.55); backdrop-filter:blur(2px); }
+  #popInhoud { max-height:calc(100vh - 40px); overflow:auto; border-radius:12px; }
+  #popInhoud .detail { margin:0; }
+  .sluit { position:absolute; top:10px; right:12px; z-index:2; width:34px; height:34px; border-radius:50%; border:1px solid var(--lijn); background:var(--kaart); color:var(--fg); font-size:22px; line-height:1; cursor:pointer; }
+  .sluit:hover { border-color:var(--blauw); }
+  .wiekan { margin-top:14px; } .wiekan h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .chip { font-size:13px; border:1px solid var(--lijn); background:var(--zacht); border-radius:999px; padding:2px 9px; }
+  .chip.aan { border-color:var(--blauw); background:var(--blauw); color:#fff; }
+  .mini { font-size:13.5px; color:var(--muted); margin:0; }
+  .ogrid, .clgrid, .pgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+  .ot { font:700 19px/1.15 "Barlow Semi Condensed", sans-serif; margin:0 0 6px; }
+  .vk { margin:0; padding-left:18px; font-size:14.5px; } .vk li::marker { color:var(--oranje); }
+  .cl, .pers { display:flex; flex-direction:column; gap:6px; }
+  .cl .type { font:600 12px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.07em; color:var(--oranje); }
+  .sub3 { font:700 20px "Barlow Semi Condensed", sans-serif; margin:6px 0 10px; }
+  .filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .filter select, .filter input { font:15px Barlow, sans-serif; padding:7px 10px; border:1px solid var(--lijn); border-radius:7px; background:var(--kaart); color:var(--fg); min-width:240px; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -95,7 +114,7 @@
   }
   @media print {
     :root { --bg:#fff; }
-    .knoppen, .terug, .nav, #detailEen { display:none !important; }
+    .knoppen, .terug, .nav, dialog, .filter { display:none !important; }
     #alles { display:block !important; }
     .wrap { max-width:none; padding:0; }
     .fase, .detail, .kaart { break-inside:avoid; }
@@ -107,7 +126,7 @@
 <div class="wrap">
   <a class="terug" href="/#werkinstructies">← Werkinstructies</a>
   <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
-  <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De stappen en rollen zijn dezelfde als in het projectmanagement systeem (standaardwerkwijze <b>BESS op LS</b>, ook bruikbaar voor BESS op MS). Klik op een blokje voor de uitleg.</p>
+  <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De stappen en rollen zijn dezelfde als in het projectmanagement systeem (standaardwerkwijze <b>BESS op LS</b>, ook bruikbaar voor BESS op MS). Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
   <div class="knoppen">
     <button class="knop aan" id="kEen" type="button">Per stap</button>
     <button class="knop" id="kAlles" type="button">Alles onder elkaar</button>
@@ -121,8 +140,15 @@
     <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span>
   </div>
 
-  <div id="detailEen"></div>
+  <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
   <div id="alles" hidden></div>
+
+  <h2>Opleverset per producttype</h2>
+  <p class="mini" style="margin:-4px 0 10px">Wat engineering minimaal oplevert (checklist project-engineering v1.0).</p>
+  <div class="ogrid" id="oplever"></div>
+
+  <h2>Team engineering</h2>
+  <div id="team"><p class="mini">Laden…</p></div>
 
   <h2>Wijziging tijdens het project</h2>
   <div class="kaart">
@@ -189,7 +215,7 @@ const STAPPEN = [
     doen:["Plek batterij, PCS en CS bekijken: ondergrond, bereikbaarheid kraan en brandweer","Bestaande HVK / MS-installatie bekijken: ruimte voor velden of stroken, typeplaatjes","Kabeltracé lopen en afstanden schatten","Afstand tot gebouwen en erfgrens meten (PGS 37-1)","Foto's maken van alles wat je later nodig hebt"],
     uit:["Schouwverslag met foto's in de projectmap"],
     klaar:["Aansluitpunt bekend (HVK of MS-veld)","Plek en globaal tracé bekend","Typeplaatjes en bestaande beveiligingen op de foto"] },
-  { f:0, t:"Oplossing uitwerken (concept)", rol:"Sales engineer", eng:true,
+  { f:0, sk:["3D tekening","Integrated Engineering"], t:"Oplossing uitwerken (concept)", rol:"Sales engineer", eng:true,
     doel:"De technische oplossing bedenken: wat komt er, waar, en hoe sluit het aan. Dit is het voorkant-engineeringwerk.",
     input:["Schouwverslag","Kwartierdata / verbruiksprofiel","Productdata (batterij, PCS, CS)"],
     doen:["Vermogen en energie kiezen op basis van de data","Aansluitconcept kiezen: LS achter HVK of MS met CS EOS","Netcode-type bepalen (A/B/C/D) met de PGMD/ESMD-wijzer","Indicatieve opstellingstekening met maatvoering en vrije ruimtes","Grove kabelkeuze en spanningsval voor de lange kabels","Risico's en open punten noteren (netcapaciteit, kortsluitvastheid, PGS-afstanden)"],
@@ -197,14 +223,14 @@ const STAPPEN = [
     klaar:["Opstelling past op de plek inclusief vrije ruimtes","Netcode-type bekend","Grootste technische risico's benoemd"],
     letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht.",
     tools:[["PGMD / ESMD-wijzer",CONF]] },
-  { f:0, t:"Projectplan opstellen", rol:"Sales engineer",
+  { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Sales engineer",
     doel:"Scope, uitgangspunten, uitsluitingen en planning vastleggen voor de klant en voor engineering.",
     input:["Conceptoplossing","Schouwverslag"],
     doen:["Projectplan maken met de projectplan generator","Uitgangspunten en uitsluitingen expliciet opnemen (bijv. netanalyse bij de IV'er van de klant)","Conceptopstelling bijvoegen"],
     uit:["Projectplan (PDF) in de projectmap"],
     klaar:["Scope en uitsluitingen staan erin","Open punten staan erin met wie ze oplost"],
     tools:[["Projectplan generator",PP]] },
-  { f:0, t:"Calculatie opstellen", rol:"Sales engineer",
+  { f:0, sk:["Calculatie"], t:"Calculatie opstellen", rol:"Sales engineer",
     doel:"De kosten van de oplossing bepalen.",
     input:["Projectplan","Offertes leveranciers (batterij, PCS, CS, kabels, aannemer)"],
     doen:["Materiaal en uren begroten","Engineering, netcode-traject en testen meenemen","Risicopost voor open punten"],
@@ -226,7 +252,7 @@ const STAPPEN = [
     doel:"Verwachtingen afstemmen en contactpersonen vastleggen.", input:["Projectplan","Offerte"],
     doen:["Eerste contact: planning, aanspreekpunten, toegang tot de locatie","Vragen welke gegevens de klant nog moet leveren (IV'er, bestaande installatie, netbeheerder)"],
     uit:["Contactpersonen en afspraken in het project"], klaar:["Klant weet wat er gaat gebeuren en wat hij moet leveren"] },
-  { f:1, t:"Uitgangspunten en programma van eisen", rol:"Projectleider", eng:true,
+  { f:1, sk:["Integrated Engineering","Projectplan"], t:"Uitgangspunten en programma van eisen", rol:"Projectleider", eng:true,
     doel:"Vastleggen waar het ontwerp aan moet voldoen voordat er getekend en gerekend wordt.",
     input:["Projectplan met uitgangspunten en uitsluitingen","Conceptopstelling"],
     doen:["Uitgangspunten uit het projectplan controleren en aanvullen","Vastleggen: vermogen, energie, netcode-type, aansluitpunt, kortsluitniveau, normen (NEN 1010, NEN 3140, PGS 37-1)","Vastleggen wat de klant levert (o.a. netanalyse, IV-schap)"],
@@ -241,29 +267,29 @@ const STAPPEN = [
     uit:["Actielijst open punten"], klaar:["Detailengineer en tekenaar kennen de keuzes en de open punten"] },
   { f:1, t:"Afspraken met onderaannemer", rol:"Projectleider",
     doel:"Vroeg afstemmen met de aannemer over uitvoerbaarheid.", input:["Conceptopstelling"], doen:["Contact opnemen, uitvoerbaarheid en planning afstemmen"], uit:["Afspraken met de onderaannemer"], klaar:["Aannemer kan reageren op het ontwerp"] },
-  { f:1, t:"Projecttekening", rol:"Tekenaar", eng:true,
+  { f:1, sk:["Projecttekening TOPO","3D tekening","Aardingstekening"], t:"Projecttekening", rol:"Tekenaar", eng:true,
     doel:"Opstellings- en kabellooptekening op basis van het concept en het programma van eisen.",
     input:["Conceptopstelling","Programma van eisen","Productdata (maten, vrije ruimtes, aansluitzijden)"],
     doen:["Opstelling uitwerken op de werkelijke plek met maatvoering","Vrije ruimtes (fabrikant en PGS 37-1) en afstand tot gebouwen en erfgrens intekenen","Kabeltracés met lengtes (AC, DC, aux, data/glasvezel)","Aansluitzijden van de componenten goed zetten (DC, AC, aux)"],
-    uit:["Opstellingstekening","Kabellooptekening"], klaar:["Alle kabellengtes zijn bekend voor de kabelberekening","Vrije ruimtes kloppen met de fabrikantdocumentatie"] },
-  { f:1, t:"Eendraadschema (SLD)", rol:"Tekenaar", eng:true,
+    uit:["Projecttekening LS/MS (topo) met opstelling en kabelloop","Projecttekening EMS (OT-IT)","Aardingstekening (EOS)","3D-tekening (SketchUp) waar nodig"], klaar:["Alle kabellengtes zijn bekend voor de kabelberekening","Vrije ruimtes kloppen met de fabrikantdocumentatie"] },
+  { f:1, sk:["Installatieschema LS","SLD MS","Schemamutatie IST-SOLL"], t:"Eendraadschema (SLD)", rol:"Tekenaar", eng:true,
     doel:"Het elektrisch ontwerp in één schema.",
     input:["Projecttekening","Programma van eisen"],
     doen:["SLD tekenen: aansluitpunt, MS-veld of HVK-strook, trafo, PCS, batterij, aux, EMS, meting","Beveiligingen en schakelaars aangeven","Kabeltypen en lengtes overnemen uit de kabellooptekening"],
     uit:["Eendraadschema"], klaar:["Elke kabel en elke beveiliging uit de tekening staat op het schema"] },
-  { f:1, t:"Netberekening en netcode", rol:"Detailengineer", eng:true,
+  { f:1, sk:["Vision loadflow berekening"], t:"Netberekening en netcode", rol:"Detailengineer", eng:true,
     doel:"Aantonen dat de aansluiting en het net het aankunnen en dat de installatie aan de netcode voldoet.",
     input:["SLD","Gegevens netbeheerder (kortsluitvermogen, instellingen)","Productdata PCS (PQ-diagram, spanningsbereik)"],
     doen:["Netmodel in Vision opbouwen; starten met 100 % belasting en alle opwek uit","Daarna terugleversituatie en kortsluitberekening","Netcode-type bevestigen en PGMD/ESMD voorbereiden (type B en hoger: simulaties en testen inplannen)","Bij MS: kortsluitvastheid van MS-installatie en trafo toetsen"],
     uit:["Netberekening (Vision)","Concept PGMD / ESMD"], klaar:["Spanningen en belastingen binnen grenzen","Kortsluitvastheid aangetoond","Netcode-traject en planning bekend"],
     letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
     tools:[["PGMD / ESMD-wijzer",CONF]] },
-  { f:1, t:"Kabelberekening NEN 1010", rol:"Detailengineer", eng:true,
+  { f:1, sk:["Kabelberekening LS","NEN1010"], t:"Kabelberekening NEN 1010", rol:"Detailengineer", eng:true,
     doel:"Alle kabels dimensioneren en de beveiliging toetsen.",
     input:["Kabellooptekening","SLD","Kortsluitgegevens uit de netberekening"],
     doen:["Per kabel: belasting, werkelijke legwijze en groepering, omgevingstemperatuur","Spanningsval, kortsluitvastheid en automatische uitschakeling (Zs) toetsen","Trafo → PCS zonder LS-beveiliging: §433.3 (Ib = Imax PCS ≤ Iz) en §434 tegen het MS-relais","Klemmaten van de componenten controleren (bijv. aux max. 35 mm²)"],
-    uit:["Kabelberekening (rapport)","Bijgewerkte kabeltypen op SLD en tekening"], klaar:["Elke kabel voldoet","Doorsneden passen op de klemmen"] },
-  { f:1, t:"Beveiligingsinstellingen", rol:"Detailengineer", eng:true,
+    uit:["Kabelberekening (Intelec-rapport)","Bijgewerkte kabeltypen op SLD en tekening"], klaar:["Elke kabel voldoet","Doorsneden passen op de klemmen"] },
+  { f:1, sk:["Beveiligingsinstellingen MS","Beveiligingsinstellingen LS"], t:"Beveiligingsinstellingen", rol:"Detailengineer", eng:true,
     doel:"Selectieve MS- en LS-beveiliging, afgestemd op de netbeheerder.",
     input:["SLD","Instellingen netbeheerder","Kortsluitberekening"],
     doen:["Selectiviteit bepalen tussen netbeheerder, eigen MS-velden en LS","Instelbladen aanvragen via de engineering-mailbox (actie SI); map: Engineering > 00 aanvraag beveiligingsinstellingen > projectnummer – projectnaam","Afwijkingen met de netbeheerder afstemmen"],
@@ -300,7 +326,7 @@ const STAPPEN = [
   // ---------- fase 4 ----------
   { f:4, t:"Inspectie en inbedrijfname", rol:"Aannemer / werkvoorbereider",
     doel:"Veilig in bedrijf nemen.", input:["Gebouwde installatie"], doen:["Eerste inspectie NEN 1010 / NEN 3140","Inschakelen volgens schakelprogramma"], uit:["Inspectierapport"], klaar:["Inspectie zonder openstaande gebreken"] },
-  { f:4, t:"SAT uitvoeren", rol:"Detailengineer", eng:true,
+  { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", rol:"Detailengineer", eng:true,
     doel:"Aantonen dat de installatie werkt zoals ontworpen, inclusief netcode-testen.",
     input:["SAT-formulier","Instelbladen","PGMD/ESMD-testplan"],
     doen:["SAT doorlopen: OK / NOK / NVT","Netcode-testen uitvoeren of bijwonen (type B: o.a. LFSM-O/U, blindvermogen, herinschakelen)","NOK's vastleggen als niet-conformiteit met eigenaar"],
@@ -332,7 +358,7 @@ const ROLLEN = [
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const kleur = f => `var(${FASEN[f].kleur})`;
-let sel = 2;
+let sel = -1;
 
 function stroom() {
   const el = document.getElementById("stroom");
@@ -362,32 +388,91 @@ function detailHTML(s, nav) {
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.letop ? `<div class="letop"><b>Let op:</b> ${s.letop}</div>` : ""}
+    ${s.sk ? `<div class="wiekan" data-sk="${esc(s.sk.join("|"))}"></div>` : ""}
     ${s.tools ? `<div class="tools">${s.tools.map(([n, h]) => `<a href="${h}">${esc(n)} →</a>`).join("")}</div>` : ""}
     ${nav ? `<div class="nav"><button class="knop" type="button" data-n="${s.i - 1}" ${s.i ? "" : "disabled"}>← Vorige stap</button><button class="knop" type="button" data-n="${s.i + 1}" ${s.i < STAPPEN.length - 1 ? "" : "disabled"}>Volgende stap →</button></div>` : ""}
   </article>`;
 }
-function kies(i, scroll) {
+function kies(i) {
   if (i < 0 || i >= STAPPEN.length) return;
   sel = i; stroom();
-  const d = document.getElementById("detailEen");
+  const d = document.getElementById("popInhoud");
   d.innerHTML = detailHTML(STAPPEN[i], true);
-  d.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.n, true)));
+  d.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.n)));
+  vulWieKan(d);
+  const dlg = document.getElementById("pop");
+  dlg.style.setProperty("--fc", kleur(STAPPEN[i].f));
+  if (!dlg.open) dlg.showModal();
+  d.scrollTop = 0;
   history.replaceState(null, "", "#stap-" + (i + 1));
-  if (scroll) d.firstElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+const pop = document.getElementById("pop");
+pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
+pop.addEventListener("close", () => history.replaceState(null, "", location.pathname));
+document.getElementById("popSluit").addEventListener("click", () => pop.close());
+addEventListener("keydown", e => { if (!pop.open) return; if (e.key === "ArrowRight") kies(sel + 1); if (e.key === "ArrowLeft") kies(sel - 1); });
+
 document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, false)).join("");
 document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b>${esc(r)}</b></td><td>${esc(t)}</td></tr>`).join("");
 
 const kEen = document.getElementById("kEen"), kAlles = document.getElementById("kAlles");
 function modus(alles) {
   kEen.classList.toggle("aan", !alles); kAlles.classList.toggle("aan", alles);
-  document.getElementById("alles").hidden = !alles; document.getElementById("detailEen").hidden = alles;
+  document.getElementById("alles").hidden = !alles;
 }
 kEen.addEventListener("click", () => modus(false));
 kAlles.addEventListener("click", () => modus(true));
 
+/* ---------- opleverset per producttype (checklist project-engineering v1.0) ---------- */
+const OPLEVER = [
+  ["Batterij / EOS", ["Projectplan (technische scope)","Calculatie","Kabelberekening (Intelec)","SLD LS","3D-tekening (SketchUp)","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)","Aardingstekening"]],
+  ["PV", ["Projectplan (technische scope)","Calculatie","Kabelberekening (Intelec)","SLD LS","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)"]],
+  ["Laadpalen (DC)", ["Projectplan (technische scope)","Calculatie","Kabelberekening (Intelec)","SLD LS","Projecttekening LS (topo)","Optioneel: EMS-tekening (OT-IT)"]],
+  ["Aanpassing / uitbreiding MS-infra", ["Vision-berekening loadflow en kortsluiting (conclusiedocument)","Beveiligingsinstellingen (PDF, dip-switch-instellingen)","Projecttekening MS (topo)","Schemamutatie MS (IST-SOLL)"]],
+];
+document.getElementById("oplever").innerHTML = OPLEVER.map(([t, l]) => `<div class="kaart"><h4 class="ot">${esc(t)}</h4><ul class="vk">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+/* ---------- team: alleen na toegangscode, data komt versleuteld van de server ---------- */
+let TEAM = null;
+const kanDit = (p, sk) => sk.some(k => p.kan.includes(k));
+function vulWieKan(root) {
+  root.querySelectorAll(".wiekan").forEach(w => {
+    if (!TEAM) { w.innerHTML = ""; return; }
+    const sk = w.dataset.sk.split("|");
+    const wie = TEAM.people.filter(p => kanDit(p, sk));
+    w.innerHTML = wie.length ? `<h4>Wie kan dit</h4><div class="chips">${wie.map(p => `<span class="chip" title="${esc(p.rol)}">${esc(p.naam)}</span>`).join("")}</div>` : "";
+  });
+}
+function teamRender() {
+  const t = TEAM, el = document.getElementById("team");
+  const skills = t.skills.filter(s => t.people.some(p => p.kan.includes(s)));
+  el.innerHTML = `
+    <h3 class="sub3">Clusters</h3>
+    <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)} · ${esc(c.voor)}</span><h4 class="ot">${esc(c.thema)}</h4>
+      <p class="mini">${esc(c.gebied)}</p><p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p><div class="chips">${c.leden.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div></div>`).join("")}</div>
+    <h3 class="sub3">Wie kan wat?</h3>
+    <div class="filter"><select id="fSkill"><option value="">Alle vaardigheden</option>${skills.map(s => `<option>${esc(s)}</option>`).join("")}</select>
+      <input id="fNaam" type="search" placeholder="Zoek op naam of rol"></div>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="mini">Bron: ${esc(t.bron)}. "Kan" = vaardigheid op niveau medior of senior.</p>`;
+  const teken = () => {
+    const sk = document.getElementById("fSkill").value, q = document.getElementById("fNaam").value.toLowerCase();
+    const lijst = t.people.filter(p => (!sk || p.kan.includes(sk)) && (!q || (p.naam + " " + p.rol).toLowerCase().includes(q)));
+    document.getElementById("pgrid").innerHTML = lijst.map(p => `<div class="kaart pers"><b>${esc(p.naam)}</b><span class="mini">${esc(p.rol || "—")}</span>
+      ${p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}
+      ${p.kan.length ? `<div class="chips">${p.kan.map(k => `<span class="chip${k === sk ? " aan" : ""}">${esc(k)}</span>`).join("")}</div>` : ""}</div>`).join("") || '<p class="mini">Niemand gevonden.</p>';
+  };
+  document.getElementById("fSkill").addEventListener("change", teken);
+  document.getElementById("fNaam").addEventListener("input", teken);
+  teken();
+}
+fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(j => { TEAM = j; teamRender(); vulWieKan(document); })
+  .catch(() => { document.getElementById("team").innerHTML = '<p class="mini">Het teamoverzicht kon niet worden geladen (alleen beschikbaar op de site na de toegangscode).</p>'; });
+
+stroom();
 const m = location.hash.match(/^#stap-(\d+)$/);
-kies(m ? Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1 : 2, false);
+if (m) kies(Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1);
 </script>
 </body>
 </html>
