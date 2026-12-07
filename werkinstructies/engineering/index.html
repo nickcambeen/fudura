@@ -127,12 +127,6 @@
   <a class="terug" href="/#werkinstructies">← Werkinstructies</a>
   <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
   <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De stappen en rollen zijn dezelfde als in het projectmanagement systeem (standaardwerkwijze <b>BESS op LS</b>, ook bruikbaar voor BESS op MS). Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
-  <div class="knoppen">
-    <button class="knop aan" id="kEen" type="button">Per stap</button>
-    <button class="knop" id="kAlles" type="button">Alles onder elkaar</button>
-    <button class="knop" type="button" onclick="window.print()">Afdrukken / PDF</button>
-    <a class="knop" href="/projecten/">Projectmanagement systeem →</a>
-  </div>
 
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
@@ -415,13 +409,6 @@ addEventListener("keydown", e => { if (!pop.open) return; if (e.key === "ArrowRi
 document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, false)).join("");
 document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b>${esc(r)}</b></td><td>${esc(t)}</td></tr>`).join("");
 
-const kEen = document.getElementById("kEen"), kAlles = document.getElementById("kAlles");
-function modus(alles) {
-  kEen.classList.toggle("aan", !alles); kAlles.classList.toggle("aan", alles);
-  document.getElementById("alles").hidden = !alles;
-}
-kEen.addEventListener("click", () => modus(false));
-kAlles.addEventListener("click", () => modus(true));
 
 /* ---------- opleverset per producttype (checklist project-engineering v1.0) ---------- */
 const OPLEVER = [
