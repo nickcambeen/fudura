@@ -126,7 +126,7 @@
 <div class="wrap">
   <a class="terug" href="/#werkinstructies">← Werkinstructies</a>
   <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
-  <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De stappen en rollen zijn dezelfde als in het projectmanagement systeem (standaardwerkwijze <b>BESS op LS</b>, ook bruikbaar voor BESS op MS). Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
+  <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De werkwijze geldt voor <b>BESS op LS</b> en is ook bruikbaar voor BESS op MS. Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
 
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
@@ -148,7 +148,7 @@
   <div class="kaart">
     <p style="margin:0 0 8px">Verandert er na vrijgave iets aan het ontwerp (andere plek, ander vermogen, ander product)? Dan loopt het ontwerp opnieuw door de engineeringstappen die geraakt worden.</p>
     <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px">
-      <li>Projectleider legt de wijziging vast in het projectmanagement systeem (meerwerk registreren als het geld kost).</li>
+      <li>Projectleider legt de wijziging vast (meerwerk registreren als het geld kost).</li>
       <li>Engineer levert de bijgewerkte <b>opstellingstekening, kabellooptekening, kabelberekening en het E-schema</b>.</li>
       <li>Vragen over de EMS gaan naar het EMS-team; revisietekeningen gaan naar de tekenaar.</li>
       <li>Opnieuw review door de IV'er en opnieuw vrijgeven. Wijzigt het netcode-type of de netaansluiting, dan ook de PGMD/ESMD en de netberekening bijwerken.</li>
@@ -178,7 +178,7 @@
     </ul>
   </div>
 
-  <footer>Fudura · Team PER · Engineering MS &amp; LS — concept, ter afstemming. Bron van de stappen: standaardwerkwijze in het projectmanagement systeem.</footer>
+  <footer>Fudura · Team PER · Engineering MS &amp; LS — concept, ter afstemming.</footer>
 </div>
 
 <script>
@@ -196,13 +196,13 @@ const PM = "/projecten/", PP = "/projectplan/", CONF = "/tools/conformiteit/", S
 /* stappen: f = fase, rol, poort, eng = engineeringwerk */
 const STAPPEN = [
   // ---------- fase 0 ----------
-  { f:0, t:"Aanvraag registreren", rol:"Sales engineer",
-    doel:"De aanvraag compleet binnen hebben en het project aanmaken, zodat iedereen vanaf één plek werkt.",
-    input:["Vraag van klant of accountmanager","Adres, EAN / aansluitgegevens, contactpersoon","Wens: vermogen, energie, doel (peak shaving, handel, PV-opslag)"],
-    doen:["Project aanmaken in het projectmanagement systeem (type BESS op LS of MS)","Projectmap aanmaken op SharePoint: projectnummer – projectnaam","Ontbrekende gegevens direct opvragen (verbruiksdata / kwartierdata, aansluitwaarde, bestaande tekeningen)"],
-    uit:["Project in het systeem met kopgegevens","Projectmap met de aanvraag"],
-    klaar:["Klantvraag is helder in één zin","Kwartierdata en aansluitwaarde zijn binnen of opgevraagd"],
-    tools:[["Projectmanagement systeem",PM]] },
+  { f:0, t:"Aanvraag registreren", rol:"Accountmanager / engineer",
+    doel:"De aanvraag vastleggen en een projectnummer krijgen. Zonder projectnummer kun je geen uren boeken, geen calculatie maken en geen projectmap aanmaken.",
+    input:["Aanvraag van de klant (komt nu via verschillende kanalen binnen: via via, de engineeringsbox of een teammanager)","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Batterijprojecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
+    doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf: onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren (staat op de hoofdpagina van PER)"],
+    uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap met de vaste mappenstructuur op de PER-schijf"],
+    klaar:["Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf"],
+    letop:"Via welk kanaal aanvragen binnen moeten komen is nog niet vastgelegd. De Solution Engineer valt buiten engineering; bij batterijprojecten is zijn Solution-analyse de basis voor de begroting." },
   { f:0, t:"Schouw op locatie", rol:"Sales engineer",
     doel:"Zien waar de installatie kan komen en hoe hij aangesloten wordt.",
     input:["Aanvraag","Luchtfoto / BAG, bestaande eendraadschema's"],
@@ -238,8 +238,7 @@ const STAPPEN = [
   { f:0, t:"Offerte getekend door klant", rol:"Klant", poort:true,
     doel:"Opdracht. Zonder getekende offerte geen detailengineering.", input:["Offerte"], doen:["Getekende offerte opslaan in de projectmap"], uit:["Opdracht"], klaar:["Getekende offerte in de projectmap"] },
   { f:0, t:"Doorzetten naar Engineering", rol:"Projectleider", poort:true,
-    doel:"Formele overgang naar fase Engineering.", input:["Getekende offerte","Projectplan"], doen:["Fase doorzetten in het projectmanagement systeem"], uit:["Project in fase Engineering"], klaar:["Alle stappen van Intake afgerond"],
-    tools:[["Projectmanagement systeem",PM]] },
+    doel:"Formele overgang naar fase Engineering.", input:["Getekende offerte","Projectplan"], doen:["Fase formeel afsluiten en overdragen"], uit:["Project in fase Engineering"], klaar:["Alle stappen van Intake afgerond"] },
 
   // ---------- fase 1 ----------
   { f:1, t:"Kennismaking met klant", rol:"Projectleider",
@@ -252,8 +251,7 @@ const STAPPEN = [
     doen:["Uitgangspunten uit het projectplan controleren en aanvullen","Vastleggen: vermogen, energie, netcode-type, aansluitpunt, kortsluitniveau, normen (NEN 1010, NEN 3140, PGS 37-1)","Vastleggen wat de klant levert (o.a. netanalyse, IV-schap)"],
     uit:["Programma van eisen / uitgangspuntendocument"], klaar:["Ontwerpteam kan zonder aannames beginnen"] },
   { f:1, t:"Projectteam samenstellen", rol:"Projectleider",
-    doel:"Wie doet wat in dit project.", input:["Programma van eisen"], doen:["Detailengineer, tekenaar en werkvoorbereider toewijzen in het systeem"], uit:["Team met eigenaren per stap"], klaar:["Elke stap in fase Engineering heeft een eigenaar"],
-    tools:[["Projectmanagement systeem",PM]] },
+    doel:"Wie doet wat in dit project.", input:["Programma van eisen"], doen:["Detailengineer, tekenaar en werkvoorbereider toewijzen"], uit:["Team met eigenaren per stap"], klaar:["Elke stap in fase Engineering heeft een eigenaar"] },
   { f:1, t:"Overdrachtsmoment", rol:"Projectleider",
     doel:"Sales engineer draagt de oplossing over aan projectleider, tekenaar en detailengineer.",
     input:["Projectplan","Conceptopstelling","Schouwverslag"],
@@ -296,7 +294,7 @@ const STAPPEN = [
     doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
     doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:["Vrijgegeven ontwerpdossier"], klaar:["Alle stappen van Engineering afgerond","Indicatief-stempel vervangen door de vrijgavestatus"] },
   { f:1, t:"Doorzetten naar Werkvoorbereiding", rol:"Projectleider", poort:true,
-    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase doorzetten in het projectmanagement systeem"], uit:["Project in fase Werkvoorbereiding"], klaar:["Ontwerp vrijgegeven"], tools:[["Projectmanagement systeem",PM]] },
+    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase formeel afsluiten en overdragen"], uit:["Project in fase Werkvoorbereiding"], klaar:["Ontwerp vrijgegeven"] },
 
   // ---------- fase 2 ----------
   { f:2, t:"Lange-levertijd bestellen", rol:"Werkvoorbereider",
@@ -341,7 +339,8 @@ STAPPEN.forEach((s, i) => s.i = i);
 
 const ROLLEN = [
   ["Sales engineer","Voorkant: aanvraag, schouw, oplossing bedenken (concept), projectplan en calculatie."],
-  ["Accountmanager","Offerte en klantrelatie."],
+  ["Accountmanager","Verkoopkans in Salesforce (engineer als Projectleider toewijzen), offerte en klantrelatie."],
+  ["Solution Engineer","Buiten engineering. Solution-analyse bij batterijprojecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
   ["Projectleider","Regie over planning, team, klant en fase-overgangen; vrijgave ontwerp; opleverdossier."],
   ["Detailengineer","Netberekening en netcode, kabelberekening NEN 1010, beveiligingsinstellingen, review met de IV'er, PGS 37-1, SAT."],
   ["Tekenaar","Projecttekening (opstelling, kabelloop), eendraadschema, revisie."],
