@@ -351,7 +351,7 @@ const STAPPEN = [
     uit:["PGS 37-1 analyse"], klaar:["Alle maatregelen beoordeeld, open punten belegd"] },
   { f:2, t:"Aannemer, V&G en planning", rol:"Werkvoorbereider",
     doel:"Uitvoering voorbereiden.", input:["Vrijgegeven ontwerp"], doen:["Aannemer contracteren","V&G-plan en TRA","Uitvoeringsplanning vastleggen"], uit:["Contract, V&G-plan, planning"], klaar:["Aannemer werkt op het vrijgegeven ontwerp"] },
-  { f:2, t:"SAT-formulier voorbereiden", rol:"Projectleider",
+  { f:2, t:"SAT-formulier voorbereiden", rol:"Werkvoorbereider", open:["Werkvoorbereiders moeten nog uitleg krijgen over het voorbereiden van het SAT-formulier."],
     doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp","Netcode-testen (PGMD/ESMD)"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["Netcode-testen staan in de testplanning"], tools:[["SAT-formulier",SAT]] },
   { f:2, t:"Kick-off aannemer → Realisatie", rol:"Projectleider", poort:true,
     doel:"Ontwerp overdragen aan de uitvoering.", input:["Vrijgegeven ontwerp","Planning"], doen:["Kick-off houden","Fase doorzetten naar Realisatie"], uit:["Project in fase Realisatie"], klaar:["Aannemer kent het ontwerp en de risico's"] },
@@ -363,7 +363,7 @@ const STAPPEN = [
   // ---------- fase 4 ----------
   { f:4, t:"Inspectie en inbedrijfname", rol:"Aannemer / werkvoorbereider",
     doel:"Veilig in bedrijf nemen.", input:["Gebouwde installatie"], doen:["Eerste inspectie NEN 1010 / NEN 3140","Inschakelen volgens schakelprogramma"], uit:["Inspectierapport"], klaar:["Inspectie zonder openstaande gebreken"] },
-  { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", rol:"Detailengineer", eng:true,
+  { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", rol:"Installatieverantwoordelijke (IV'er)", eng:true,
     doel:"Aantonen dat de installatie werkt zoals ontworpen, inclusief netcode-testen.",
     input:["SAT-formulier","Instelbladen","PGMD/ESMD-testplan"],
     doen:["SAT doorlopen: OK / NOK / NVT","Netcode-testen uitvoeren of bijwonen (type B: o.a. LFSM-O/U, blindvermogen, herinschakelen)","NOK's vastleggen als niet-conformiteit met eigenaar"],
@@ -387,11 +387,11 @@ const ROLLEN = [
   ["Accountmanager","Verkoopkans in Salesforce (engineer als Projectleider toewijzen), offerte en klantrelatie."],
   ["Solution Engineer","Buiten engineering. Solution-analyse bij batterij- en PV-projecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
   ["Projectleider","Regie over planning, team, klant en fase-overgangen; vraagt beveiligingsinstellingen aan; vrijgave ontwerp; opleverdossier."],
-  ["Detailengineer","Projecttekening, eendraadschema en installatieschema, netberekening, kabelberekening NEN 1010, review met de IV'er, PGS 37-1, SAT."],
+  ["Detailengineer","Projecttekening, eendraadschema en installatieschema, netberekening, kabelberekening NEN 1010, review met de IV'er, PGS 37-1."],
   ["Beveiligingsspecialist (SI)","Selectiviteit en instelbladen MS/LS, afstemming met de netbeheerder."],
   ["Tekenaar","Revisie en tekenwerk op aanvraag."],
-  ["IV'er","Review en akkoord op het ontwerp (installatieverantwoordelijke)."],
-  ["Werkvoorbereider","Inkoop, aannemer, V&G, planning, inbedrijfname."],
+  ["IV'er","Installatieverantwoordelijke: review en akkoord op het ontwerp, SAT uitvoeren."],
+  ["Werkvoorbereider","Inkoop, aannemer, V&G, planning, SAT-formulier voorbereiden, inbedrijfname."],
   ["Aannemer / uitvoerder","Bouwen volgens het vrijgegeven ontwerp, inspectie, opleverdossier."],
 ];
 
