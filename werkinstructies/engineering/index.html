@@ -444,6 +444,7 @@ function detailHTML(s, nav) {
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
+    ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${s.letop ? `<div class="letop"><b>Let op:</b> ${s.letop}</div>` : ""}
     ${s.sk ? `<div class="wiekan" data-sk="${esc(s.sk.join("|"))}"></div>` : ""}
@@ -533,14 +534,15 @@ fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ?
   .catch(() => { document.getElementById("team").innerHTML = '<p class="mini">Het teamoverzicht kon niet worden geladen (alleen beschikbaar op de site na de toegangscode).</p>'; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
+const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie)."];
 function todo() {
-  const items = [];
+  const items = ALGEMEEN_OPEN.map(x => [null, x]);
   STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
   const el = document.getElementById("todo");
   if (!items.length) { el.hidden = true; return; }
   const nr = s => FASEN[s.f].id + "." + (STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1);
   el.innerHTML = `<h3>Nog vast te leggen (${items.length})</h3><p>Het proces is voor veel mensen nog niet duidelijk. Deze punten moeten we afspreken; daarna verdwijnen ze uit de lijst.</p>
-    <ol>${items.map(([s, x]) => `<li><button type="button" data-i="${s.i}">${nr(s)}</button>${esc(x)}</li>`).join("")}</ol>`;
+    <ol>${items.map(([s, x]) => `<li>${s ? `<button type="button" data-i="${s.i}">${nr(s)}</button>` : `<button type="button" disabled>alg.</button>`}${esc(x)}</li>`).join("")}</ol>`;
   el.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.i)));
 }
 todo();
