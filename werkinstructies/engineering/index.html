@@ -150,7 +150,7 @@
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
   <div class="legenda">
-    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span><span><i class="o"></i>indien nodig</span><span><b class="rdot"></b>nog vast te leggen</span>
+    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="o"></i>indien nodig</span><span><b class="rdot"></b>nog vast te leggen</span>
   </div>
 
   <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
@@ -388,7 +388,7 @@ function stroom() {
   el.innerHTML = FASEN.map((F, k) => {
     const st = STAPPEN.filter(s => s.f === F.id);
     const blokken = st.map((s, j) => (j ? '<span class="pijl" aria-hidden="true">→</span>' : "") +
-      `<button type="button" class="blok${s.optie ? " optie" : ""}${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
+      `<button type="button" class="blok${s.optie ? " optie" : ""}${s.poort ? " poort" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
         <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${esc(s.rol)}</span></button>`).join("");
     return (k ? '<div class="faseovergang" aria-hidden="true">↓</div>' : "") +
       `<section class="fase${F.dim ? " dim" : ""}" style="--fc:${kleur(F.id)}">
