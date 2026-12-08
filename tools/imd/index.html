@@ -88,7 +88,7 @@ canvas{display:block;width:100%;height:240px}
 <header>
 <a class="terug" href="/#tools">← Overzicht</a>
 <h1>IMD-simulator · Bol.com BESS</h1>
-<p>Hoe een actieve isolatiebewaking (Bender isoPV1685DP) een IT-net bewaakt: compactstation (Dyn5, LS-sterpunt niet geaard) → PCS zonder galvanische scheiding → batterijcontainers. Kies een fout, verander de isolatieweerstand en de lekcapaciteit, en kijk hoe de IMD meet en afschakelt.</p>
+<p>Hoe een actieve isolatiebewaking (Bender isoPV1685DP) een IT-net bewaakt: compactstation (Dyn5, LS-sterpunt niet geaard) → PCS zonder galvanische scheiding → twee DC-kabelsets naar container 1 en container 2. Kies een fout, verander de isolatieweerstand en de lekcapaciteit, en kijk hoe de IMD meet en afschakelt.</p>
 </header>
 
 <div class="grid">
@@ -126,7 +126,7 @@ canvas{display:block;width:100%;height:240px}
   <h2>Wat als…</h2>
   <div style="display:flex;flex-direction:column;gap:8px">
    <label class="tog"><input type="checkbox" id="imd2"><span>Tweede IMD actief<small>bijv. IMD in het BMS of in het compactstation niet uitgezet</small></span></label>
-   <label class="tog"><input type="checkbox" id="dcOpen"><span>DC-schakelaar PCS open<small>batterijzijde is dan een apart, onbewaakt systeem</small></span></label>
+   <label class="tog"><input type="checkbox" id="dcOpen"><span>DC-schakelaar naar container 2 open<small>die container is dan een apart, onbewaakt systeem</small></span></label>
    <label class="tog"><input type="checkbox" id="ke"><span>E/KE-draad los<small>de IMD bewaakt zijn eigen aardverbinding</small></span></label>
   </div>
  </div>
@@ -147,22 +147,19 @@ canvas{display:block;width:100%;height:240px}
 <text class="sm" x="26" y="140">MS / 690 V Dyn5</text><text class="sm" x="26" y="153">sterpunt LS los</text>
 <rect x="160" y="62" width="8" height="74" fill="var(--edge)"/><text class="sm" x="164" y="56" text-anchor="middle">LS-rail</text>
 <rect class="bx" x="340" y="44" width="130" height="182" rx="8"/><text class="lbl" x="405" y="64" text-anchor="middle">PCS (APS)</text><text class="sm" x="405" y="78" text-anchor="middle">geen galv. scheiding</text>
-<rect class="bx" x="590" y="44" width="290" height="182" rx="8"/><text class="lbl" x="735" y="64" text-anchor="middle">Batterijcontainers</text>
-<g id="racks"><rect x="612" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="676" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="740" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/></g>
-<rect id="bmsImd" x="806" y="150" width="62" height="34" rx="5" fill="var(--panel)" stroke="var(--edge)" stroke-dasharray="3 2"/><text class="sm" x="837" y="164" text-anchor="middle">BMS-IMD</text><text id="bmsTxt" class="sm" x="837" y="177" text-anchor="middle">uit</text>
+<rect class="bx" x="600" y="36" width="270" height="94" rx="8"/><text class="lbl" x="616" y="54">Container 1</text><g id="racks1"><rect x="616" y="62" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="668" y="62" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="720" y="62" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/></g><rect class="bx" x="600" y="140" width="270" height="94" rx="8"/><text class="lbl" x="616" y="158">Container 2</text><g id="racks"><rect x="616" y="166" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="668" y="166" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="720" y="166" width="44" height="58" rx="4" fill="var(--tint)" stroke="var(--edge)"/></g><rect id="bmsImd" x="800" y="62" width="62" height="34" rx="5" fill="var(--panel)" stroke="var(--edge)" stroke-dasharray="3 2"/><text class="sm" x="831" y="76" text-anchor="middle">BMS-IMD</text><text id="bmsTxt" class="sm" x="831" y="89" text-anchor="middle">uit</text>
 <!-- AC -->
 <path class="w" stroke="var(--l1)" d="M100 82H168M168 82H350"/><path class="w" stroke="var(--l2)" d="M100 98H350"/><path class="w" stroke="var(--l3)" d="M100 114H350"/>
 <text class="sm" x="176" y="76">L1 L2 L3 · 690 V IT</text>
 <!-- DC -->
-<g id="dcSide"><path class="w" stroke="var(--dcp)" d="M460 104H640M640 104V96M704 104V96M768 104V96M640 104H768" style="stroke-width:2.6"/><path class="w" stroke="var(--dcm)" d="M460 136H772M772 136V192" style="stroke-width:2.6"/></g>
-<text class="sm" x="500" y="98" style="fill:var(--dcp);font-weight:600">DC+</text><text class="sm" x="500" y="150" style="font-weight:600">DC−</text>
+<g id="dcSide"><path class="w" stroke="var(--dcp)" d="M460 80H476M492 80H616" style="stroke-width:2.6"/><path class="w" stroke="var(--dcm)" d="M460 100H476M492 100H616" style="stroke-width:2.6"/><path class="w" stroke="var(--dcp)" d="M460 170H476M492 170H616" style="stroke-width:2.6"/><path class="w" stroke="var(--dcm)" d="M460 190H476M492 190H616" style="stroke-width:2.6"/></g><text class="sm" x="500" y="75" style="fill:var(--dcp);font-weight:600">DC+</text><text class="sm" x="500" y="114" style="font-weight:600">DC−</text><text class="sm" x="500" y="165" style="fill:var(--dcp);font-weight:600">DC+</text><text class="sm" x="500" y="204" style="font-weight:600">DC−</text><text class="sm" x="536" y="140" text-anchor="middle">2 DC-kabelsets</text>
 <!-- DC switch -->
-<g id="dcsw"><circle cx="476" cy="104" r="2.5" fill="var(--ink)"/><path id="swBlade" d="M476 104L492 104" stroke="var(--ink)" stroke-width="2.4"/><circle cx="476" cy="136" r="2.5" fill="var(--ink)"/><path id="swBlade2" d="M476 136L492 136" stroke="var(--ink)" stroke-width="2.4"/></g>
+<g id="dcsw"><circle cx="476" cy="80" r="2.5" fill="var(--ink)"/><circle cx="492" cy="80" r="2" fill="var(--ink)"/><path d="M476 80L492 80" stroke="var(--ink)" stroke-width="2.4"/><circle cx="476" cy="100" r="2.5" fill="var(--ink)"/><circle cx="492" cy="100" r="2" fill="var(--ink)"/><path d="M476 100L492 100" stroke="var(--ink)" stroke-width="2.4"/><circle cx="476" cy="170" r="2.5" fill="var(--ink)"/><circle cx="492" cy="170" r="2" fill="var(--ink)"/><path id="swBlade" d="M476 170L492 170" stroke="var(--ink)" stroke-width="2.4"/><circle cx="476" cy="190" r="2.5" fill="var(--ink)"/><circle cx="492" cy="190" r="2" fill="var(--ink)"/><path id="swBlade2" d="M476 190L492 190" stroke="var(--ink)" stroke-width="2.4"/></g>
 <!-- Ce -->
-<path d="M540 136V172M528 172H552M528 179H552M540 179V250" stroke="var(--faint)" stroke-width="1.6" fill="none"/><text class="sm" x="556" y="180">C<tspan font-size="8">e</tspan></text>
+<path d="M520 190V226M508 226H532M508 233H532M520 233V250" stroke="var(--faint)" stroke-width="1.6" fill="none"/><text class="sm" x="504" y="234" text-anchor="end">C<tspan font-size="8">e</tspan></text>
 <!-- PE bar -->
 <path class="pe" d="M24 250H876"/><path class="pey" d="M24 250H876"/>
-<g fill="none" stroke="var(--pg)" stroke-width="2"><path d="M40 226V250M405 226V250M735 226V250"/></g>
+<g fill="none" stroke="var(--pg)" stroke-width="2"><path d="M40 226V250M405 226V250M735 234V250M870 83H876V250"/></g>
 <text class="sm" x="30" y="270">PE / aardrail (alle gestellen)</text>
 <path d="M300 250V264M288 264H312M292 269H308M296 274H304" stroke="var(--accent)" stroke-width="2" fill="none"/><text class="az" x="316" y="272">aardpen</text>
 <!-- IMD -->
@@ -180,13 +177,13 @@ canvas{display:block;width:100%;height:240px}
 <!-- faults -->
 <g id="rf-L1" class="rf"><path d="M286 82V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="279" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M286 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="296" y="172" style="fill:var(--bad)">R<tspan font-size="8">F</tspan></text></g>
 <g id="rf-L2" class="rf"><path d="M312 98V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="305" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M312 190V250" stroke="var(--bad)" stroke-width="1.6"/></g>
-<g id="rf-DCp" class="rf"><path d="M584 104V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="577" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M584 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="560" y="214" style="fill:var(--bad)">R<tspan font-size="8">F+</tspan></text></g>
-<g id="rf-DCm" class="rf"><path d="M566 136V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="559" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M566 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="512" y="214" style="fill:var(--bad)">R<tspan font-size="8">F−</tspan></text></g>
+<g id="rf-DCp" class="rf"><path d="M584 170V196" stroke="var(--bad)" stroke-width="1.6"/><rect x="577" y="196" width="14" height="34" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M584 230V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="594" y="246" style="fill:var(--bad)">R<tspan font-size="8">F+</tspan></text></g>
+<g id="rf-DCm" class="rf"><path d="M562 190V196" stroke="var(--bad)" stroke-width="1.6"/><rect x="555" y="196" width="14" height="34" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M562 230V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="551" y="246" text-anchor="end" style="fill:var(--bad)">R<tspan font-size="8">F−</tspan></text></g>
 <!-- measuring current flow paths -->
 <path id="fl-ac" class="flow" d="M216 160V98H286V150"/>
 <path id="fl-acx" class="flow" d="M286 190V250"/>
-<path id="fl-dcp" class="flow" d="M216 160V98H350M460 104H584V250"/>
-<path id="fl-dcm" class="flow" d="M216 160V98H350M460 136H566V250"/>
+<path id="fl-dcp" class="flow" d="M216 160V98H350M460 170H584V250"/>
+<path id="fl-dcm" class="flow" d="M216 160V98H350M460 190H562V250"/>
 <path id="fl-pe" class="flow" d="M590 250H244V200"/>
 <path id="fl-pe2" class="flow" d="M300 250H244V200"/>
 <text class="sm" x="460" y="292" text-anchor="middle" style="fill:var(--meas);font-weight:600" id="flowTxt"></text>
@@ -241,7 +238,7 @@ const fmtR=r=>!isFinite(r)||r>=50e6?'> 50 MΩ':r>=1e6?(r/1e6).toLocaleString('nl
 const fmtT=t=>t<1?(t*1000).toFixed(0)+' ms':t<60?t.toLocaleString('nl-NL',{maximumFractionDigits:1})+' s':(t/60).toLocaleString('nl-NL',{maximumFractionDigits:1})+' min';
 const logMap=(v,a,b)=>a*Math.pow(b/a,v/1000);
 const par=(a,b)=>1/(1/a+1/b);
-const hints={none:'Gezonde installatie: alleen de rest-isolatie van ca. 5 MΩ.',L1:'Een fase raakt via R<sub>F</sub> de kast. De 50 Hz-spanning filtert de IMD weg.',DCp:'DC+ raakt via R<sub>F</sub> de kast. Het net verschuift t.o.v. PE: een offset in de meetstroom.',DCm:'DC− raakt via R<sub>F</sub> de kast. Offset de andere kant op.',sym:'Beide polen even slecht naar PE. Een passieve meting ziet dit niet.',L1x:'Twee fasen via R<sub>F</sub> naar PE: parallel, dus R<sub>F</sub>/2.'};
+const hints={none:'Gezonde installatie: alleen de rest-isolatie van ca. 5 MΩ.',L1:'Een fase raakt via R<sub>F</sub> de kast. De 50 Hz-spanning filtert de IMD weg.',DCp:'DC+ in container 2 raakt via R<sub>F</sub> de kast. Het net verschuift t.o.v. PE: een offset in de meetstroom.',DCm:'DC− in container 2 raakt via R<sub>F</sub> de kast. Offset de andere kant op.',sym:'Container 2: beide polen even slecht naar PE. Een passieve meting ziet dit niet.',L1x:'Twee fasen via R<sub>F</sub> naar PE: parallel, dus R<sub>F</sub>/2.'};
 // UI
 function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)))}
 $('faultSeg').onclick=e=>{const f=e.target.dataset.f;if(!f)return;st.fault=f;pressSeg($('faultSeg'),'f',f);update()};
@@ -295,8 +292,8 @@ function drawSchema(){
  if(f==='L1x')$('rf-L2').classList.add('on');
  if(f==='DCp'||f==='sym')$('rf-DCp').classList.add('on');
  if(f==='DCm'||f==='sym')$('rf-DCm').classList.add('on');
- $('swBlade').setAttribute('d',st.dcOpen?'M476 104L490 94':'M476 104L492 104');
- $('swBlade2').setAttribute('d',st.dcOpen?'M476 136L490 126':'M476 136L492 136');
+ $('swBlade').setAttribute('d',st.dcOpen?'M476 170L490 160':'M476 170L492 170');
+ $('swBlade2').setAttribute('d',st.dcOpen?'M476 190L490 180':'M476 190L492 190');
  $('racks').classList.toggle('dim',st.dcOpen);
  $('bmsImd').style.stroke=st.imd2?'var(--bad)':'var(--edge)';$('bmsImd').style.strokeDasharray=st.imd2?'none':'3 2';
  $('bmsTxt').textContent=st.imd2?'ACTIEF':'uit';$('bmsTxt').style.fill=st.imd2?'var(--bad)':'';
@@ -374,7 +371,7 @@ function explain(){
  let s='';
  const f=st.fault;
  if(st.ke)s='<b>E/KE los.</b> De IMD stuurt zijn meetstroom via E en controleert via KE of die verbinding heel is. Valt er één weg, dan geeft hij <b>K3 apparaatfout</b>: zonder aardverbinding kan hij niets meten, en een stille IMD is gevaarlijker dan een alarm.';
- else if(f!=='none'&&!net.seen)s='<b>De fout zit achter de open DC-schakelaar.</b> De batterij is nu een apart IT-systeem zonder actieve bewaking: de IMD in het compactstation meet '+fmtR(Rmeas)+'. Daarom moet de BMS-bewaking dan zijn werk doen, of de IMD aan de batterijkant zitten.';
+ else if(f!=='none'&&!net.seen)s='<b>De fout zit achter de open DC-schakelaar.</b> Container 2 is nu een apart IT-systeem zonder actieve bewaking: de IMD in het compactstation meet '+fmtR(Rmeas)+'. Daarom moet de BMS-bewaking dan zijn werk doen, of de IMD aan de batterijkant zitten.';
  else if(st.imd2)s='<b>Twee IMD\'s op één systeem.</b> De tweede IMD hangt met zijn eigen interne weerstand (≈ 70 kΩ) tussen net en PE: dat ziet de eerste als een isolatiefout. Daarnaast lopen de meetpulsen door elkaar. De meting springt en kan vals alarm geven. Eén actieve IMD per galvanisch verbonden systeem.';
  else{
   const ok=!st.thAuto&&st.thMan<5*net.tau;
