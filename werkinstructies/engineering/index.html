@@ -193,7 +193,7 @@
       <li><b>Selectiviteit MS</b>: beveiligingsinstellingen afstemmen op de instellingen van de netbeheerder (bij Enexis TA 1027).</li>
       <li><b>Netcode</b> (PGMD/ESMD) ligt nu bij de klant. Ondersteuning door Fudura is gewenst, maar nog niet geregeld (zie Nog vast te leggen). De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
       <li><b>PGS 37-1</b>: vrije ruimtes rondom (iwell: 2,00 m, plus 0,50 m aan één zijde), afstand tot gebouwen en erfgrens vroeg toetsen; akkoord brandweer in de projectfase.</li>
-      <li><b>Tekeningen</b> in het voortraject altijd als <i>indicatief / niet bindend</i> markeren; definitief pas na opdracht en vrijgave.</li>
+      <li><b>Aannames en uitsluitingen</b> in het voortraject altijd vastleggen in de schets en het projectplan. Wijkt de klant daarvan af, dan is het meerwerk.</li>
     </ul>
   </div>
 
@@ -235,10 +235,10 @@ const STAPPEN = [
     doel:"De technische oplossing bedenken en vastleggen in een projectschets: wat komt er, waar, en hoe sluit het aan.",
     input:["Bureaustudie","Solution-analyse / kwartierdata","Productdata (batterij, PCS, CS, maten en vrije ruimtes)"],
     doen:["Projectschets maken: waar komen het compactstation en de batterij (of andere installatie)","Objecten op schaal intekenen met vrije ruimtes: past het?","Kabeltracés intekenen","Kabels bepalen: LS met een kabelberekening, MS met een Vision-model","Aandachtspunten noteren, bijv.: is de meter geschikt om een datakabel op aan te sluiten?","Eventuele punten noteren die je op de schouw moet checken","Aansluitconcept bepalen"],
-    uit:["Projectschets (indicatief, niet bindend) met plek, kabeltracés en kabels","Lijst met aandachtspunten","Eventueel: lijst met punten om te checken op de schouw","Uitgangspunten en uitsluitingen voor het projectplan"],
+    uit:["Projectschets met plek, kabeltracés en kabels, inclusief aannames","Lijst met aandachtspunten","Eventueel: lijst met punten om te checken op de schouw","Uitgangspunten en uitsluitingen voor het projectplan"],
     klaar:["Objecten passen op de plek, inclusief vrije ruimtes","Kabeltracés en kabeltypen zijn bekend en onderbouwd (kabelberekening of Vision)","Aandachtspunten zijn benoemd"],
     open:["Netcode (PGMD/ESMD, type A/B/C/D): ligt nu bij de klant. We willen hier in de toekomst in ondersteunen, maar wie wat doet en wanneer is nog onduidelijk."],
-    letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht." },
+    letop:"Leg je <b>aannames en uitsluitingen</b> goed vast (in de schets en het projectplan). Wil de klant later iets anders, dan is dat meerwerk." },
   { f:0, t:"Schouw op locatie (indien nodig)", optie:true, rol:"Sales engineer", eng:true,
     doel:"Ter plekke controleren of de conceptoplossing past en de ontbrekende informatie ophalen. Niet altijd nodig: bij simpele projecten kan het vaak vanaf je bureau.",
     letop:"Kan het vanaf je bureau (bureaustudie is voldoende), sla de schouw dan over.",
@@ -322,7 +322,7 @@ const STAPPEN = [
     doen:["Ontwerpdossier aan de IV'er voorleggen","Opmerkingen verwerken en terugkoppelen"], uit:["Gereviewd ontwerp met reviewverslag"], klaar:["Alle opmerkingen verwerkt of beantwoord"] },
   { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
     doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
-    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:["Vrijgegeven ontwerpdossier"], klaar:["Alle stappen van Engineering afgerond","Indicatief-stempel vervangen door de vrijgavestatus"] },
+    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:["Vrijgegeven ontwerpdossier"], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven"] },
   { f:1, t:"Doorzetten naar Werkvoorbereiding", rol:"Projectleider", poort:true,
     doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase formeel afsluiten en overdragen"], uit:["Project in fase Werkvoorbereiding"], klaar:["Ontwerp vrijgegeven"] },
 
