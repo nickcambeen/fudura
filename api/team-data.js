@@ -23,6 +23,7 @@ function laad(){
 module.exports = (req, res) => {
   const cookies = (req.headers.cookie || '').split(/;\s*/);
   if(!cookies.includes('fudura_toegang=' + SESSIE)){ res.statusCode = 401; res.end('{"fout":"geen toegang"}'); return; }
+  if(!process.env.TEAM_DATA_KEY){ res.statusCode = 503; res.end('{"fout":"sleutel ontbreekt"}'); return; }
   try {
     res.setHeader('content-type', 'application/json; charset=utf-8');
     res.setHeader('cache-control', 'private, no-store');

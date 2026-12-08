@@ -531,7 +531,9 @@ function teamRender() {
 }
 fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(j => { TEAM = j; teamRender(); vulWieKan(document); })
-  .catch(() => { document.getElementById("team").innerHTML = '<p class="mini">Het teamoverzicht kon niet worden geladen (alleen beschikbaar op de site na de toegangscode).</p>'; });
+  .catch(st => {
+    const why = { 401: "geen toegang: log opnieuw in met de toegangscode van de site", 404: "de server-functie is niet gevonden (deployment nog niet klaar?)", 503: "de sleutel TEAM_DATA_KEY staat nog niet in Vercel (of er is nog geen redeploy gedaan)", 500: "de data kon niet worden ontsleuteld (klopt de sleutel TEAM_DATA_KEY?)" }[st] || ("onbekende fout " + st);
+    document.getElementById("team").innerHTML = `<p class="mini">Het teamoverzicht kon niet worden geladen: ${why}.</p>`; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
 const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie)."];
