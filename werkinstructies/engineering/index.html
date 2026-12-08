@@ -277,9 +277,12 @@ const STAPPEN = [
   { f:0, t:"Offerte opstellen", rol:"Accountmanager",
     doel:"Commercieel voorstel aan de klant.", input:["Projectplan","Calculatie"], doen:["Offerte maken en versturen"], uit:["Offerte"], klaar:["Offerte verstuurd"] },
   { f:0, t:"Offerte getekend door klant", rol:"Klant", poort:true,
-    doel:"Opdracht. Zonder getekende offerte geen detailengineering.", input:["Offerte"], doen:["Getekende offerte opslaan in de projectmap"], uit:["Opdracht"], klaar:["Getekende offerte in de projectmap"] },
-  { f:0, t:"Doorzetten naar Engineering", rol:"Projectleider", poort:true,
-    doel:"Formele overgang naar fase Engineering.", input:["Getekende offerte","Projectplan"], doen:["Fase formeel afsluiten en overdragen"], uit:["Project in fase Engineering"], klaar:["Alle stappen van Intake afgerond"] },
+    doel:"Opdracht. Zonder getekende offerte geen detailengineering.", input:["Offerte"], doen:["Klant tekent de offerte (via de accountmanager)"], uit:["Getekende offerte in Salesforce"], klaar:["Opdracht is gescoord"] },
+  { f:0, t:"Getekende offerte in projectmap", rol:"Sales engineer", poort:true,
+    doel:"De getekende offerte vastleggen in het project, zodat de overdracht naar engineering kan starten.",
+    input:["Melding \"gescoorde opdracht\"","Getekende offerte in Salesforce"],
+    doen:["Zodra de offerte getekend is, krijg je meestal een melding van een gescoorde opdracht","Getekende offerte uit Salesforce halen","Getekende offerte in de projectmap zetten"],
+    uit:["Getekende offerte in de projectmap"], klaar:["Getekende offerte staat in de projectmap"] },
 
   // ---------- fase 1 ----------
   { f:1, t:"Kennismaking met klant", rol:"Projectleider",
