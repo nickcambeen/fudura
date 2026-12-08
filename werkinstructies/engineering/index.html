@@ -191,7 +191,7 @@
       <li><b>PCS</b>: WSTECH APS, standaard 2,5 MW per PCS (1 set AC-aansluitstrips).</li>
       <li><b>Kabelberekening NEN 1010</b> met de werkelijke legwijze (kabelgoot, grond, gesloten bak), groepering per parallelle geleider. Geen LS-beveiliging tussen trafo en PCS: overbelasting volgens §433.3 (Ib = Imax PCS ≤ Iz) en kortsluiting volgens §434 tegen de uitschakeltijd van het MS-relais.</li>
       <li><b>Selectiviteit MS</b>: beveiligingsinstellingen afstemmen op de instellingen van de netbeheerder (bij Enexis TA 1027).</li>
-      <li><b>Netcode</b>: type bepalen met de PGMD/ESMD-wijzer. Type B en hoger: tijdig PGMD/ESMD, simulaties en praktijktesten plannen. De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
+      <li><b>Netcode</b> (PGMD/ESMD) ligt nu bij de klant. Ondersteuning door Fudura is gewenst, maar nog niet geregeld (zie Nog vast te leggen). De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
       <li><b>PGS 37-1</b>: vrije ruimtes rondom (iwell: 2,00 m, plus 0,50 m aan één zijde), afstand tot gebouwen en erfgrens vroeg toetsen; akkoord brandweer in de projectfase.</li>
       <li><b>Tekeningen</b> in het voortraject altijd als <i>indicatief / niet bindend</i> markeren; definitief pas na opdracht en vrijgave.</li>
     </ul>
@@ -234,11 +234,11 @@ const STAPPEN = [
   { f:0, sk:["Projecttekening TOPO","Kabelberekening LS","Vision loadflow berekening","3D tekening"], t:"Oplossing uitwerken (concept)", rol:"Sales engineer", eng:true,
     doel:"De technische oplossing bedenken en vastleggen in een projectschets: wat komt er, waar, en hoe sluit het aan.",
     input:["Bureaustudie","Solution-analyse / kwartierdata","Productdata (batterij, PCS, CS, maten en vrije ruimtes)"],
-    doen:["Projectschets maken: waar komen het compactstation en de batterij (of andere installatie)","Objecten op schaal intekenen met vrije ruimtes: past het?","Kabeltracés intekenen","Kabels bepalen: LS met een kabelberekening, MS met een Vision-model","Aandachtspunten noteren, bijv.: is de meter geschikt om een datakabel op aan te sluiten?","Aansluitconcept en netcode-type bepalen (PGMD/ESMD-wijzer)"],
+    doen:["Projectschets maken: waar komen het compactstation en de batterij (of andere installatie)","Objecten op schaal intekenen met vrije ruimtes: past het?","Kabeltracés intekenen","Kabels bepalen: LS met een kabelberekening, MS met een Vision-model","Aandachtspunten noteren, bijv.: is de meter geschikt om een datakabel op aan te sluiten?","Aansluitconcept bepalen"],
     uit:["Projectschets (indicatief, niet bindend) met plek, kabeltracés en kabels","Lijst met aandachtspunten","Uitgangspunten en uitsluitingen voor het projectplan"],
     klaar:["Objecten passen op de plek, inclusief vrije ruimtes","Kabeltracés en kabeltypen zijn bekend en onderbouwd (kabelberekening of Vision)","Aandachtspunten zijn benoemd"],
-    letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht.",
-    tools:[["PGMD / ESMD-wijzer",CONF]] },
+    open:["Netcode (PGMD/ESMD, type A/B/C/D): ligt nu bij de klant. We willen hier in de toekomst in ondersteunen, maar wie wat doet en wanneer is nog onduidelijk."],
+    letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht." },
   { f:0, t:"Schouw op locatie (indien nodig)", optie:true, rol:"Sales engineer", eng:true,
     doel:"Ter plekke controleren of de conceptoplossing past en de ontbrekende informatie ophalen. Niet altijd nodig: bij simpele projecten kan het vaak vanaf je bureau.",
     letop:"Kan het vanaf je bureau (bureaustudie is voldoende), sla de schouw dan over.",
