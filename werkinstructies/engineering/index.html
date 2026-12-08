@@ -103,6 +103,15 @@
   .sub3 { font:700 20px "Barlow Semi Condensed", sans-serif; margin:6px 0 10px; }
   .filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
   .filter select, .filter input { font:15px Barlow, sans-serif; padding:7px 10px; border:1px solid var(--lijn); border-radius:7px; background:var(--kaart); color:var(--fg); min-width:240px; }
+  .openpunt { margin-top:14px; background:color-mix(in srgb, #c0392b 9%, var(--kaart)); border:1.5px solid #c0392b; border-radius:8px; padding:10px 12px; font-size:14.5px; }
+  .openpunt b { color:#c0392b; } .openpunt ul { margin:4px 0 0; padding-left:18px; }
+  .blok.heeftopen::before { content:"!"; position:absolute; top:-8px; left:8px; width:18px; height:18px; border-radius:50%; background:#c0392b; color:#fff; font:700 12px/18px Barlow, sans-serif; text-align:center; }
+  .rdot { display:inline-block; width:14px; height:14px; border-radius:50%; background:#c0392b; vertical-align:-2px; margin-right:6px; }
+  .todo { background:color-mix(in srgb, #c0392b 7%, var(--kaart)); border:1.5px solid #c0392b; border-radius:10px; padding:12px 16px; margin:4px 0 6px; }
+  .todo h3 { font:700 19px "Barlow Semi Condensed", sans-serif; color:#c0392b; margin:0 0 4px; }
+  .todo p { margin:0 0 6px; font-size:14px; color:var(--muted); }
+  .todo ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:15px; }
+  .todo button { font:600 13px "Barlow Semi Condensed", sans-serif; color:#c0392b; background:none; border:1px solid #c0392b; border-radius:5px; padding:0 6px; margin-right:6px; cursor:pointer; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -128,10 +137,12 @@
   <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
   <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De werkwijze geldt voor <b>BESS op LS</b> en is ook bruikbaar voor BESS op MS. Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
 
+  <div class="todo" id="todo"></div>
+
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
   <div class="legenda">
-    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span>
+    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span><span><b class="rdot"></b>nog vast te leggen</span>
   </div>
 
   <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
@@ -198,11 +209,12 @@ const STAPPEN = [
   // ---------- fase 0 ----------
   { f:0, t:"Aanvraag registreren", rol:"Accountmanager / engineer",
     doel:"De aanvraag vastleggen en een projectnummer krijgen. Zonder projectnummer kun je geen uren boeken, geen calculatie maken en geen projectmap aanmaken.",
-    input:["Aanvraag van de klant (komt nu via verschillende kanalen binnen: via via, de engineeringsbox of een teammanager)","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Batterijprojecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
+    input:["Aanvraag van de klant","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Batterij- of PV-projecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
     doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf: onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren (staat op de hoofdpagina van PER)"],
     uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap met de vaste mappenstructuur op de PER-schijf"],
     klaar:["Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf"],
-    letop:"Via welk kanaal aanvragen binnen moeten komen is nog niet vastgelegd. De Solution Engineer valt buiten engineering; bij batterijprojecten is zijn Solution-analyse de basis voor de begroting." },
+    letop:"De Solution Engineer valt buiten engineering; bij batterij- en PV-projecten is zijn Solution-analyse de basis voor de begroting.",
+    open:["Via welk kanaal moet een aanvraag binnenkomen? Nu loopt dat via verschillende kanalen: via via, de engineeringsbox of via een teammanager. Eén vast kanaal afspreken."] },
   { f:0, t:"Schouw op locatie", rol:"Sales engineer",
     doel:"Zien waar de installatie kan komen en hoe hij aangesloten wordt.",
     input:["Aanvraag","Luchtfoto / BAG, bestaande eendraadschema's"],
@@ -340,7 +352,7 @@ STAPPEN.forEach((s, i) => s.i = i);
 const ROLLEN = [
   ["Sales engineer","Voorkant: aanvraag, schouw, oplossing bedenken (concept), projectplan en calculatie."],
   ["Accountmanager","Verkoopkans in Salesforce (engineer als Projectleider toewijzen), offerte en klantrelatie."],
-  ["Solution Engineer","Buiten engineering. Solution-analyse bij batterijprojecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
+  ["Solution Engineer","Buiten engineering. Solution-analyse bij batterij- en PV-projecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
   ["Projectleider","Regie over planning, team, klant en fase-overgangen; vrijgave ontwerp; opleverdossier."],
   ["Detailengineer","Netberekening en netcode, kabelberekening NEN 1010, beveiligingsinstellingen, review met de IV'er, PGS 37-1, SAT."],
   ["Tekenaar","Projecttekening (opstelling, kabelloop), eendraadschema, revisie."],
@@ -358,7 +370,7 @@ function stroom() {
   el.innerHTML = FASEN.map((F, k) => {
     const st = STAPPEN.filter(s => s.f === F.id);
     const blokken = st.map((s, j) => (j ? '<span class="pijl" aria-hidden="true">→</span>' : "") +
-      `<button type="button" class="blok${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}" data-i="${s.i}">
+      `<button type="button" class="blok${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
         <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${esc(s.rol)}</span></button>`).join("");
     return (k ? '<div class="faseovergang" aria-hidden="true">↓</div>' : "") +
       `<section class="fase${F.dim ? " dim" : ""}" style="--fc:${kleur(F.id)}">
@@ -380,6 +392,7 @@ function detailHTML(s, nav) {
       <div class="vak"><h4>Oplevering</h4>${lijst(s.uit)}</div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
+    ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${s.letop ? `<div class="letop"><b>Let op:</b> ${s.letop}</div>` : ""}
     ${s.sk ? `<div class="wiekan" data-sk="${esc(s.sk.join("|"))}"></div>` : ""}
     ${s.tools ? `<div class="tools">${s.tools.map(([n, h]) => `<a href="${h}">${esc(n)} →</a>`).join("")}</div>` : ""}
@@ -455,6 +468,19 @@ function teamRender() {
 fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(j => { TEAM = j; teamRender(); vulWieKan(document); })
   .catch(() => { document.getElementById("team").innerHTML = '<p class="mini">Het teamoverzicht kon niet worden geladen (alleen beschikbaar op de site na de toegangscode).</p>'; });
+
+/* ---------- nog vast te leggen: rode to-do-lijst ---------- */
+function todo() {
+  const items = [];
+  STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
+  const el = document.getElementById("todo");
+  if (!items.length) { el.hidden = true; return; }
+  const nr = s => FASEN[s.f].id + "." + (STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1);
+  el.innerHTML = `<h3>Nog vast te leggen (${items.length})</h3><p>Het proces is voor veel mensen nog niet duidelijk. Deze punten moeten we afspreken; daarna verdwijnen ze uit de lijst.</p>
+    <ol>${items.map(([s, x]) => `<li><button type="button" data-i="${s.i}">${nr(s)}</button>${esc(x)}</li>`).join("")}</ol>`;
+  el.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.i)));
+}
+todo();
 
 stroom();
 const m = location.hash.match(/^#stap-(\d+)$/);
