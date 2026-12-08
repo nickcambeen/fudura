@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IMD-simulator · Bol.com BESS</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#f5f6f7;--panel:#fff;--ink:#1f2328;--quiet:#5b6470;--faint:#8a929b;--edge:#9aa0a6;--line:#dfe2e6;--tint:#eef1f4;--accent:#1a6fd8;--meas:#e08a00;--bad:#d32f2f;--good:#1b8a3a;--warn:#b26a00;--l1:#8b4f24;--l2:#111;--l3:#8a8f96;--dcp:#e2463c;--dcm:#111;--pg:#1b8a3a;--py:#e8b900;--grid:#eceef1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111316;--panel:#1a1d21;--ink:#e8eaed;--quiet:#a0a8b1;--faint:#737b84;--edge:#6b737c;--line:#2b3036;--tint:#22262b;--accent:#5b9cf0;--meas:#f0a530;--bad:#ff6b63;--good:#4cc070;--warn:#e0a040;--l1:#c07a45;--l2:#d0d3d7;--l3:#8a8f96;--dcp:#ff6b63;--dcm:#d0d3d7;--pg:#3fae5c;--py:#e8c200;--grid:#24282d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111316;--panel:#1a1d21;--ink:#e8eaed;--quiet:#a0a8b1;--faint:#737b84;--edge:#6b737c;--line:#2b3036;--tint:#22262b;--accent:#5b9cf0;--meas:#f0a530;--bad:#ff6b63;--good:#4cc070;--warn:#e0a040;--l1:#c07a45;--l2:#d0d3d7;--l3:#8a8f96;--dcp:#ff6b63;--dcm:#d0d3d7;--pg:#3fae5c;--py:#e8c200;--grid:#24282d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{font:700 clamp(26px,4.5vw,36px)/1.1 "Barlow Semi Condensed",Arial,sans-serif;margin:6px 0 0}.terug{font:600 14px "Barlow Semi Condensed",Arial,sans-serif;text-decoration:none;color:var(--accent)}
+header p{margin:2px 0 16px;color:var(--quiet);font-size:13px;max-width:900px}
+.grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.ctl{padding:14px;display:flex;flex-direction:column;gap:14px}
+.ctl h2,.sec h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--quiet);margin:0 0 6px;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.seg button{all:unset;cursor:pointer;text-align:center;font-size:12px;font-weight:600;padding:6px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.field label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.field label output{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--accent)}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+.hint{font-size:11.5px;color:var(--faint);margin-top:1px}
+.tog{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;cursor:pointer}
+.tog input{margin-top:3px;accent-color:var(--accent)}
+.tog small{display:block;color:var(--faint);font-size:11.5px}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;border:1px solid var(--line)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.svgbox{overflow-x:auto;padding:6px 8px}
+.svgbox svg{display:block;min-width:780px;width:100%;height:auto}
+.sec{padding:12px 14px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--tint);border-radius:8px;padding:8px 10px;min-width:0}
+.kpi .k{font-size:11px;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.kpi .v{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:11.5px;color:var(--quiet)}
+.relays{display:flex;gap:8px;flex-wrap:wrap}
+.relay{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;flex:1 1 150px}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--tint);border:2px solid var(--edge);flex:none}
+.relay.on .lamp{border-color:transparent}
+.relay.k1.on .lamp{background:var(--meas);box-shadow:0 0 8px var(--meas)}
+.relay.k2.on .lamp,.relay.k3.on .lamp{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.relay b{font-size:12.5px;display:block}.relay span{font-size:11.5px;color:var(--quiet)}
+.chartwrap{position:relative}
+canvas{display:block;width:100%;height:240px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--quiet);margin-top:6px}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.explain{font-size:13px;color:var(--ink);margin:0}
+.explain b{font-weight:600}
+.note{font-size:12px;color:var(--faint);margin-top:12px}
+.pass{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:12.5px}
+.bar{height:8px;background:var(--tint);border-radius:4px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);transition:width .3s}
+.mono{font-family:"JetBrains Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+/* svg */
+.bx{fill:var(--panel);stroke:var(--edge);stroke-width:1.5}
+.lbl{fill:var(--ink);font-size:12.5px;font-weight:700}
+.sm{fill:var(--quiet);font-size:10.5px}
+.az{fill:var(--accent);font-size:10.5px;font-weight:600}
+.w{fill:none;stroke-width:2.2}
+.pe{fill:none;stroke:var(--pg);stroke-width:3.5}.pey{fill:none;stroke:var(--py);stroke-width:3.5;stroke-dasharray:6 6}
+.flow{fill:none;stroke:var(--meas);stroke-width:3;stroke-dasharray:7 7;opacity:0;transition:opacity .3s}
+.flow.on{opacity:1;animation:fl .7s linear infinite}
+.flow.rev{animation-direction:reverse}
+@keyframes fl{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.flow.on{animation:none}}
+.rf{display:none}.rf.on{display:inline}
+.dim{opacity:.25}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="terug" href="/#tools">← Overzicht</a>
+<h1>IMD-simulator · Bol.com BESS</h1>
+<p>Hoe een actieve isolatiebewaking (Bender isoPV1685DP) een IT-net bewaakt: compactstation (Dyn5, LS-sterpunt niet geaard) → PCS zonder galvanische scheiding → batterijcontainers. Kies een fout, verander de isolatieweerstand en de lekcapaciteit, en kijk hoe de IMD meet en afschakelt.</p>
+</header>
+
+<div class="grid">
+<aside class="card ctl">
+ <div>
+  <h2>Fout</h2>
+  <div class="seg" id="faultSeg">
+   <button data-f="none">Geen</button><button data-f="L1">L1 (AC)</button><button data-f="DCp">DC+</button>
+   <button data-f="DCm">DC−</button><button data-f="sym">DC+ én DC−</button><button data-f="L1x">L1 + L2</button>
+  </div>
+  <div class="hint" id="faultHint"></div>
+ </div>
+ <div class="field">
+  <label for="rf"><span>Isolatieweerstand fout R<sub>F</sub></span> <output id="rfOut"></output></label>
+  <input type="range" id="rf" min="0" max="1000" value="560">
+  <div class="hint">1 kΩ … 5 MΩ (logaritmisch)</div>
+ </div>
+ <div class="field">
+  <label for="ce"><span>Lekcapaciteit C<sub>e</sub></span> <output id="ceOut"></output></label>
+  <input type="range" id="ce" min="0" max="1000" value="520">
+  <div class="hint">Kabels, PCS-filters en batterijrekken naar PE: bij een BESS al snel tientallen tot honderden µF</div>
+ </div>
+ <div>
+  <h2>Instellingen IMD</h2>
+  <div class="field"><label for="ran1"><span>K1 voorwaarschuwing R<sub>an1</sub></span> <output id="ran1Out"></output></label><input type="range" id="ran1" min="20" max="500" step="5" value="100"></div>
+  <div class="field"><label for="ran2"><span>K2 alarm R<sub>an2</sub></span> <output id="ran2Out"></output></label><input type="range" id="ran2" min="5" max="200" step="1" value="35"></div>
+  <div class="hint">Bol: alarm ≈ 50 Ω/V × 690 V ≈ 35 kΩ</div>
+ </div>
+ <div class="field">
+  <label for="th"><span>Pulsduur (halve periode)</span> <output id="thOut"></output></label>
+  <input type="range" id="th" min="0" max="1000" value="1000">
+  <div class="hint" id="thHint">Rechts = automatisch (IMD past de puls aan C<sub>e</sub> aan)</div>
+ </div>
+ <div>
+  <h2>Wat als…</h2>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <label class="tog"><input type="checkbox" id="imd2"><span>Tweede IMD actief<small>bijv. IMD in het BMS of in het compactstation niet uitgezet</small></span></label>
+   <label class="tog"><input type="checkbox" id="dcOpen"><span>DC-schakelaar PCS open<small>batterijzijde is dan een apart, onbewaakt systeem</small></span></label>
+   <label class="tog"><input type="checkbox" id="ke"><span>E/KE-draad los<small>de IMD bewaakt zijn eigen aardverbinding</small></span></label>
+  </div>
+ </div>
+ <div>
+  <h2>Simulatie</h2>
+  <div class="seg" id="spdSeg"><button data-s="1">1×</button><button data-s="5">5×</button><button data-s="20">20×</button></div>
+  <div class="btnrow" style="margin-top:8px"><button class="btn" id="reset">Alarm resetten</button><button class="btn" id="pause">Pauze</button></div>
+ </div>
+</aside>
+
+<div class="main">
+<div class="card svgbox">
+<svg viewBox="0 0 900 300" role="img" aria-label="Schema Bol.com: compactstation, PCS en batterijen met IMD en meetstroompad">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker></defs>
+<!-- boxes -->
+<rect class="bx" x="16" y="30" width="250" height="196" rx="10" style="stroke-dasharray:6 4"/><text class="lbl" x="28" y="24">Compactstation</text>
+<circle cx="60" cy="98" r="20" fill="none" stroke="var(--edge)" stroke-width="2"/><circle cx="80" cy="98" r="20" fill="none" stroke="var(--edge)" stroke-width="2"/>
+<text class="sm" x="26" y="140">MS / 690 V Dyn5</text><text class="sm" x="26" y="153">sterpunt LS los</text>
+<rect x="160" y="62" width="8" height="74" fill="var(--edge)"/><text class="sm" x="164" y="56" text-anchor="middle">LS-rail</text>
+<rect class="bx" x="340" y="44" width="130" height="182" rx="8"/><text class="lbl" x="405" y="64" text-anchor="middle">PCS (APS)</text><text class="sm" x="405" y="78" text-anchor="middle">geen galv. scheiding</text>
+<rect class="bx" x="590" y="44" width="290" height="182" rx="8"/><text class="lbl" x="735" y="64" text-anchor="middle">Batterijcontainers</text>
+<g id="racks"><rect x="612" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="676" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/><rect x="740" y="96" width="52" height="96" rx="4" fill="var(--tint)" stroke="var(--edge)"/></g>
+<rect id="bmsImd" x="806" y="150" width="62" height="34" rx="5" fill="var(--panel)" stroke="var(--edge)" stroke-dasharray="3 2"/><text class="sm" x="837" y="164" text-anchor="middle">BMS-IMD</text><text id="bmsTxt" class="sm" x="837" y="177" text-anchor="middle">uit</text>
+<!-- AC -->
+<path class="w" stroke="var(--l1)" d="M100 82H168M168 82H350"/><path class="w" stroke="var(--l2)" d="M100 98H350"/><path class="w" stroke="var(--l3)" d="M100 114H350"/>
+<text class="sm" x="176" y="76">L1 L2 L3 · 690 V IT</text>
+<!-- DC -->
+<g id="dcSide"><path class="w" stroke="var(--dcp)" d="M460 104H640M640 104V96M704 104V96M768 104V96M640 104H768" style="stroke-width:2.6"/><path class="w" stroke="var(--dcm)" d="M460 136H772M772 136V192" style="stroke-width:2.6"/></g>
+<text class="sm" x="500" y="98" style="fill:var(--dcp);font-weight:600">DC+</text><text class="sm" x="500" y="150" style="font-weight:600">DC−</text>
+<!-- DC switch -->
+<g id="dcsw"><circle cx="476" cy="104" r="2.5" fill="var(--ink)"/><path id="swBlade" d="M476 104L492 104" stroke="var(--ink)" stroke-width="2.4"/><circle cx="476" cy="136" r="2.5" fill="var(--ink)"/><path id="swBlade2" d="M476 136L492 136" stroke="var(--ink)" stroke-width="2.4"/></g>
+<!-- Ce -->
+<path d="M540 136V172M528 172H552M528 179H552M540 179V250" stroke="var(--faint)" stroke-width="1.6" fill="none"/><text class="sm" x="556" y="180">C<tspan font-size="8">e</tspan></text>
+<!-- PE bar -->
+<path class="pe" d="M24 250H876"/><path class="pey" d="M24 250H876"/>
+<g fill="none" stroke="var(--pg)" stroke-width="2"><path d="M40 226V250M405 226V250M735 226V250"/></g>
+<text class="sm" x="30" y="270">PE / aardrail (alle gestellen)</text>
+<path d="M300 250V264M288 264H312M292 269H308M296 274H304" stroke="var(--accent)" stroke-width="2" fill="none"/><text class="az" x="316" y="272">aardpen</text>
+<!-- IMD -->
+<rect id="imdBox" x="174" y="160" width="90" height="40" rx="6" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+<text id="imdT1" x="219" y="177" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--accent)">isoPV1685DP</text>
+<text id="imdT2" x="219" y="192" text-anchor="middle" class="mono" style="font-size:10px;fill:var(--ink)">—</text>
+<path d="M200 82V160M216 98V160" stroke="var(--accent)" stroke-width="1.4" fill="none"/><circle cx="200" cy="82" r="2.5" fill="var(--accent)"/><circle cx="216" cy="98" r="2.5" fill="var(--accent)"/>
+<g id="ekeLines"><path d="M228 200V250M244 200V250" stroke="var(--pg)" stroke-width="1.8" fill="none"/><path d="M228 200V250M244 200V250" stroke="var(--py)" stroke-width="1.8" stroke-dasharray="4 4" fill="none"/></g>
+<text class="az" x="250" y="222">E/KE</text>
+<path id="ekeBreak" d="M222 226l12 -8M238 226l12 -8" stroke="var(--bad)" stroke-width="3" style="display:none"/>
+<!-- trip -->
+<rect x="114" y="72" width="22" height="52" rx="3" fill="none" stroke="var(--edge)" stroke-dasharray="3 2"/><text class="sm" x="125" y="68" text-anchor="middle">Q</text><path id="tripLine" d="M174 180H125V128" fill="none" stroke="var(--edge)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<text id="tripTxt" class="sm" x="26" y="214">K2 → WS-spoel Q</text>
+<!-- second IMD marker -->
+<!-- faults -->
+<g id="rf-L1" class="rf"><path d="M286 82V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="279" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M286 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="296" y="172" style="fill:var(--bad)">R<tspan font-size="8">F</tspan></text></g>
+<g id="rf-L2" class="rf"><path d="M312 98V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="305" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M312 190V250" stroke="var(--bad)" stroke-width="1.6"/></g>
+<g id="rf-DCp" class="rf"><path d="M584 104V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="577" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M584 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="560" y="214" style="fill:var(--bad)">R<tspan font-size="8">F+</tspan></text></g>
+<g id="rf-DCm" class="rf"><path d="M566 136V150" stroke="var(--bad)" stroke-width="1.6"/><rect x="559" y="150" width="14" height="40" rx="2" fill="var(--panel)" stroke="var(--bad)" stroke-width="2"/><path d="M566 190V250" stroke="var(--bad)" stroke-width="1.6"/><text class="az" x="512" y="214" style="fill:var(--bad)">R<tspan font-size="8">F−</tspan></text></g>
+<!-- measuring current flow paths -->
+<path id="fl-ac" class="flow" d="M216 160V98H286V150"/>
+<path id="fl-acx" class="flow" d="M286 190V250"/>
+<path id="fl-dcp" class="flow" d="M216 160V98H350M460 104H584V250"/>
+<path id="fl-dcm" class="flow" d="M216 160V98H350M460 136H566V250"/>
+<path id="fl-pe" class="flow" d="M590 250H244V200"/>
+<path id="fl-pe2" class="flow" d="M300 250H244V200"/>
+<text class="sm" x="460" y="292" text-anchor="middle" style="fill:var(--meas);font-weight:600" id="flowTxt"></text>
+</svg>
+</div>
+
+<div class="card sec">
+ <div class="status">
+  <div class="kpi"><div class="k">Gemeten R<sub>iso</sub></div><div class="v" id="kR">—</div><div class="s" id="kRs">wacht op meting</div></div>
+  <div class="kpi"><div class="k">Werkelijk naar PE</div><div class="v" id="kRt">—</div><div class="s">R<sub>F</sub> ∥ rest-isolatie</div></div>
+  <div class="kpi"><div class="k">Tijdconstante τ</div><div class="v" id="kTau">—</div><div class="s" id="kTaus">C<sub>e</sub> × (R<sub>i</sub> ∥ R<sub>iso</sub>)</div></div>
+  <div class="kpi"><div class="k">Aanspreektijd</div><div class="v" id="kT">—</div><div class="s">≈ 2 volle meetperioden</div></div>
+ </div>
+ <div class="relays" style="margin-top:10px">
+  <div class="relay k1" id="rK1"><div class="lamp"></div><div><b>K1 voorwaarschuwing</b><span id="rK1s">R &gt; R<sub>an1</sub></span></div></div>
+  <div class="relay k2" id="rK2"><div class="lamp"></div><div><b>K2 alarm → uitschakeling</b><span id="rK2s">R &gt; R<sub>an2</sub></span></div></div>
+  <div class="relay k3" id="rK3"><div class="lamp"></div><div><b>K3 apparaatfout</b><span id="rK3s">E/KE in orde</span></div></div>
+ </div>
+</div>
+
+<div class="card sec">
+ <h2>Meetsignaal</h2>
+ <div class="chartwrap"><canvas id="cv"></canvas></div>
+ <div class="legend"><span><i style="background:var(--accent)"></i>meetspanning ±50 V</span><span><i style="background:var(--meas)"></i>meetstroom</span><span><i style="background:var(--bad);height:8px;width:8px;border-radius:50%"></i>meetmoment (einde puls)</span></div>
+</div>
+
+<div class="two">
+ <div class="card sec">
+  <h2>Wat gebeurt er</h2>
+  <p class="explain" id="explain"></p>
+ </div>
+ <div class="card sec">
+  <h2>Ter vergelijking: passieve BMS-meting</h2>
+  <div class="pass">
+   <span>DC+ → PE</span><div class="bar"><div id="pbP"></div></div><span class="mono" id="pvP">—</span>
+   <span>DC− → PE</span><div class="bar"><div id="pbM"></div></div><span class="mono" id="pvM">—</span>
+  </div>
+  <p class="explain" id="passTxt" style="margin-top:8px"></p>
+ </div>
+</div>
+<p class="note">Versimpeld model. Aannames: meetspanning ±50 V, interne weerstand R<sub>i</sub> = 70 kΩ (datasheet isoPV1685DP), rest-isolatie van een gezonde installatie 5 MΩ, DC-bus ≈ 1200 V. De echte IMD gebruikt profielen en filters; aanspreektijden bij een BESS kunnen van enkele seconden tot minuten lopen.</p>
+</div>
+</div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const Um=50, Ri=70e3, R0=5e6, Udc=1200;
+const st={fault:'L1',Rf:30e3,Ce:50e-6,ran1:100e3,ran2:35e3,thAuto:true,thMan:2,imd2:false,dcOpen:false,ke:false,speed:5,paused:false};
+const fmtR=r=>!isFinite(r)||r>=50e6?'> 50 MΩ':r>=1e6?(r/1e6).toLocaleString('nl-NL',{maximumFractionDigits:2})+' MΩ':r>=1e3?(r/1e3).toLocaleString('nl-NL',{maximumFractionDigits:r<1e4?1:0})+' kΩ':Math.round(r)+' Ω';
+const fmtT=t=>t<1?(t*1000).toFixed(0)+' ms':t<60?t.toLocaleString('nl-NL',{maximumFractionDigits:1})+' s':(t/60).toLocaleString('nl-NL',{maximumFractionDigits:1})+' min';
+const logMap=(v,a,b)=>a*Math.pow(b/a,v/1000);
+const par=(a,b)=>1/(1/a+1/b);
+const hints={none:'Gezonde installatie: alleen de rest-isolatie van ca. 5 MΩ.',L1:'Een fase raakt via R<sub>F</sub> de kast. De 50 Hz-spanning filtert de IMD weg.',DCp:'DC+ raakt via R<sub>F</sub> de kast. Het net verschuift t.o.v. PE: een offset in de meetstroom.',DCm:'DC− raakt via R<sub>F</sub> de kast. Offset de andere kant op.',sym:'Beide polen even slecht naar PE. Een passieve meting ziet dit niet.',L1x:'Twee fasen via R<sub>F</sub> naar PE: parallel, dus R<sub>F</sub>/2.'};
+// UI
+function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)))}
+$('faultSeg').onclick=e=>{const f=e.target.dataset.f;if(!f)return;st.fault=f;pressSeg($('faultSeg'),'f',f);update()};
+$('spdSeg').onclick=e=>{const s=e.target.dataset.s;if(!s)return;st.speed=+s;pressSeg($('spdSeg'),'s',s)};
+['rf','ce','ran1','ran2','th'].forEach(id=>$(id).oninput=update);
+['imd2','dcOpen','ke'].forEach(id=>$(id).onchange=update);
+$('reset').onclick=()=>{latch.k1=latch.k2=false;relays()};
+$('pause').onclick=()=>{st.paused=!st.paused;$('pause').textContent=st.paused?'Verder':'Pauze'};
+// model
+let net={}, latch={k1:false,k2:false};
+function model(){
+ const dcF=['DCp','DCm','sym'].includes(st.fault);
+ let Rf=Infinity, seen=true;
+ if(st.fault==='L1')Rf=st.Rf; else if(st.fault==='L1x')Rf=st.Rf/2; else if(st.fault==='sym')Rf=st.Rf/2; else if(dcF)Rf=st.Rf;
+ if(dcF&&st.dcOpen)seen=false;
+ const Rtrue=st.fault==='none'?R0:par(Rf,R0);
+ let Rnet=seen?Rtrue:R0;
+ if(st.imd2)Rnet=par(Rnet,70e3);
+ // DC offset voltage seen between net and PE
+ let Uoff=0; if(seen){if(st.fault==='DCp')Uoff=Udc/2*R0/(R0+st.Rf);if(st.fault==='DCm')Uoff=-Udc/2*R0/(R0+st.Rf)}
+ const tau=st.Ce*par(Ri,Rnet);
+ const thAuto=Math.min(120,Math.max(0.5,6*tau));
+ const Th=st.thAuto?thAuto:st.thMan;
+ net={Rtrue,Rnet,seen,Uoff,tau,Th,thAuto,dcF,Rf};
+}
+function update(){
+ st.Rf=logMap(+$('rf').value,1e3,5e6);
+ st.Ce=logMap(+$('ce').value,1e-6,1e-3);
+ st.ran1=+$('ran1').value*1e3; st.ran2=+$('ran2').value*1e3;
+ if(st.ran2>st.ran1){st.ran2=st.ran1;$('ran2').value=st.ran1/1e3}
+ const thv=+$('th').value; st.thAuto=thv>=995; st.thMan=logMap(thv,0.1,120);
+ st.imd2=$('imd2').checked; st.dcOpen=$('dcOpen').checked; st.ke=$('ke').checked;
+ model();
+ $('rfOut').textContent=st.fault==='none'?'—':fmtR(st.Rf);
+ $('rf').disabled=st.fault==='none';
+ $('ceOut').textContent=(st.Ce*1e6).toLocaleString('nl-NL',{maximumFractionDigits:st.Ce<1e-5?1:0})+' µF';
+ $('ran1Out').textContent=fmtR(st.ran1);$('ran2Out').textContent=fmtR(st.ran2);
+ $('thOut').textContent=st.thAuto?'auto · '+fmtT(net.thAuto):fmtT(st.thMan);
+ $('thHint').innerHTML=st.thAuto?'Automatisch: ≈ 6 τ, zodat de stroom is uitgeschommeld voor er gemeten wordt':'<span style="color:var(--warn)">Handmatig: korter dan ≈ 5 τ geeft een foute meting</span>';
+ $('faultHint').innerHTML=hints[st.fault];
+ $('kRt').textContent=fmtR(net.Rtrue);
+ $('kTau').textContent=fmtT(net.tau);
+ $('kT').textContent=fmtT(4*net.Th);
+ drawSchema(); passive(); explain();
+}
+// schema
+function drawSchema(){
+ ['L1','L2','DCp','DCm'].forEach(k=>$('rf-'+k).classList.remove('on'));
+ const f=st.fault;
+ if(f==='L1'||f==='L1x')$('rf-L1').classList.add('on');
+ if(f==='L1x')$('rf-L2').classList.add('on');
+ if(f==='DCp'||f==='sym')$('rf-DCp').classList.add('on');
+ if(f==='DCm'||f==='sym')$('rf-DCm').classList.add('on');
+ $('swBlade').setAttribute('d',st.dcOpen?'M476 104L490 94':'M476 104L492 104');
+ $('swBlade2').setAttribute('d',st.dcOpen?'M476 136L490 126':'M476 136L492 136');
+ $('racks').classList.toggle('dim',st.dcOpen);
+ $('bmsImd').style.stroke=st.imd2?'var(--bad)':'var(--edge)';$('bmsImd').style.strokeDasharray=st.imd2?'none':'3 2';
+ $('bmsTxt').textContent=st.imd2?'ACTIEF':'uit';$('bmsTxt').style.fill=st.imd2?'var(--bad)':'';
+ $('ekeBreak').style.display=st.ke?'':'none';
+ const hasF=f!=='none'&&net.seen&&!st.ke;
+ const ac=f==='L1'||f==='L1x', dcp=(f==='DCp'||f==='sym')&&hasF, dcm=(f==='DCm'||f==='sym')&&hasF;
+ $('fl-ac').classList.toggle('on',ac&&hasF);$('fl-acx').classList.toggle('on',ac&&hasF);$('fl-pe2').classList.toggle('on',ac&&hasF);
+ $('fl-dcp').classList.toggle('on',dcp);$('fl-dcm').classList.toggle('on',dcm);$('fl-pe').classList.toggle('on',dcp||dcm);
+ $('flowTxt').textContent=hasF?'meetstroom: IMD → net → R_F → PE → E/KE → IMD':(f!=='none'&&!net.seen?'fout zit achter de open DC-schakelaar: geen meetstroom door R_F':'');
+}
+function passive(){
+ const dc=net.dcF||st.fault==='none';
+ if(st.fault==='L1'||st.fault==='L1x'){$('pbP').style.width='50%';$('pbM').style.width='50%';$('pvP').textContent='½ U';$('pvM').textContent='½ U';
+  $('passTxt').innerHTML='Een passieve DC-meting kijkt alleen naar de verdeling van de DC-spanning. Een AC-fout geeft een 50 Hz-component die hij niet als isolatiefout ziet.';return}
+ const Rp=(st.fault==='DCp'||st.fault==='sym')?par(st.Rf,R0):R0;
+ const Rm=(st.fault==='DCm'||st.fault==='sym')?par(st.Rf,R0):R0;
+ const Up=Udc*Rp/(Rp+Rm), Um_=Udc-Up;
+ $('pbP').style.width=(Up/Udc*100)+'%';$('pbM').style.width=(Um_/Udc*100)+'%';
+ $('pvP').textContent=Math.round(Up)+' V';$('pvM').textContent=Math.round(Um_)+' V';
+ let t;
+ if(st.fault==='none')t='Gelijke verdeling: geen fout. Klopt.';
+ else if(st.fault==='sym')t='<b style="color:var(--bad)">Nog steeds 50/50.</b> Een symmetrische fout blijft in balans en de passieve meting ziet niets, terwijl de werkelijke isolatie '+fmtR(net.Rtrue)+' is. De actieve IMD meet hem wel.';
+ else t='Scheve verdeling: de passieve meting ziet de fout. Maar alleen bij een enkele pool, en niet bij AC-fouten.';
+ $('passTxt').innerHTML=t;
+}
+// simulation
+let T=0, Vc=0, pol=1, tPulse=0, hist=[], samples=[], iPlus=null, iMinus=null, Rmeas=NaN, lastReal=performance.now(), cycles=0;
+function current(u,Vc_){return (u-Vc_)/Ri}
+function step(dtSim){
+ const n=Math.max(1,Math.ceil(dtSim/Math.max(net.tau/25,1e-4)));const h=dtSim/n;
+ for(let k=0;k<n;k++){
+  const u=pol*Um;
+  let i=(u-Vc)/Ri;
+  const iC=i-Vc/net.Rnet;
+  Vc+=iC/st.Ce*h;
+  T+=h;tPulse+=h;
+  // offset from DC fault, plus foreign IMD pulses
+  let iOff=net.Uoff/(Ri+net.Rnet);
+  if(st.imd2){const p2=Math.sign(Math.sin(2*Math.PI*T/(net.Th*1.37)));iOff+=p2*Um/(Ri+net.Rnet)*0.9}
+  let iTot=st.ke?0:i+iOff;
+  if(tPulse>=net.Th){
+   samples.push({t:T,i:iTot});
+   if(pol>0)iPlus=iTot;else iMinus=iTot;
+   if(st.ke){Rmeas=NaN}
+   else if(iPlus!==null&&iMinus!==null){const d=iPlus-iMinus;Rmeas=d>1e-12?Math.max(0,2*Um/d-Ri):Infinity;cycles++}
+   pol=-pol;tPulse=0;relays();
+  }
+  if(k%Math.max(1,Math.floor(n/40))===0)hist.push({t:T,u:st.ke?0:pol*Um,i:iTot});
+ }
+ const win=Math.max(4*net.Th,1);
+ while(hist.length&&hist[0].t<T-win)hist.shift();
+ while(samples.length&&samples[0].t<T-win)samples.shift();
+}
+function relays(){
+ const valid=!st.ke&&isFinite(Rmeas)||Rmeas===Infinity;
+ const R=st.ke?NaN:Rmeas;
+ if(isFinite(R)&&R<st.ran1)latch.k1=true;
+ if(isFinite(R)&&R<st.ran2)latch.k2=true;
+ const k3=st.ke;
+ $('rK1').classList.toggle('on',latch.k1);$('rK2').classList.toggle('on',latch.k2);$('rK3').classList.toggle('on',k3);
+ $('rK1s').innerHTML=latch.k1?'R &lt; '+fmtR(st.ran1)+' (vastgehouden)':'R &gt; '+fmtR(st.ran1);
+ $('rK2s').innerHTML=latch.k2?'R &lt; '+fmtR(st.ran2)+': WS-spoel trekt':'R &gt; '+fmtR(st.ran2);
+ $('rK3s').textContent=k3?'E/KE onderbroken: geen geldige meting':'E/KE in orde';
+ $('kR').textContent=st.ke?'—':isNaN(Rmeas)?'…':fmtR(Rmeas);
+ const err=isFinite(Rmeas)&&isFinite(net.Rtrue)?(Rmeas-net.Rtrue)/net.Rtrue:0;
+ $('kRs').innerHTML=st.ke?'meting ongeldig':isNaN(Rmeas)?'wacht op meting':(Math.abs(err)>0.15&&net.seen?'<span style="color:var(--warn)">wijkt '+Math.round(err*100)+' % af</span>':'na '+cycles+' metingen');
+ const alarm=latch.k2;
+ $('imdBox').style.stroke=alarm||k3?'var(--bad)':latch.k1?'var(--meas)':'var(--accent)';
+ $('imdBox').style.fill=alarm||k3?'color-mix(in srgb,var(--bad) 16%,var(--panel))':'var(--panel)';
+ $('imdT2').textContent=st.ke?'K3 · E/KE':isNaN(Rmeas)?'meet…':fmtR(Rmeas);
+ $('tripLine').style.stroke=alarm?'var(--bad)':'var(--edge)';$('tripTxt').style.fill=alarm?'var(--bad)':'';
+ explain();
+}
+function explain(){
+ let s='';
+ const f=st.fault;
+ if(st.ke)s='<b>E/KE los.</b> De IMD stuurt zijn meetstroom via E en controleert via KE of die verbinding heel is. Valt er één weg, dan geeft hij <b>K3 apparaatfout</b>: zonder aardverbinding kan hij niets meten, en een stille IMD is gevaarlijker dan een alarm.';
+ else if(f!=='none'&&!net.seen)s='<b>De fout zit achter de open DC-schakelaar.</b> De batterij is nu een apart IT-systeem zonder actieve bewaking: de IMD in het compactstation meet '+fmtR(Rmeas)+'. Daarom moet de BMS-bewaking dan zijn werk doen, of de IMD aan de batterijkant zitten.';
+ else if(st.imd2)s='<b>Twee IMD\'s op één systeem.</b> De tweede IMD hangt met zijn eigen interne weerstand (≈ 70 kΩ) tussen net en PE: dat ziet de eerste als een isolatiefout. Daarnaast lopen de meetpulsen door elkaar. De meting springt en kan vals alarm geven. Eén actieve IMD per galvanisch verbonden systeem.';
+ else{
+  const ok=!st.thAuto&&st.thMan<5*net.tau;
+  s='<b>Zo meet hij:</b> de IMD zet om en om +50 V en −50 V tussen het net en PE, via zijn interne weerstand. De stroom loopt door de isolatieweerstand terug via E/KE. Eerst moet de lekcapaciteit C<sub>e</sub> zich opladen (τ = '+fmtT(net.tau)+'), daarna meet hij de stroom aan het eind van elke puls. ';
+  s+='Uit het verschil tussen de +puls en de −puls rekent hij R<sub>iso</sub> = 2·U<sub>m</sub>/(I<sub>+</sub>−I<sub>−</sub>) − R<sub>i</sub>. ';
+  if(net.Uoff)s+='Door de DC-fout ligt het net niet meer symmetrisch t.o.v. PE (offset ≈ '+Math.round(Math.abs(net.Uoff))+' V): de stroom schuift omhoog of omlaag, maar door het <b>verschil</b> te nemen valt die offset weg. ';
+  if(ok)s+='<span style="color:var(--warn)"><b>Puls te kort:</b> de stroom is nog niet uitgeschommeld als hij meet, dus de waarde klopt niet. Daarom kiest de IMD zelf een langere puls bij een grote C<sub>e</sub>, en wordt de aanspreektijd langer.</span>';
+  else if(latch.k2)s+='<b>R onder '+fmtR(st.ran2)+':</b> K2 schakelt en trekt de WS-spoel, de installatie gaat uit.';
+  else if(latch.k1)s+='<b>R onder '+fmtR(st.ran1)+':</b> K1 geeft een voorwaarschuwing, de installatie blijft in bedrijf.';
+ }
+ $('explain').innerHTML=s;
+}
+// chart
+const cv=$('cv'),cx=cv.getContext('2d');
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function draw(){
+ const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);
+ const L=64,R=10,Tp=10,B=24,pw=w-L-R,ph=h-Tp-B;
+ const win=Math.max(4*net.Th,1),t0=T-win;
+ cx.strokeStyle=css('--grid');cx.lineWidth=1;cx.font='12px Barlow,sans-serif';cx.fillStyle=css('--faint');
+ for(let k=0;k<=4;k++){const y=Tp+ph*k/4;cx.beginPath();cx.moveTo(L,y);cx.lineTo(w-R,y);cx.stroke()}
+ if(!hist.length)return;
+ // current scale
+ let mn=Infinity,mx=-Infinity;hist.forEach(p=>{mn=Math.min(mn,p.i);mx=Math.max(mx,p.i)});
+ const span=Math.max(mx-mn,2*Um/(Ri+net.Rnet)*0.2,1e-6);mn-=span*.12;mx+=span*.12;
+ const X=t=>L+(t-t0)/win*pw, Yi=i=>Tp+ph*(1-(i-mn)/(mx-mn)), Yu=u=>Tp+ph*(0.5-u/Um*0.42);
+ // voltage
+ cx.strokeStyle=css('--accent');cx.lineWidth=1.6;cx.beginPath();hist.forEach((p,k)=>{const x=X(p.t),y=Yu(p.u);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+ // current
+ cx.strokeStyle=css('--meas');cx.lineWidth=2.2;cx.beginPath();hist.forEach((p,k)=>{const x=X(p.t),y=Yi(p.i);k?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+ cx.fillStyle=css('--bad');samples.forEach(s=>{cx.beginPath();cx.arc(X(s.t),Yi(s.i),4,0,7);cx.fill()});
+ // axes labels
+ cx.fillStyle=css('--faint');cx.textAlign='right';
+ const fmtI=i=>(i<0?'−':'')+(Math.abs(i)*1e3).toLocaleString('nl-NL',{maximumFractionDigits:Math.abs(mx-mn)*1e3<0.2?3:2})+' mA';
+ cx.fillText(fmtI(mx),L-4,Tp+9);cx.fillText(fmtI(mn),L-4,Tp+ph);
+ cx.textAlign='center';cx.fillText('tijd → (venster '+fmtT(win)+')',L+pw/2,h-6);
+}
+function loop(now){
+ const dt=Math.min(0.1,(now-lastReal)/1000);lastReal=now;
+ if(!st.paused)step(dt*st.speed);
+ draw();requestAnimationFrame(loop);
+}
+// init
+pressSeg($('faultSeg'),'f',st.fault);pressSeg($('spdSeg'),'s',st.speed);
+update();relays();requestAnimationFrame(t=>{lastReal=t;loop(t)});
+})();
+</script>
+
+</body>
+</html>
