@@ -250,8 +250,8 @@ const STAPPEN = [
   { f:0, sk:["SLD MS","Schemamutatie IST-SOLL","Kabelberekening LS","Installatieschema LS","Vision loadflow berekening"], t:"Voorlopig ontwerp (VO)", rol:"Sales engineer",
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
-    doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (IST-SOLL)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","Projectschets bijwerken waar nodig"],
-    uit:["SLD","Schemamutatie IST-SOLL (bij bestaande installatie)","Kabelberekening en/of Vision-model","Bijgewerkte projectschets","Uitgangspunten en uitsluitingen voor het projectplan"],
+    doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","Projectschets bijwerken waar nodig"],
+    uit:["SLD","Schemamutatie WAS-WORD (bij bestaande installatie)","Kabelberekening en/of Vision-model","Bijgewerkte projectschets","Uitgangspunten en uitsluitingen voor het projectplan"],
     klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
     open:["Rolverdeling sales engineer / detail engineer: kabelberekening, SLD en Vision gebeuren al aan de voorkant. Wat is dan de meerwaarde van een aparte detail engineer na opdracht? Afspreken wie het ontwerp na opdracht afmaakt en wanneer er wordt overgedragen."],
     tools:[["Kabelkompas","https://kabelkompas.nl"]] },
@@ -320,7 +320,7 @@ const STAPPEN = [
   { f:1, sk:["SLD MS","Schemamutatie IST-SOLL"], t:"SLD en schemamutatie definitief", rol:"Detailengineer",
     doel:"Het SLD en de schemamutatie uit het VO definitief maken, vaak op MS-niveau.",
     input:["SLD en schemamutatie uit het VO","Projecttekening","Programma van eisen"],
-    doen:["SLD tekenen: aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting","Beveiligingen en schakelaars aangeven","Kabeltypen en lengtes overnemen uit de kabellooptekening","Bij een bestaande MS-installatie: schemamutatie (IST-SOLL)"],
+    doen:["SLD tekenen: aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting","Beveiligingen en schakelaars aangeven","Kabeltypen en lengtes overnemen uit de kabellooptekening","Bij een bestaande MS-installatie: schemamutatie (WAS-WORD)"],
     uit:["Eendraadschema (SLD)"], klaar:["Elke kabel en elke beveiliging uit de tekening staat op het schema"] },
   { f:1, sk:["Vision loadflow berekening"], t:"Netberekening (Vision)", rol:"Detailengineer",
     doel:"Aantonen dat de aansluiting en het net de installatie aankunnen.",
@@ -490,7 +490,7 @@ const OPLEVER = [
   ["Batterij / EOS", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","3D-tekening (SketchUp)","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)","Aardingstekening"]],
   ["PV", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)"]],
   ["Laadpalen (DC)", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","Projecttekening LS (topo)","Optioneel: EMS-tekening (OT-IT)"]],
-  ["Aanpassing / uitbreiding MS-infra", ["Vision-berekening loadflow en kortsluiting (conclusiedocument)","Beveiligingsinstellingen (PDF, dip-switch-instellingen)","Projecttekening MS (topo)","Schemamutatie MS (IST-SOLL)"]],
+  ["Aanpassing / uitbreiding MS-infra", ["Vision-berekening loadflow en kortsluiting (conclusiedocument)","Beveiligingsinstellingen (PDF, dip-switch-instellingen)","Projecttekening MS (topo)","Schemamutatie MS (WAS-WORD)"]],
 ];
 document.getElementById("oplever").innerHTML = OPLEVER.map(([t, l]) => `<div class="kaart"><h4 class="ot">${esc(t)}</h4><ul class="vk">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
