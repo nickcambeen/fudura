@@ -112,6 +112,10 @@
   .todo p { margin:0 0 6px; font-size:14px; color:var(--muted); }
   .todo ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:15px; }
   .todo button { font:600 13px "Barlow Semi Condensed", sans-serif; color:#c0392b; background:none; border:1px solid #c0392b; border-radius:5px; padding:0 6px; margin-right:6px; cursor:pointer; }
+  .mappen { margin-top:14px; } .mappen h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 6px; }
+  .mappen h4 span { text-transform:none; letter-spacing:0; font-weight:500; margin-left:6px; }
+  .mlijst { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:4px 10px; font-size:14.5px; }
+  .map { background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:3px 8px; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -210,9 +214,10 @@ const STAPPEN = [
   { f:0, t:"Aanvraag registreren", rol:"Accountmanager / engineer",
     doel:"De aanvraag vastleggen en een projectnummer krijgen. Zonder projectnummer kun je geen uren boeken, geen calculatie maken en geen projectmap aanmaken.",
     input:["Aanvraag van de klant","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Batterij- of PV-projecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
-    doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf: onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren (staat op de hoofdpagina van PER)"],
-    uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap met de vaste mappenstructuur op de PER-schijf"],
-    klaar:["Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf"],
+    doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf (OneDrive › Fudura B.V › AFD-PER - 0. Projecten): onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren uit de map 0. Template (zie hieronder)","De aanvraag (mail met bijlagen) in de projectmap slepen, in 1. Alg. & Comm"],
+    uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap met de vaste mappenstructuur op de PER-schijf","Aanvraag opgeslagen in de projectmap"],
+    mappen:["0. Calculatie","1. Alg. & Comm","2. Fin. & Planning","3. Werkvoorbereiding","4. Engineering","5. Realisatie","6. Inbedrijfsstelling","7. Revisie & Foto's","8. Diversen"],
+    klaar:["Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf","Aanvraag staat in de projectmap"],
     letop:"De Solution Engineer valt buiten engineering; bij batterij- en PV-projecten is zijn Solution-analyse de basis voor de begroting.",
     open:["Via welk kanaal moet een aanvraag binnenkomen? Nu loopt dat via verschillende kanalen: via via, de engineeringsbox of via een teammanager. Eén vast kanaal afspreken."] },
   { f:0, t:"Schouw op locatie", rol:"Sales engineer",
@@ -392,6 +397,7 @@ function detailHTML(s, nav) {
       <div class="vak"><h4>Oplevering</h4>${lijst(s.uit)}</div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
+    ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${s.letop ? `<div class="letop"><b>Let op:</b> ${s.letop}</div>` : ""}
     ${s.sk ? `<div class="wiekan" data-sk="${esc(s.sk.join("|"))}"></div>` : ""}
