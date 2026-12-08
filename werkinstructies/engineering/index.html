@@ -170,7 +170,7 @@
       <li>Projectleider legt de wijziging vast (meerwerk registreren als het geld kost).</li>
       <li>Engineer levert de bijgewerkte <b>opstellingstekening, kabellooptekening, kabelberekening en het E-schema</b>.</li>
       <li>Vragen over de EMS gaan naar het EMS-team; revisietekeningen gaan naar de tekenaar.</li>
-      <li>Opnieuw review door de IV'er en opnieuw vrijgeven. Wijzigt het netcode-type of de netaansluiting, dan ook de PGMD/ESMD en de netberekening bijwerken.</li>
+      <li>Opnieuw review door de IV'er en opnieuw vrijgeven. Wijzigt de netaansluiting, dan ook de netberekening bijwerken en de klant informeren voor de PGMD/ESMD.</li>
     </ol>
   </div>
 
@@ -237,7 +237,7 @@ const STAPPEN = [
     doen:["Projectschets maken: waar komen het compactstation en de batterij (of andere installatie)","Objecten op schaal intekenen met vrije ruimtes: past het?","Kabeltracés intekenen","Kabels bepalen: LS met een kabelberekening, MS met een Vision-model","Eendraadschema (SLD) maken","Aandachtspunten noteren, bijv.: is de meter geschikt om een datakabel op aan te sluiten?","Eerste PGS 37-1 check op de schets: vrije ruimtes, afstand tot gebouwen en erfgrens","Eventuele punten noteren die je op de schouw moet checken","Aansluitconcept bepalen"],
     uit:["Projectschets met plek, kabeltracés en kabels, inclusief aannames","Kabelberekening en/of Vision-model","Eendraadschema (SLD)","Lijst met aandachtspunten","Eventueel: lijst met punten om te checken op de schouw","Uitgangspunten en uitsluitingen voor het projectplan"],
     klaar:["Objecten passen op de plek, inclusief vrije ruimtes","Kabeltracés en kabeltypen zijn bekend en onderbouwd (kabelberekening of Vision)","Aandachtspunten zijn benoemd"],
-    open:["Rolverdeling sales engineer / detail engineer: kabelberekening, SLD en Vision gebeuren al aan de voorkant. Wat is dan de meerwaarde van een aparte detail engineer na opdracht? Afspreken wie het ontwerp na opdracht afmaakt en wanneer er wordt overgedragen.","PGS 37-1: niet elke engineer weet hoe de PGS werkt. Kennis delen of training regelen, zodat de eerste toets al in het concept kan.","Netcode (PGMD/ESMD, type A/B/C/D): ligt nu bij de klant. We willen hier in de toekomst in ondersteunen, maar wie wat doet en wanneer is nog onduidelijk."],
+    open:["Rolverdeling sales engineer / detail engineer: kabelberekening, SLD en Vision gebeuren al aan de voorkant. Wat is dan de meerwaarde van een aparte detail engineer na opdracht? Afspreken wie het ontwerp na opdracht afmaakt en wanneer er wordt overgedragen.","PGS 37-1: niet elke engineer weet hoe de PGS werkt. Kennis delen of training regelen, zodat de eerste toets al in het concept kan."],
     letop:"Leg je <b>aannames en uitsluitingen</b> goed vast (in de schets en het projectplan). Wil de klant later iets anders, dan is dat meerwerk." },
   { f:0, t:"Schouw op locatie (indien nodig)", optie:true, rol:"Sales engineer", eng:true,
     doel:"Ter plekke controleren of de conceptoplossing past en de ontbrekende informatie ophalen. Niet altijd nodig: bij simpele projecten kan het vaak vanaf je bureau.",
@@ -314,12 +314,18 @@ const STAPPEN = [
     input:["Projecttekening","Programma van eisen"],
     doen:["SLD tekenen: aansluitpunt, MS-veld of HVK-strook, trafo, PCS, batterij, aux, EMS, meting","Beveiligingen en schakelaars aangeven","Kabeltypen en lengtes overnemen uit de kabellooptekening","Installatieschema LS maken"],
     uit:["Eendraadschema (SLD)","Installatieschema LS"], klaar:["Elke kabel en elke beveiliging uit de tekening staat op het schema","Installatieschema is opgeleverd"] },
-  { f:1, sk:["Vision loadflow berekening"], t:"Netberekening en netcode", rol:"Detailengineer", eng:true,
-    doel:"Aantonen dat de aansluiting en het net het aankunnen en dat de installatie aan de netcode voldoet.",
-    input:["SLD","Gegevens netbeheerder (kortsluitvermogen, instellingen)","Productdata PCS (PQ-diagram, spanningsbereik)"],
-    doen:["Netmodel in Vision opbouwen; starten met 100 % belasting en alle opwek uit","Daarna terugleversituatie en kortsluitberekening","Netcode-type bevestigen en PGMD/ESMD voorbereiden (type B en hoger: simulaties en testen inplannen)","Bij MS: kortsluitvastheid van MS-installatie en trafo toetsen"],
-    uit:["Netberekening (Vision)","Concept PGMD / ESMD"], klaar:["Spanningen en belastingen binnen grenzen","Kortsluitvastheid aangetoond","Netcode-traject en planning bekend"],
-    letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
+  { f:1, sk:["Vision loadflow berekening"], t:"Netberekening (Vision)", rol:"Detailengineer",
+    doel:"Aantonen dat de aansluiting en het net de installatie aankunnen.",
+    input:["SLD","Gegevens netbeheerder (kortsluitvermogen, instellingen)","Productdata (PCS, trafo)"],
+    doen:["Netmodel in Vision opbouwen; starten met 100 % belasting en alle opwek uit","Daarna terugleversituatie en kortsluitberekening","Bij MS: kortsluitvastheid van MS-installatie en trafo toetsen"],
+    uit:["Netberekening (Vision, conclusiedocument)"], klaar:["Spanningen en belastingen binnen grenzen","Kortsluitvastheid aangetoond"],
+    letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert." },
+  { f:1, t:"Netcode (PGMD/ESMD)", optie:true, rol:"Klant (aangeslotene)",
+    doel:"Aantonen dat de installatie aan de netcode voldoet (PGMD/ESMD, type A t/m D). Ligt nu bij de klant; Fudura levert op verzoek gegevens aan.",
+    input:["SLD","Productdata en certificaten (PCS)","Netberekening"],
+    doen:["Klant bepaalt het type en vult de PGMD/ESMD in","Fudura levert op verzoek de gegevens aan (SLD, productdata, certificaten, netberekening)","Type B en hoger: simulaties en praktijktesten (o.a. LFSM-O/U, blindvermogen, herinschakelen) worden door de klant geregeld"],
+    uit:["Aangeleverde gegevens aan de klant"], klaar:["Klant heeft de gegevens die hij van Fudura nodig heeft"],
+    open:["Netcode (PGMD/ESMD, type A/B/C/D): ligt nu bij de klant. We willen hier in de toekomst in ondersteunen, maar wie wat doet en wanneer is nog onduidelijk."],
     tools:[["PGMD / ESMD-wijzer",CONF]] },
   { f:1, sk:["Kabelberekening LS","NEN1010"], t:"Kabelberekening NEN 1010", rol:"Detailengineer", eng:true,
     doel:"Alle kabels dimensioneren en de beveiliging toetsen.",
@@ -352,7 +358,7 @@ const STAPPEN = [
   { f:2, t:"Aannemer, V&G en planning", rol:"Werkvoorbereider",
     doel:"Uitvoering voorbereiden.", input:["Vrijgegeven ontwerp"], doen:["Aannemer contracteren","V&G-plan en TRA","Uitvoeringsplanning vastleggen"], uit:["Contract, V&G-plan, planning"], klaar:["Aannemer werkt op het vrijgegeven ontwerp"] },
   { f:2, t:"SAT-formulier voorbereiden", rol:"Werkvoorbereider", open:["Werkvoorbereiders moeten nog uitleg krijgen over het voorbereiden van het SAT-formulier."],
-    doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp","Netcode-testen (PGMD/ESMD)"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["Netcode-testen staan in de testplanning"], tools:[["SAT-formulier",SAT]] },
+    doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["SAT-formulier staat klaar voor de IV'er"], tools:[["SAT-formulier",SAT]] },
   { f:2, t:"Kick-off aannemer → Realisatie", rol:"Projectleider", poort:true,
     doel:"Ontwerp overdragen aan de uitvoering.", input:["Vrijgegeven ontwerp","Planning"], doen:["Kick-off houden","Fase doorzetten naar Realisatie"], uit:["Project in fase Realisatie"], klaar:["Aannemer kent het ontwerp en de risico's"] },
 
@@ -364,10 +370,10 @@ const STAPPEN = [
   { f:4, t:"Inspectie en inbedrijfname", rol:"Aannemer / werkvoorbereider",
     doel:"Veilig in bedrijf nemen.", input:["Gebouwde installatie"], doen:["Eerste inspectie NEN 1010 / NEN 3140","Inschakelen volgens schakelprogramma"], uit:["Inspectierapport"], klaar:["Inspectie zonder openstaande gebreken"] },
   { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", rol:"Installatieverantwoordelijke (IV'er)", eng:true,
-    doel:"Aantonen dat de installatie werkt zoals ontworpen, inclusief netcode-testen.",
-    input:["SAT-formulier","Instelbladen","PGMD/ESMD-testplan"],
-    doen:["SAT doorlopen: OK / NOK / NVT","Netcode-testen uitvoeren of bijwonen (type B: o.a. LFSM-O/U, blindvermogen, herinschakelen)","NOK's vastleggen als niet-conformiteit met eigenaar"],
-    uit:["Ingevuld SAT-formulier","Testrapporten"], klaar:["Geen open NOK's, of afgesproken met eigenaar en datum"], tools:[["SAT-formulier",SAT]] },
+    doel:"Aantonen dat de installatie werkt zoals ontworpen.",
+    input:["SAT-formulier","Instelbladen"],
+    doen:["SAT doorlopen: OK / NOK / NVT","NOK's vastleggen als niet-conformiteit met eigenaar"],
+    uit:["Ingevuld SAT-formulier"], klaar:["Geen open NOK's, of afgesproken met eigenaar en datum"], tools:[["SAT-formulier",SAT]] },
   { f:4, t:"Revisie verwerken", rol:"Tekenaar", eng:true,
     doel:"Tekeningen en SLD gelijk aan wat er gebouwd is.",
     input:["Opleverdossier aannemer (inmeetgegevens, meetrapporten)"],
