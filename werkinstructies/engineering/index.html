@@ -118,6 +118,8 @@
   .mappen h4 span { text-transform:none; letter-spacing:0; font-weight:500; margin-left:6px; }
   .mlijst { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:4px 10px; font-size:14.5px; }
   .map { background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:3px 8px; }
+  .blok.optie { border-style:dashed; }
+  .legenda i.o { border-style:dashed; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -148,7 +150,7 @@
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
   <div class="legenda">
-    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span><span><b class="rdot"></b>nog vast te leggen</span>
+    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="e"></i>stap met engineeringwerk</span><span><i class="o"></i>indien nodig</span><span><b class="rdot"></b>nog vast te leggen</span>
   </div>
 
   <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
@@ -228,7 +230,7 @@ const STAPPEN = [
     uit:["Overzicht: wat is er al, wat moet er komen, wat ontbreekt nog","Vragen voor de schouw"],
     klaar:["Type installatie en locatie zijn bekend","Bestaande situatie is in kaart (Google Maps / StreetSmart, ArcGIS, GAI-app)","Ontbrekende informatie staat op de lijst voor de schouw"],
     letop:"Een nieuwe MS-installatie is meestal snel duidelijk. Bij een bestaande installatie zit het meeste werk in uitzoeken wat er al staat.",
-    open:["Volgorde intake: eerst bureaustudie, dan concept en daarna schouw? En wanneer is een schouw wel of niet nodig?"] },
+    },
   { f:0, sk:["3D tekening","Integrated Engineering"], t:"Oplossing uitwerken (concept)", rol:"Sales engineer", eng:true,
     doel:"De technische oplossing bedenken: wat komt er, waar, en hoe sluit het aan. Dit is het voorkant-engineeringwerk.",
     input:["Bureaustudie","Solution-analyse / kwartierdata","Productdata (batterij, PCS, CS)"],
@@ -237,8 +239,10 @@ const STAPPEN = [
     klaar:["Opstelling past op de plek inclusief vrije ruimtes","Netcode-type bekend","Grootste technische risico's benoemd"],
     letop:"Teken in deze fase altijd met de stempel <b>indicatief / niet bindend</b>. De uitwerking volgt na opdracht.",
     tools:[["PGMD / ESMD-wijzer",CONF]] },
-  { f:0, t:"Schouw op locatie", rol:"Engineer",
-    doel:"Ter plekke controleren of de conceptoplossing past en de ontbrekende informatie ophalen.",
+  { f:0, t:"Schouw op locatie (indien nodig)", optie:true, rol:"Engineer",
+    doel:"Ter plekke controleren of de conceptoplossing past en de ontbrekende informatie ophalen. Niet altijd nodig: bij simpele projecten kan het vaak vanaf je bureau.",
+    letop:"Kan het vanaf je bureau (bureaustudie is voldoende), sla de schouw dan over.",
+    open:["Wanneer is een schouw wel nodig? Criteria afspreken (bijv. bestaande installatie, onduidelijke situatie ter plekke, geen recente foto's)."],
     input:["Conceptoplossing","Vragenlijst uit de bureaustudie"],
     doen:["Plek batterij, PCS en CS bekijken: ondergrond, bereikbaarheid kraan en brandweer","Bestaande HVK / MS-installatie bekijken: ruimte voor velden of stroken, typeplaatjes","Kabeltracé lopen en afstanden schatten","Afstand tot gebouwen en erfgrens meten (PGS 37-1)","Foto's maken van alles wat je later nodig hebt"],
     uit:["Schouwverslag met foto's in de projectmap","Conceptoplossing bijgewerkt waar nodig"],
@@ -384,7 +388,7 @@ function stroom() {
   el.innerHTML = FASEN.map((F, k) => {
     const st = STAPPEN.filter(s => s.f === F.id);
     const blokken = st.map((s, j) => (j ? '<span class="pijl" aria-hidden="true">→</span>' : "") +
-      `<button type="button" class="blok${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
+      `<button type="button" class="blok${s.optie ? " optie" : ""}${s.poort ? " poort" : ""}${s.eng ? " eng" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
         <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${esc(s.rol)}</span></button>`).join("");
     return (k ? '<div class="faseovergang" aria-hidden="true">↓</div>' : "") +
       `<section class="fase${F.dim ? " dim" : ""}" style="--fc:${kleur(F.id)}">
