@@ -203,7 +203,7 @@
       <li><b>PCS</b>: WSTECH APS, standaard 2,5 MW per PCS (1 set AC-aansluitstrips).</li>
       <li><b>Kabelberekening NEN 1010</b> met de werkelijke legwijze (kabelgoot, grond, gesloten bak), groepering per parallelle geleider. Geen LS-beveiliging tussen trafo en PCS: overbelasting volgens §433.3 (Ib = Imax PCS ≤ Iz) en kortsluiting volgens §434 tegen de uitschakeltijd van het MS-relais.</li>
       <li><b>Selectiviteit MS</b>: beveiligingsinstellingen afstemmen op de instellingen van de netbeheerder (bij Enexis TA 1027).</li>
-      <li><b>Netcode</b> (PGMD/ESMD) ligt nu bij de klant. Ondersteuning door Fudura is gewenst, maar nog niet geregeld (zie Nog vast te leggen). De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
+      <li><b>Netcode</b> (PGMD/ESMD): Fudura bepaalt het type (A/B/C/D) in het VO; invullen en indienen ligt nu bij de klant. Ondersteuning door Fudura is gewenst, maar nog niet geregeld (zie Nog vast te leggen). De netanalyse ligt bij de aangeslotene/IV'er, tenzij anders afgesproken.</li>
       <li><b>PGS 37-1</b>: vrije ruimtes rondom (iwell: 2,00 m, plus 0,50 m aan één zijde), afstand tot gebouwen en erfgrens vroeg toetsen; akkoord brandweer in de projectfase.</li>
       <li><b>Aannames en uitsluitingen</b> in het voortraject altijd vastleggen in de schets en het projectplan. Wijkt de klant daarvan af, dan is het meerwerk.</li>
     </ul>
@@ -262,10 +262,10 @@ const STAPPEN = [
   { f:0, sk:["SLD MS","Schemamutatie IST-SOLL","Kabelberekening LS","Installatieschema LS","Vision loadflow berekening"], t:"Voorlopig ontwerp (VO)", rol:"Engineer + EMS engineer",
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
-    doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
+    doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","Netcode-type bepalen (PGMD/ESMD, type A/B/C/D) met de PGMD/ESMD-wijzer en vastleggen in de uitgangspunten, zodat de klant weet wat er op hem afkomt (bij type B en hoger: simulaties en praktijktesten)","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
     uit:["SLD [MS]","Schemamutatie WAS-WORD [MS]","Vision-model [MS]","Kabelberekening [LS]","VO EMS","Projectschets","Uitgangspunten en uitsluitingen"],
     klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
-    tools:[["Kabelkompas","https://kabelkompas.nl"]] },
+    tools:[["Kabelkompas","https://kabelkompas.nl"],["PGMD / ESMD-wijzer",CONF]] },
   { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Engineer", eng:true,
     doel:"Een projectplan dat werkt als gids: de projectleider die het na tekening opent, weet meteen wat er is afgesproken en wat hij moet doen.",
     input:["Voorlopig ontwerp (VO)","Projectschets","Bureaustudie","Schouwverslag"],
@@ -347,11 +347,11 @@ const STAPPEN = [
     open:["Later: template maken voor het conclusiedocument van de netberekening (loadflow per situatie, kortsluitberekeningen, conclusie)."],
     tools:[["Kabelkompas","https://kabelkompas.nl"]] },
   { f:1, t:"Netcode (PGMD/ESMD)", optie:true, rol:"Klant (aangeslotene)",
-    doel:"Aantonen dat de installatie aan de netcode voldoet (PGMD/ESMD, type A t/m D). Ligt nu bij de klant; Fudura levert op verzoek gegevens aan.",
-    input:["SLD","Productdata en certificaten (PCS)","Netberekening"],
-    doen:["Klant bepaalt het type en vult de PGMD/ESMD in","Fudura levert op verzoek de gegevens aan (SLD, productdata, certificaten, netberekening)","Type B en hoger: simulaties en praktijktesten (o.a. LFSM-O/U, blindvermogen, herinschakelen) worden door de klant geregeld"],
+    doel:"Aantonen dat de installatie aan de netcode voldoet (PGMD/ESMD, type A t/m D). Fudura bepaalt het type (in het VO); invullen en indienen ligt nu bij de klant, Fudura levert de gegevens aan.",
+    input:["Netcode-type uit het VO","SLD","Productdata en certificaten (PCS)","Netberekening"],
+    doen:["Engineer controleert of het netcode-type uit het VO nog klopt met het DO (vermogen, aansluitpunt)","Klant vult de PGMD/ESMD in en dient in","Fudura levert op verzoek de gegevens aan (SLD, productdata, certificaten, netberekening)","Type B en hoger: simulaties en praktijktesten (o.a. LFSM-O/U, blindvermogen, herinschakelen) worden door de klant geregeld"],
     uit:["Aangeleverde gegevens aan de klant"], klaar:["Klant heeft de gegevens die hij van Fudura nodig heeft"],
-    open:["Netcode (PGMD/ESMD, type A/B/C/D): ligt nu bij de klant. We willen hier in de toekomst in ondersteunen, maar wie wat doet en wanneer is nog onduidelijk."],
+    open:["Netcode (PGMD/ESMD): het type bepalen wij. Invullen, indienen, simulaties en testen liggen nu bij de klant; of en hoe Fudura daarin gaat ondersteunen is nog onduidelijk."],
     tools:[["PGMD / ESMD-wijzer",CONF]] },
   { f:1, sk:["Beveiligingsinstellingen MS","Beveiligingsinstellingen LS"], t:"Beveiligingsinstellingen", rol:"Projectleider / beveiligingsspecialist",
     doel:"Selectieve MS- en LS-beveiliging, afgestemd op de netbeheerder. De projectleider vraagt het aan, een beveiligingsspecialist maakt de instellingen.",
