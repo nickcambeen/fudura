@@ -343,10 +343,10 @@ const STAPPEN = [
     input:["Projectplan","Conceptopstelling","Schouwverslag"],
     doen:["Overdracht inplannen met engineer, projectleider en werkvoorbereider (EMS engineer alleen als er een EMS in het project zit)","Keuzes en open punten uit de conceptfase doorlopen"],
     uit:["Actielijst open punten"], klaar:["Projectleider en team kennen de keuzes en de open punten"] },
-  { f:1, t:"Schouw met aannemer", rol:"Projectleider + werkvoorbereider + aannemer",
-    doel:"Na de overdracht gaan projectleider, werkvoorbereider en aannemer samen naar de locatie om de uitvoering door te nemen en afspraken te maken.",
+  { f:1, t:"Schouw met aannemer", rol:"Projectleider + werkvoorbereider + werkverantwoordelijke + aannemer",
+    doel:"Na de overdracht gaan projectleider, werkvoorbereider, werkverantwoordelijke (WV'er) en aannemer samen naar de locatie om de uitvoering door te nemen en afspraken te maken.",
     input:["Actielijst uit de overdracht","Projectschets / conceptopstelling","Schouwverslag uit fase 0 (indien schouw)"],
-    doen:["Schouw inplannen met projectleider, werkvoorbereider en aannemer","Ter plekke doorlopen: opstelplaats, kabeltracés, bereikbaarheid, bouwplaats en eventuele obstakels","Afspraken maken met de aannemer over uitvoering, werkverdeling en planning","Punten die het ontwerp raken terugkoppelen aan de engineer"],
+    doen:["Schouw inplannen met projectleider, werkvoorbereider, werkverantwoordelijke (WV'er) en aannemer","Ter plekke doorlopen: opstelplaats, kabeltracés, bereikbaarheid, bouwplaats en eventuele obstakels","Afspraken maken met de aannemer over uitvoering, werkverdeling en planning","Punten die het ontwerp raken terugkoppelen aan de engineer"],
     uit:["Schouwverslag met foto's","Afspraken met de aannemer"],
     klaar:["Aannemer kent de locatie en het ontwerp","Afspraken en open punten liggen vast met eigenaar"] },
   { f:1, t:"Ontwerp toetsen aan klantwensen", rol:"Engineer + projectleider",
@@ -465,6 +465,7 @@ const ROLLEN = [
   ["Tekenaar","Revisie en tekenwerk op aanvraag."],
   ["IV'er","Installatieverantwoordelijke: review en akkoord op het ontwerp, SAT uitvoeren."],
   ["Werkvoorbereider","Inkoop, aannemer, V&G, planning, SAT-formulier voorbereiden, inbedrijfname."],
+  ["Werkverantwoordelijke (WV'er)","Verantwoordelijk voor de werkzaamheden op locatie (NEN 3140); gaat mee op de schouw met de aannemer."],
   ["Aannemer / uitvoerder","Bouwen volgens het vrijgegeven ontwerp, inspectie, opleverdossier."],
 ];
 
@@ -479,6 +480,7 @@ const ROLKLEUR = [
   [/iv'er|installatieverantwoordelijke/i, "#c0392b", "IV'er"],
   [/beveiliging/i, "#1b4f8a", "Beveiligingsspecialist"],
   [/tekenaar/i, "#b7950b", "Tekenaar"],
+  [/werkverantwoordelijke|wv'er/i, "#d81b60", "Werkverantwoordelijke"],
   [/aannemer|uitvoerder/i, "#795548", "Aannemer"],
   [/klant/i, "#7f8c8d", "Klant"],
 ];
