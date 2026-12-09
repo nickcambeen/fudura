@@ -8,8 +8,8 @@
     "api/team-data.js": {
       "includeFiles": "private/team.enc"
     },
-    "api/blos.js": {
-      "includeFiles": "private/blos.enc"
+    "api/bestand.js": {
+      "includeFiles": "private/*.enc"
     }
   },
   "rewrites": [
@@ -31,11 +31,15 @@
     },
     {
       "source": "/werkinstructies/blos/",
-      "destination": "/api/blos/"
+      "destination": "/api/bestand/?id=blos"
     },
     {
-      "source": "/werkinstructies/blos",
-      "destination": "/api/blos/"
+      "source": "/werkinstructies/bestand/:id/",
+      "destination": "/api/bestand/?id=:id"
+    },
+    {
+      "source": "/werkinstructies/bestand/:id",
+      "destination": "/api/bestand/?id=:id"
     }
   ]
 }
