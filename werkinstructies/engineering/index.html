@@ -586,7 +586,7 @@ fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ?
     document.getElementById("team").innerHTML = `<p class="mini">Het teamoverzicht kon niet worden geladen: ${why}.</p>`; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
-const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie)."];
+const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
 function todo() {
   const items = ALGEMEEN_OPEN.map(x => [null, x]);
   STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
