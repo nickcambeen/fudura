@@ -476,7 +476,7 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob">📄 ${esc(x.replace(/\s*\[(MS|LS)\]$/, ""))}${/\[(MS|LS)\]$/.test(x) ? `<b class="spt">alleen ${x.match(/\[(MS|LS)\]$/)[1]}</b>` : ""}</span>`).join("")}</div></div>
+      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob">📄 ${esc(x.replace(/\s*\[(MS|LS)\]$/, ""))}${/\[(MS|LS)\]$/.test(x) ? `<b class="spt">${x.match(/\[(MS|LS)\]$/)[1]}</b>` : ""}</span>`).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
