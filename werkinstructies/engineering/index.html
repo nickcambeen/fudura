@@ -85,6 +85,10 @@
   .uitg li { padding-left:16px; position:relative; }
   .uitg li::before { content:""; position:absolute; left:0; top:.6em; width:7px; height:7px; border-radius:2px; background:var(--oranje); }
   dialog#pop { width:min(1240px, calc(100vw - 24px)); max-height:calc(100vh - 24px); padding:0; border:0; border-radius:12px; background:transparent; color:var(--fg); overflow:visible; }
+  dialog#docpop { width:min(760px, calc(100vw - 24px)); max-height:calc(100vh - 24px); padding:0; border:0; border-radius:12px; background:transparent; color:var(--fg); overflow:visible; }
+  dialog#docpop::backdrop { background:rgba(15,25,32,.35); }
+  #docInhoud { margin:0; max-height:calc(100vh - 24px); overflow:auto; background:var(--kaart); padding:18px 22px; border-radius:12px; }
+  #docInhoud h4 { padding-right:40px; font-size:18px; }
   dialog#pop::backdrop { background:rgba(15,25,32,.55); backdrop-filter:blur(2px); }
   #popInhoud { max-height:calc(100vh - 24px); overflow:hidden; border-radius:12px; }
   #popInhoud.scroll { overflow:auto; }
@@ -132,7 +136,7 @@
   .obt { overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
   .ob .spt { flex:0 0 auto; }
   button.ob { width:100%; text-align:left; cursor:pointer; font-family:inherit; }
-  button.ob:hover, button.ob.aan { border-color:#2e9b4f; box-shadow:0 0 0 2px color-mix(in srgb, #2e9b4f 30%, transparent); }
+  button.ob:hover { border-color:#2e9b4f; box-shadow:0 0 0 2px color-mix(in srgb, #2e9b4f 30%, transparent); }
   button.ob.aan { background:color-mix(in srgb, #2e9b4f 24%, var(--kaart)); }
   .obi { margin-left:auto; padding-left:8px; font-weight:700; opacity:.75; }
   .ob:not(.info) .obi { opacity:.35; }
@@ -175,6 +179,7 @@
   </div>
 
   <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
+  <dialog id="docpop" aria-label="Document"><button id="docSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="docInhoud" class="docinfo"></div></dialog>
   <div id="alles" hidden></div>
 
   <h2>Opleverset per producttype</h2>
@@ -555,13 +560,13 @@ function docHTML(naam) {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("button.ob"); if (!b) return;
-  const art = b.closest("article"), box = art.querySelector(".docinfo");
-  const open = b.classList.contains("aan");
-  art.querySelectorAll("button.ob.aan").forEach(x => x.classList.remove("aan"));
-  if (open) { box.hidden = true; box.innerHTML = ""; }
-  else { b.classList.add("aan"); box.innerHTML = docHTML(b.dataset.doc); box.hidden = false; }
-  if (document.getElementById("pop").open) past();
+  const dp = document.getElementById("docpop");
+  document.getElementById("docInhoud").innerHTML = docHTML(b.dataset.doc);
+  if (!dp.open) dp.showModal();
+  document.getElementById("docInhoud").scrollTop = 0;
 });
+document.getElementById("docSluit").addEventListener("click", () => document.getElementById("docpop").close());
+document.getElementById("docpop").addEventListener("click", e => { if (e.target.id === "docpop") e.target.close(); });
 
 function detailHTML(s, nav) {
   const F = FASEN[s.f], nrInFase = STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1;
@@ -574,7 +579,6 @@ function detailHTML(s, nav) {
       <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button>`; }).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
-    <div class="docinfo" hidden></div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -612,7 +616,7 @@ const pop = document.getElementById("pop");
 pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
 pop.addEventListener("close", () => history.replaceState(null, "", location.pathname));
 document.getElementById("popSluit").addEventListener("click", () => pop.close());
-addEventListener("keydown", e => { if (!pop.open) return; if (e.key === "ArrowRight") kies(sel + 1); if (e.key === "ArrowLeft") kies(sel - 1); });
+addEventListener("keydown", e => { if (!pop.open || document.getElementById("docpop").open) return; if (e.key === "ArrowRight") kies(sel + 1); if (e.key === "ArrowLeft") kies(sel - 1); });
 
 document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, false)).join("");
 document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b>${esc(r)}</b></td><td>${esc(t)}</td></tr>`).join("");
