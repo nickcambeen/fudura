@@ -124,6 +124,7 @@
   .map { background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:3px 8px; }
   .blok.optie { border-style:dashed; }
   .legenda i.o { border-style:dashed; }
+  .rchip.opt { border-style:dashed; border-width:1.5px; background:transparent; }
   .rchip { display:inline-block; font:600 11.5px/1.3 Barlow, sans-serif; color:var(--rc); background:color-mix(in srgb, var(--rc) 13%, transparent); border:1px solid color-mix(in srgb, var(--rc) 45%, transparent); border-radius:999px; padding:1px 7px; margin:2px 3px 0 0; white-space:nowrap; }
   .blok .r { display:flex; flex-wrap:wrap; }
   .rollegenda { display:flex; flex-wrap:wrap; gap:2px; flex-basis:100%; }
@@ -485,7 +486,7 @@ const ROLKLEUR = [
   [/klant/i, "#7f8c8d", "Klant"],
 ];
 const rolKleur = r => (ROLKLEUR.find(([re]) => re.test(r)) || [0, "#7f8c8d"])[1];
-const rolChips = rol => rol.split(/\s*[+\/]\s*/).map(r => `<span class="rchip" style="--rc:${rolKleur(r)}">${esc(r.trim().charAt(0).toUpperCase() + r.trim().slice(1))}</span>`).join("");
+const rolChips = rol => rol.split(/\s*[+\/]\s*/).map(r => { const opt = /\(optioneel\)/i.test(r), n = r.replace(/\s*\(optioneel\)/i, "").trim(); return `<span class="rchip${opt ? " opt" : ""}" style="--rc:${rolKleur(r)}"${opt ? ' title="Optioneel: sluit aan als dat nodig is"' : ""}>${esc(n.charAt(0).toUpperCase() + n.slice(1))}</span>`; }).join("");
 const kleur = f => `var(${FASEN[f].kleur})`;
 let sel = -1;
 
@@ -692,7 +693,7 @@ function todo() {
 }
 todo();
 
-document.getElementById("rolLegenda").innerHTML = ROLKLEUR.map(([, c, n]) => `<span class="rchip" style="--rc:${c}">${n}</span>`).join("");
+document.getElementById("rolLegenda").innerHTML = ROLKLEUR.map(([, c, n]) => `<span class="rchip" style="--rc:${c}">${n}</span>`).join("") + `<span class="rchip opt" style="--rc:#7f8c8d">gestippeld = optioneel</span>`;
 stroom();
 const m = location.hash.match(/^#stap-(\d+)$/);
 if (m) kies(Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1);
