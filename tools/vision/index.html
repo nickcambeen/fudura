@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Vision generator · Fudura</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="vnf.js"></script>
+<style>
+:root{--bg:#eef1f2;--kaart:#fff;--fg:#1b2a36;--muted:#5d6b73;--lijn:#d3d9dc;--blauw:#1b4f8a;--oranje:#e2701c;--ok:#2e8b57;--nok:#c0392b;--veld:#f7f9fa;--paars:#8e44ad;--groen:#2e9b4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181c;--kaart:#1b232a;--fg:#e6ebee;--muted:#93a1a9;--lijn:#2c363d;--blauw:#6fa4e0;--oranje:#f08a3c;--ok:#4fbf7f;--nok:#e5675a;--veld:#151c21;--paars:#b07cc6;--groen:#4fbf7f}}
+:root[data-theme="dark"]{--bg:#12181c;--kaart:#1b232a;--fg:#e6ebee;--muted:#93a1a9;--lijn:#2c363d;--blauw:#6fa4e0;--oranje:#f08a3c;--ok:#4fbf7f;--nok:#e5675a;--veld:#151c21;--paars:#b07cc6;--groen:#4fbf7f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Barlow,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 120px}
+a{color:var(--blauw)}
+.top a.terug{text-decoration:none;font-weight:600}
+h1{font:700 clamp(28px,5vw,40px)/1.05 "Barlow Semi Condensed",Arial,sans-serif;margin:6px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+h2{font:700 22px "Barlow Semi Condensed",Arial,sans-serif;margin:0 0 4px}
+.blok{background:var(--kaart);border:1px solid var(--lijn);border-radius:10px;padding:18px;margin-bottom:14px}
+.blok>p.uitleg{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+input,select,textarea{font:inherit;font-size:14.5px;color:var(--fg);background:var(--veld);border:1px solid var(--lijn);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blauw);outline-offset:1px}
+label.v{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);font-weight:500}
+.rijen{display:flex;flex-direction:column;gap:8px}
+.rij{border:1px solid var(--lijn);border-left:4px solid var(--lijn);border-radius:8px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end}
+.rij>label.v{flex:1 1 110px}
+.rij>label.v.smal{flex:0 1 90px}
+.rij>label.v.breed{flex:2 1 220px}
+.rij .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 6px;margin-left:auto}
+.rij .x:hover{color:var(--nok)}
+.rij details{flex:1 1 100%;font-size:13.5px}
+.rij details summary{cursor:pointer;color:var(--muted)}
+.rij details .par{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px 10px;margin-top:6px}
+.rij[data-s="kabel"]{border-left-color:var(--blauw)} .rij[data-s="trafo"]{border-left-color:var(--oranje)} .rij[data-s="spoel"]{border-left-color:var(--paars)} .rij[data-s="link"]{border-left-color:var(--muted)}
+.rij[data-s="net"]{border-left-color:var(--nok)} .rij[data-s="batterij"]{border-left-color:var(--groen)} .rij[data-s="pv"]{border-left-color:#d4ac0d} .rij[data-s="generator"]{border-left-color:var(--paars)}
+.samenv{font-size:12.5px;color:var(--muted);flex:1 1 100%}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.k{font:600 14px Barlow,sans-serif;border:1px solid var(--blauw);background:transparent;color:var(--blauw);border-radius:7px;padding:7px 12px;cursor:pointer}
+button.k.vol{background:var(--blauw);color:#fff}
+button.k.oranje{background:var(--oranje);border-color:var(--oranje);color:#fff}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.meld{font-size:14px;margin:0;padding-left:18px;color:var(--nok)}
+.meld.ok{color:var(--ok);list-style:none;padding:0}
+#schema{width:100%;height:auto;max-height:70vh;background:var(--veld);border:1px solid var(--lijn);border-radius:8px}
+#schema text{font:22px Barlow,sans-serif;fill:var(--fg)}
+.lib{font-size:14px;color:var(--muted)}
+.balk{position:fixed;left:0;right:0;bottom:0;background:var(--kaart);border-top:1px solid var(--lijn);padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:5}
+.let{font-size:13.5px;color:var(--muted);border-left:3px solid var(--oranje);padding:4px 10px;margin:0 0 14px;max-width:760px}
+input[type=file]{display:none}
+@media (max-width:760px){.twee{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="terug" href="../../#tools">‹ Tools</a></div>
+  <h1>Vision generator</h1>
+  <p class="sub">Vul rails, verbindingen en elementen in en download een <b>.vnf</b> die je direct in Vision opent. Het schema wordt automatisch van links (net) naar rechts uitgezet; rechttrekken doe je daarna in Vision.</p>
+  <p class="let">Alles blijft in je browser: er wordt niets geüpload of opgeslagen op de server. Waarden met "(typisch)" zijn indicatief; laad je eigen Types-xlsx voor de echte kabel- en trafotypen. Controleer het model altijd in Vision.</p>
+
+  <div class="twee">
+    <div class="blok">
+      <h2>Project</h2>
+      <label class="v">Naam (bladnaam in Vision)<input id="pNaam"></label>
+      <label class="v" style="margin-top:8px">Uitgangspunten / opmerkingen (komt als tekstblok op het blad en onder Opmerkingen)<textarea id="pOpm" placeholder="- Belasting 100 %, cos φ 0,85&#10;- Kabellengtes geschat&#10;- Sk net volgens netbeheerder"></textarea></label>
+    </div>
+    <div class="blok">
+      <h2>Typebibliotheek</h2>
+      <p class="uitleg">Laad de Types-xlsx uit Vision (bijv. Types12.xlsx, tabbladen Cable, Trafo en Coil). Daarna kun je bij elke kabel, trafo of spoel het type op naam kiezen.</p>
+      <div class="knoppen"><button class="k" id="bLib">Types-xlsx laden</button><input type="file" id="fLib" accept=".xlsx,.xls"></div>
+      <p class="lib" id="libStat"></p>
+    </div>
+  </div>
+
+  <div class="blok">
+    <h2>Rails</h2>
+    <p class="uitleg">Elk knooppunt: MS-rail, station, LS-rail achter een trafo. De rail met de netvoeding komt links in het schema.</p>
+    <div class="rijen" id="rails"></div>
+    <div class="knoppen"><button class="k" id="plusRail">+ Rail</button></div>
+  </div>
+
+  <div class="blok">
+    <h2>Verbindingen</h2>
+    <p class="uitleg">Kabel, trafo, smoorspoel of link tussen twee rails. Bij een trafo is "van" de HS-zijde. Twee parallelle kabels naar hetzelfde station mag (ring of dubbele aansluiting).</p>
+    <div class="rijen" id="takken"></div>
+    <div class="knoppen"><button class="k" data-plus="kabel">+ Kabel</button><button class="k" data-plus="trafo">+ Trafo</button><button class="k" data-plus="spoel">+ Smoorspoel</button><button class="k" data-plus="link">+ Link</button></div>
+  </div>
+
+  <div class="blok">
+    <h2>Elementen</h2>
+    <p class="uitleg">Netvoeding, belastingen en opwek op een rail. Een trafobelasting is een MS-trafo met de LS-belasting erachter in één element; wil je de LS-rail zelf zien, maak dan een trafo + LS-rail + belasting.</p>
+    <div class="rijen" id="elementen"></div>
+    <div class="knoppen"><button class="k" data-plusel="net">+ Netvoeding</button><button class="k" data-plusel="belasting">+ Belasting</button><button class="k" data-plusel="trafobelasting">+ Trafobelasting</button><button class="k" data-plusel="generator">+ Generator</button><button class="k" data-plusel="pv">+ PV</button><button class="k" data-plusel="batterij">+ Batterij</button></div>
+  </div>
+
+  <div class="blok">
+    <h2>Controle en schema</h2>
+    <ul class="meld" id="meld"></ul>
+    <svg id="schema" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
+
+<div class="balk">
+  <button class="k" id="bVoorbeeld">Voorbeeld BESS-station</button>
+  <button class="k" id="bLeeg">Leegmaken</button>
+  <button class="k" id="bOpen">Invoer openen</button><input type="file" id="fOpen" accept=".json">
+  <button class="k" id="bSave">Invoer opslaan</button>
+  <button class="k oranje" id="bVnf">Download .vnf</button>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const T = VNF.TYPISCH;
+const OPSLAG = 'fudura-vision-generator';
+let M, eigen = { kabel: [], trafo: [], spoel: [] };
+let teller = 1; const nid = () => 'r' + Date.now().toString(36) + (teller++);
+const kopie = o => o ? JSON.parse(JSON.stringify(o)) : o;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const getal = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : null; };
+const fmt = v => v == null ? '' : String(v).replace('.', ',');
+
+const TYPEVELD = {
+  kabel: [['kort', 'Korte naam', 't'], ['unom', 'Unom kV'], ['R', 'R Ω/km'], ['X', 'X Ω/km'], ['C', 'C µF/km'], ['R0', 'R0 Ω/km'], ['X0', 'X0 Ω/km'], ['C0', 'C0 µF/km'], ['inom', 'Inom A'], ['ik1s', 'Ik 1 s kA']],
+  trafo: [['kort', 'Korte naam', 't'], ['S', 'Snom MVA'], ['U1', 'U1 kV'], ['U2', 'U2 kV'], ['uk', 'uk %'], ['pk', 'Pk kW'], ['po', 'Po kW'], ['w1', 'Schakeling HS', 't'], ['w2', 'Schakeling LS', 't'], ['klok', 'Klokgetal']],
+  spoel: [['kort', 'Korte naam', 't'], ['unom', 'Unom kV'], ['inom', 'Inom A'], ['X', 'X Ω'], ['ik2s', 'Ik2s kA']]
+};
+const ELVELD = {
+  net: [['sk', 'Sk″ MVA'], ['rx', 'R/X'], ['notitie', 'Notitie (EAN, contract)', 't', 'breed']],
+  belasting: [['p', 'P MW'], ['cos', 'cos φ']],
+  trafobelasting: [['type', 'Trafotype', 'trafo', 'breed'], ['p', 'P MW'], ['cos', 'cos φ']],
+  generator: [['snom', 'Snom MVA'], ['unom', 'Unom kV'], ['pref', 'Pref MW'], ['cos', 'cos φ'], ['xd2', 'x″d pu']],
+  pv: [['pnom', 'Pnom MW']],
+  batterij: [['snom', 'Snom omvormer MVA'], ['unom', 'Unom kV'], ['pref', 'Pref MW (+ = laden)'], ['cap', 'Capaciteit MWh']]
+};
+const ELNAAM = { net: 'Netvoeding', belasting: 'Belasting', trafobelasting: 'Trafobelasting', generator: 'Generator', pv: 'PV', batterij: 'Batterij' };
+const ELSTD = {
+  net: { sk: 500, rx: 0.1 }, belasting: { p: 1, cos: 0.85 }, trafobelasting: { p: 0.85, cos: 0.85, type: kopie(T.trafo[1]) },
+  generator: { snom: 3, unom: 10.5, pref: 2.4, cos: 0.8, xd2: 0.15 }, pv: { pnom: 1 }, batterij: { snom: 2.75, unom: 0.69, pref: 2.5, cap: 10 }
+};
+const lib = s => eigen[s].concat(T[s]);
+const zoekType = (s, naam) => lib(s).find(t => t.naam === naam);
+
+function leeg() { return { naam: '', opmerkingen: '', rails: [], takken: [], elementen: [] }; }
+function voorbeeld() {
+  const a = nid(), b = nid(), c = nid(), d = nid(), e = nid();
+  return { naam: 'Voorbeeld BESS-station', opmerkingen: 'UITGANGSPUNTEN (voorbeeld)\n- Sk″ net 500 MVA, R/X 0,1 (aanname)\n- Kabellengtes geschat\n- Accu\'s laden met Pref +2,5 MW\n- Typen indicatief (typisch), vervangen door Types-bibliotheek',
+    rails: [{ id: a, naam: 'MS-rail klant', unom: 10 }, { id: b, naam: 'BESS-station', unom: 10 }, { id: c, naam: 'CS EOS 1 LS', unom: 0.69 }, { id: d, naam: 'CS EOS 2 LS', unom: 0.69 }, { id: e, naam: 'CS AUX LS', unom: 0.4 }],
+    takken: [{ soort: 'kabel', naam: 'K1', van: a, naar: b, lengte: 350, parallel: 1, type: kopie(T.kabel[0]) }, { soort: 'kabel', naam: 'K2', van: a, naar: b, lengte: 350, parallel: 1, type: kopie(T.kabel[0]) },
+      { soort: 'trafo', naam: 'TR EOS 1', van: b, naar: c, type: kopie(T.trafo[4]) }, { soort: 'trafo', naam: 'TR EOS 2', van: b, naar: d, type: kopie(T.trafo[4]) }, { soort: 'trafo', naam: 'TR AUX', van: b, naar: e, type: kopie(T.trafo[0]) }],
+    elementen: [{ soort: 'net', rail: a, naam: 'Netvoeding', sk: 500, rx: 0.1, notitie: '' }, { soort: 'trafobelasting', rail: a, naam: 'Bestaande trafo', p: 0.85, cos: 0.85, type: kopie(T.trafo[1]) },
+      { soort: 'batterij', rail: c, naam: 'PCS 1', snom: 2.75, unom: 0.69, pref: 2.5, cap: 10 }, { soort: 'batterij', rail: d, naam: 'PCS 2', snom: 2.75, unom: 0.69, pref: 2.5, cap: 10 },
+      { soort: 'belasting', rail: e, naam: 'AUX', p: 0.2, cos: 0.85 }] };
+}
+
+// ---------- tekenen van de formulieren ----------
+function railOpties(sel) { return '<option value="">—</option>' + M.rails.map(r => `<option value="${r.id}"${r.id === sel ? ' selected' : ''}>${esc(r.naam || '(naamloos)')} · ${fmt(r.unom)} kV</option>`).join(''); }
+function veld(lbl, key, val, cls, extra) { return `<label class="v ${cls || ''}">${lbl}<input data-k="${key}" value="${esc(fmt(val))}" ${extra || ''}></label>`; }
+function typeSamenv(s, t) {
+  if (!t) return '';
+  if (s === 'kabel') return `${fmt(t.unom)} kV · R ${fmt(t.R)} X ${fmt(t.X)} Ω/km · Inom ${fmt(t.inom)} A · Ik1s ${fmt(t.ik1s)} kA`;
+  if (s === 'trafo') return `${fmt(t.S)} MVA · ${fmt(t.U1)}/${fmt(t.U2)} kV · uk ${fmt(t.uk)} % · ${t.w1 || 'D'}${t.w2 || 'yn'}${t.klok == null ? 5 : t.klok}`;
+  if (s === 'spoel') return `${fmt(t.unom)} kV · ${fmt(t.inom)} A · X ${fmt(t.X)} Ω`;
+  return '';
+}
+function typeParams(s, t, pad) {
+  return `<details><summary>Typegegevens: ${esc(typeSamenv(s, t))}</summary><div class="par">` +
+    TYPEVELD[s].map(([k, l, tp]) => `<label class="v">${l}<input data-t="${pad}" data-k="${k}" value="${esc(fmt(t ? t[k] : ''))}"${tp ? ' data-tekst="1"' : ''}></label>`).join('') + '</div></details>';
+}
+function tekenRails() {
+  $('#rails').innerHTML = M.rails.map((r, i) => `<div class="rij" data-i="${i}">${veld('Naam', 'naam', r.naam, 'breed', 'data-tekst="1"')}${veld('Unom kV', 'unom', r.unom, 'smal')}<button class="x" title="Verwijderen">×</button></div>`).join('') || '<p class="lib">Nog geen rails.</p>';
+}
+function tekenTakken() {
+  $('#takken').innerHTML = M.takken.map((t, i) => {
+    let h = `<div class="rij" data-i="${i}" data-s="${t.soort}"><label class="v smal">Soort<select data-k="soort">${['kabel', 'trafo', 'spoel', 'link'].map(s => `<option${s === t.soort ? ' selected' : ''}>${s}</option>`).join('')}</select></label>` +
+      veld('Naam', 'naam', t.naam, '', 'data-tekst="1"') +
+      `<label class="v">Van${t.soort === 'trafo' ? ' (HS)' : ''}<select data-k="van">${railOpties(t.van)}</select></label><label class="v">Naar${t.soort === 'trafo' ? ' (LS)' : ''}<select data-k="naar">${railOpties(t.naar)}</select></label>`;
+    if (t.soort !== 'link') h += `<label class="v breed">Type<input data-k="typenaam" list="dl-${t.soort}" value="${esc(t.type ? t.type.naam : '')}"></label>`;
+    if (t.soort === 'kabel') h += veld('Lengte m', 'lengte', t.lengte, 'smal') + veld('Parallel', 'parallel', t.parallel || 1, 'smal');
+    h += `<label class="v smal">Open<input type="checkbox" data-k="open"${t.open ? ' checked' : ''} style="width:auto;margin:8px 0"></label><button class="x" title="Verwijderen">×</button>`;
+    if (t.soort !== 'link') h += typeParams(t.soort, t.type, 'type');
+    return h + '</div>';
+  }).join('') || '<p class="lib">Nog geen verbindingen.</p>';
+}
+function tekenElementen() {
+  $('#elementen').innerHTML = M.elementen.map((e, i) => {
+    let h = `<div class="rij" data-i="${i}" data-s="${e.soort}"><label class="v smal">Soort<input value="${ELNAAM[e.soort]}" disabled></label>` + veld('Naam', 'naam', e.naam, '', 'data-tekst="1"') +
+      `<label class="v">Rail<select data-k="rail">${railOpties(e.rail)}</select></label>`;
+    ELVELD[e.soort].forEach(([k, l, tp, cls]) => {
+      if (tp === 'trafo') h += `<label class="v ${cls}">${l}<input data-k="typenaam" list="dl-trafo" value="${esc(e.type ? e.type.naam : '')}"></label>`;
+      else h += veld(l, k, e[k], cls || 'smal', tp ? 'data-tekst="1"' : '');
+    });
+    h += `<label class="v smal">Uit<input type="checkbox" data-k="uit"${e.uit ? ' checked' : ''} style="width:auto;margin:8px 0"></label><button class="x" title="Verwijderen">×</button>`;
+    if (e.soort === 'belasting' || e.soort === 'trafobelasting') { const P = getal(e.p) || 0, qv = VNF.qVan(P, getal(e.cos) || 1); h += `<span class="samenv">Q = ${fmt(qv.toFixed(3))} Mvar · S = ${fmt(Math.hypot(P, qv).toFixed(3))} MVA</span>`; }
+    if (e.soort === 'generator') h += `<span class="samenv">Generatortype wordt opgebouwd uit Snom, Unom en x″d met gangbare waarden voor de overige parameters; vervang in Vision door het echte type als je dat hebt.</span>`;
+    if (e.soort === 'trafobelasting') h += typeParams('trafo', e.type, 'type');
+    return h + '</div>';
+  }).join('') || '<p class="lib">Nog geen elementen.</p>';
+}
+function tekenLijsten() {
+  ['kabel', 'trafo', 'spoel'].forEach(s => {
+    let dl = document.getElementById('dl-' + s); if (!dl) { dl = document.createElement('datalist'); dl.id = 'dl-' + s; document.body.appendChild(dl); }
+    dl.innerHTML = lib(s).map(t => `<option value="${esc(t.naam)}">`).join('');
+  });
+  const n = eigen.kabel.length + eigen.trafo.length + eigen.spoel.length;
+  $('#libStat').textContent = n ? `Geladen: ${eigen.kabel.length} kabeltypen, ${eigen.trafo.length} trafotypen, ${eigen.spoel.length} spoelen (alleen in deze browser).` : `Nu alleen typische waarden: ${T.kabel.length} kabels, ${T.trafo.length} trafo's, ${T.spoel.length} spoel.`;
+}
+function alles() { $('#pNaam').value = M.naam || ''; $('#pOpm').value = M.opmerkingen || ''; tekenRails(); tekenTakken(); tekenElementen(); tekenLijsten(); verversSchema(); }
+
+// ---------- schema en controle ----------
+function invoer() {
+  const m = kopie(M);
+  m.rails.forEach(r => r.unom = getal(r.unom));
+  m.takken = m.takken.filter(t => t.van && t.naar);
+  m.takken.forEach(t => { t.lengte = getal(t.lengte); t.parallel = Math.max(1, Math.round(getal(t.parallel) || 1)); if (t.type) for (const k in t.type) if (typeof t.type[k] === 'string' && !['naam', 'kort', 'w1', 'w2'].includes(k)) t.type[k] = getal(t.type[k]); });
+  m.elementen.forEach(e => { for (const k in e) if (!['soort', 'rail', 'naam', 'notitie', 'type', 'uit'].includes(k)) e[k] = getal(e[k]); if (e.type) for (const k in e.type) if (typeof e.type[k] === 'string' && !['naam', 'kort', 'w1', 'w2'].includes(k)) e.type[k] = getal(e.type[k]); });
+  return m;
+}
+function verversSchema() {
+  const m = invoer(), fout = VNF.controleer(m);
+  m.takken.forEach((t, i) => { if (t.soort !== 'link' && !t.type) fout.push((t.naam || 'verbinding ' + (i + 1)) + ': kies een type'); });
+  $('#meld').className = fout.length ? 'meld' : 'meld ok';
+  $('#meld').innerHTML = fout.length ? fout.map(f => `<li>${esc(f)}</li>`).join('') : '<li>✓ Geen fouten gevonden in de invoer.</li>';
+  const svg = $('#schema');
+  if (!m.rails.length || m.rails.some(r => !(r.unom > 0))) { svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 10 1'); return; }
+  const L = VNF.layout(m), xs = [], ys = [];
+  m.rails.forEach(r => { const p = L.pos[r.id]; xs.push(p.x); ys.push(p.y - p.size * 10, p.y + p.size * 10); });
+  L.takken.forEach(g => g.eerste.concat(g.tweede).forEach(p => { xs.push(p[0]); ys.push(p[1]); }));
+  L.elementen.forEach(g => { xs.push(g.x - 200, g.x + 360); ys.push(g.y); });
+  const x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 80, y1 = Math.max(...ys) + 60;
+  svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  const kl = { kabel: 'var(--blauw)', trafo: 'var(--oranje)', spoel: 'var(--paars)', link: 'var(--muted)' };
+  const ekl = { net: 'var(--nok)', belasting: 'var(--fg)', trafobelasting: 'var(--oranje)', generator: 'var(--paars)', pv: '#d4ac0d', batterij: 'var(--groen)' };
+  let h = '';
+  L.takken.forEach(g => {
+    const pts = g.eerste.concat(g.tweede.slice().reverse());
+    h += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${kl[g.tak.soort]}" stroke-width="5"${g.tak.open ? ' stroke-dasharray="14 10"' : ''}/>`;
+    const a = g.eerste[g.eerste.length - 1], b = g.tweede[g.tweede.length - 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    if (g.tak.soort === 'trafo') h += `<circle cx="${mx - 9}" cy="${my}" r="16" fill="none" stroke="var(--oranje)" stroke-width="4"/><circle cx="${mx + 9}" cy="${my}" r="16" fill="none" stroke="var(--oranje)" stroke-width="4"/>`;
+    h += `<text x="${a[0] + 8}" y="${a[1] - 8}">${esc(g.tak.naam || '')}</text>`;
+  });
+  m.rails.forEach(r => { const p = L.pos[r.id]; h += `<line x1="${p.x}" x2="${p.x}" y1="${p.y - p.size * 10}" y2="${p.y + p.size * 10}" stroke="var(--fg)" stroke-width="12"/><text x="${p.x - 40}" y="${p.y - p.size * 10 - 16}" style="font-weight:600">${esc(r.naam)} (${fmt(r.unom)} kV)</text>`; });
+  L.elementen.forEach(g => {
+    const p = L.pos[g.el.rail], k = ekl[g.el.soort];
+    h += `<line x1="${p.x}" x2="${g.x}" y1="${g.y}" y2="${g.y}" stroke="${k}" stroke-width="4"/><rect x="${g.x - 14}" y="${g.y - 14}" width="28" height="28" rx="${g.el.soort === 'belasting' ? 0 : 14}" fill="${k}"${g.el.uit ? ' opacity=".35"' : ''}/>`;
+    h += `<text x="${g.el.soort === 'net' ? g.x - 24 : g.x + 24}" y="${g.y + 8}" text-anchor="${g.el.soort === 'net' ? 'end' : 'start'}">${esc(g.el.naam || ELNAAM[g.el.soort])}</text>`;
+  });
+  svg.innerHTML = h;
+}
+let wacht; function bewaar() { clearTimeout(wacht); wacht = setTimeout(() => { try { localStorage.setItem(OPSLAG, JSON.stringify(M)); } catch (e) {} verversSchema(); }, 250); }
+
+// ---------- invoer verwerken ----------
+function lijst(el) { return el.closest('#rails') ? M.rails : el.closest('#takken') ? M.takken : M.elementen; }
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'pNaam') { M.naam = el.value; return bewaar(); }
+  if (el.id === 'pOpm') { M.opmerkingen = el.value; return bewaar(); }
+  const rij = el.closest('.rij'); if (!rij || !el.dataset.k) return;
+  const obj = lijst(el)[+rij.dataset.i], k = el.dataset.k;
+  if (el.dataset.t) { obj.type = obj.type || {}; obj.type[k] = el.dataset.tekst ? el.value : el.value; if (k === 'kort') { } }
+  else if (k === 'typenaam') return;
+  else if (el.type === 'checkbox') obj[k] = el.checked;
+  else if (k === 'soort' || k === 'van' || k === 'naar' || k === 'rail') return;
+  else obj[k] = el.value;
+  bewaar();
+});
+document.addEventListener('change', ev => {
+  const el = ev.target, rij = el.closest('.rij'); if (!rij || !el.dataset.k) return;
+  const L = lijst(el), obj = L[+rij.dataset.i], k = el.dataset.k;
+  if (k === 'typenaam') {
+    const s = obj.soort === 'trafobelasting' ? 'trafo' : obj.soort, t = zoekType(s, el.value);
+    if (t) obj.type = kopie(t); else if (el.value) { obj.type = Object.assign(kopie(obj.type) || {}, { naam: el.value }); }
+  } else if (k === 'soort') { obj.soort = el.value; obj.type = el.value === 'link' ? null : kopie(T[el.value][0]); if (el.value === 'kabel') { obj.lengte = obj.lengte || 100; obj.parallel = 1; } }
+  else if (k === 'van' || k === 'naar' || k === 'rail') obj[k] = el.value;
+  else if (k === 'unom' && L === M.rails) { }
+  else return bewaar();
+  if (L === M.rails) { tekenTakken(); tekenElementen(); } else if (L === M.takken) tekenTakken(); else tekenElementen();
+  bewaar();
+});
+document.addEventListener('focusout', ev => { if (ev.target.closest && ev.target.closest('#rails') && ev.target.dataset.k) { tekenTakken(); tekenElementen(); } });
+document.addEventListener('click', ev => {
+  const b = ev.target;
+  if (b.classList.contains('x')) { const rij = b.closest('.rij'), L = lijst(b), i = +rij.dataset.i, weg = L[i];
+    L.splice(i, 1);
+    if (L === M.rails) { M.takken = M.takken.filter(t => t.van !== weg.id && t.naar !== weg.id); M.elementen = M.elementen.filter(e => e.rail !== weg.id); }
+    alles(); bewaar(); return; }
+  if (b.dataset.plus) { const s = b.dataset.plus, r = M.rails;
+    M.takken.push({ soort: s, naam: '', van: r[0] ? r[0].id : '', naar: r[1] ? r[1].id : '', lengte: s === 'kabel' ? 100 : null, parallel: 1, type: s === 'link' ? null : kopie(T[s][0]) });
+    tekenTakken(); bewaar(); return; }
+  if (b.dataset.plusel) { const s = b.dataset.plusel; M.elementen.push(Object.assign({ soort: s, naam: '', rail: M.rails[0] ? M.rails[0].id : '' }, kopie(ELSTD[s]))); tekenElementen(); bewaar(); }
+});
+$('#plusRail').onclick = () => { const vorige = M.rails[M.rails.length - 1]; M.rails.push({ id: nid(), naam: 'Rail ' + (M.rails.length + 1), unom: vorige ? vorige.unom : 10 }); alles(); bewaar(); };
+$('#bVoorbeeld').onclick = () => { if (M.rails.length && !confirmVervang()) return; M = voorbeeld(); alles(); bewaar(); };
+$('#bLeeg').onclick = () => { if (M.rails.length && !confirmVervang()) return; M = leeg(); alles(); bewaar(); };
+function confirmVervang() { return window.confirm('Huidige invoer vervangen? Sla hem eerst op als je hem wilt bewaren.'); }
+function download(naam, inhoud, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], { type: mime })); a.download = naam; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const bestandsnaam = ext => ((M.naam || 'netmodel').replace(/[\\/:*?"<>|]+/g, '').trim() || 'netmodel') + ext;
+$('#bSave').onclick = () => download(bestandsnaam('.json'), JSON.stringify(M, null, 1), 'application/json');
+$('#bOpen').onclick = () => $('#fOpen').click();
+$('#fOpen').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { const m = JSON.parse(await f.text()); if (!Array.isArray(m.rails)) throw 0; M = Object.assign(leeg(), m); alles(); bewaar(); } catch (e) { alert('Dit is geen invoerbestand van de Vision generator.'); } ev.target.value = ''; };
+$('#bVnf').onclick = () => {
+  const m = invoer(), fout = VNF.controleer(m);
+  if (fout.length && !confirm('Er staan nog ' + fout.length + ' meldingen open (zie Controle). Toch downloaden?')) return;
+  const r = VNF.bouw(m);
+  download(bestandsnaam('.vnf'), new TextEncoder().encode(r.tekst), 'application/octet-stream');
+};
+
+// ---------- Types-xlsx ----------
+$('#bLib').onclick = () => $('#fLib').click();
+$('#fLib').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer());
+    const rows = nm => wb.Sheets[nm] ? XLSX.utils.sheet_to_json(wb.Sheets[nm], { header: 1, raw: true }).slice(2).filter(r => r[0]) : [];
+    const g = v => getal(v);
+    eigen.kabel = rows('Cable').map(r => ({ naam: String(r[0]), kort: String(r[1] || r[0]), unom: g(r[2]), R: g(r[4]), X: g(r[5]), C: g(r[6]), tan: g(r[7]) || 0, R0: g(r[8]), X0: g(r[9]), C0: g(r[10]),
+      inom: g(r[11]), inom0: g(r[11]), inom1: g(r[13]), inom2: g(r[15]), inom3: g(r[17]), ik1s: g(r[18]), TR: g(r[19]), TInom: g(r[20]), TIk1s: g(r[21]) }));
+    const gezien = {};
+    eigen.trafo = rows('Trafo').filter(r => !gezien[r[0]] && (gezien[r[0]] = 1)).map(r => ({ naam: String(r[0]), kort: String(r[1] || r[0]), U1: g(r[2]), U2: g(r[3]), S: g(r[4]), uk: g(r[5]), pk: g(r[6]), po: g(r[7]),
+      R0: g(r[9]), Z0: g(r[10]), ik2s: g(r[11]), w1: r[12] || 'D', w2: r[13] || 'yn', klok: g(r[14]) == null ? 5 : g(r[14]), tapsize: g(r[16]), tapmin: g(r[17]), tapnom: g(r[18]), tapmax: g(r[19]), ki: g(r[21]), tau: g(r[22]) }));
+    eigen.spoel = rows('Coil').map(r => ({ naam: String(r[0]), kort: String(r[1] || r[0]), unom: g(r[2]), inom: g(r[3]), X: g(r[5]), X0: g(r[7]), X2: g(r[9]), ik2s: g(r[10]) }));
+    if (!eigen.kabel.length && !eigen.trafo.length) throw 0;
+    tekenLijsten();
+  } catch (e) { alert('Kon geen kabel- of trafotypen vinden. Verwacht: tabbladen Cable / Trafo / Coil zoals in Types12.xlsx.'); }
+  ev.target.value = '';
+};
+
+// ---------- start ----------
+try { M = JSON.parse(localStorage.getItem(OPSLAG)); } catch (e) {}
+if (!M || !Array.isArray(M.rails)) M = voorbeeld();
+alles();
+</script>
+</body>
+</html>
