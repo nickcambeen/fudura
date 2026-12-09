@@ -7,6 +7,9 @@
     },
     "api/team-data.js": {
       "includeFiles": "private/team.enc"
+    },
+    "api/blos.js": {
+      "includeFiles": "private/blos.enc"
     }
   },
   "rewrites": [
@@ -25,6 +28,14 @@
     {
       "source": "/werkinstructies/team",
       "destination": "/api/team-data/"
+    },
+    {
+      "source": "/werkinstructies/blos/",
+      "destination": "/api/blos/"
+    },
+    {
+      "source": "/werkinstructies/blos",
+      "destination": "/api/blos/"
     }
   ]
 }
