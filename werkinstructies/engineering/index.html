@@ -128,6 +128,9 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ob { color:#8fe0ab; } }
   .vak.opl h4 { color:#2e9b4f; }
   .spt { display:inline-block; margin-left:6px; font:700 10.5px/1.4 Barlow, sans-serif; color:#fff; background:#1b4f8a; border-radius:4px; padding:0 6px; vertical-align:1px; }
+  .ob { display:flex !important; align-items:center; gap:4px; white-space:nowrap; }
+  .obt { overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
+  .ob .spt { flex:0 0 auto; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -260,7 +263,7 @@ const STAPPEN = [
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
     doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
-    uit:["SLD [MS]","Schemamutatie WAS-WORD (bestaande installatie) [MS]","Vision-model: loadflow en kortsluiting [MS]","Kabelberekening [LS]","VO EMS (EMS engineer)","Bijgewerkte projectschets","Uitgangspunten en uitsluitingen voor het projectplan"],
+    uit:["SLD [MS]","Schemamutatie WAS-WORD [MS]","Vision-model [MS]","Kabelberekening [LS]","VO EMS","Projectschets","Uitgangspunten en uitsluitingen"],
     klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
     tools:[["Kabelkompas","https://kabelkompas.nl"]] },
   { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Engineer", eng:true,
@@ -338,7 +341,7 @@ const STAPPEN = [
     doel:"Alle ontwerpstukken uit het VO bijwerken en definitief maken. Je maakt niets opnieuw: je werkt het VO uit op basis van de toets aan de klantwensen.",
     input:["Voorlopig ontwerp (VO)","Uitkomst toets klantwensen","Programma van eisen","Productdata (maten, vrije ruimtes, aansluitzijden)"],
     doen:["Projecttekening: opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas of Intelec): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en EMS-tekening (OT-IT); datakabels en meetpunten afstemmen met de engineer"],
-    uit:["Projecttekening (topo) [MS,LS]","SLD [MS]","Schemamutatie WAS-WORD (bestaande installatie) [MS]","Conclusiedocument netberekening: loadflow en kortsluiting [MS]","Kabelberekening per station [LS]","Installatieschema per station [LS]","EMS-tekening (OT-IT) [LS]"],
+    uit:["Projecttekening [MS,LS]","SLD [MS]","Schemamutatie WAS-WORD [MS]","Conclusiedocument netberekening [MS]","Kabelberekening per station [LS]","Installatieschema per station [LS]","EMS-tekening (OT-IT) [LS]"],
     klaar:["Alle stukken zijn onderling consistent (tekening, SLD, berekeningen)","Spanningen, belastingen en kortsluitvastheid zijn aangetoond","Elke kabel voldoet en past op de klemmen","EMS sluit aan op SLD en tekening"],
     letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
     open:["Later: template maken voor het conclusiedocument van de netberekening (loadflow per situatie, kortsluitberekeningen, conclusie)."],
@@ -476,7 +479,7 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob">📄 ${esc(x.replace(/\s*\[[A-Z,]+\]$/, ""))}${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}</span>`).join("")}</div></div>
+      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob" title="${esc(x.replace(/\s*\[[A-Z,]+\]$/, ""))}"><span class="obt">📄 ${esc(x.replace(/\s*\[[A-Z,]+\]$/, ""))}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}</span>`).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
@@ -572,7 +575,7 @@ fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ?
     document.getElementById("team").innerHTML = `<p class="mini">Het teamoverzicht kon niet worden geladen: ${why}.</p>`; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
-const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
+const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Later: op te leveren stukken klikbaar maken met per stuk de vereisten (wat moet erin, format, waar opslaan).","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
 function todo() {
   const items = ALGEMEEN_OPEN.map(x => [null, x]);
   STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
