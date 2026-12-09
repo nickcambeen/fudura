@@ -454,6 +454,12 @@ const STAPPEN = [
     input:["Goedgekeurde revisie aannemer","Inmeetgegevens aannemer (AutoCAD/DWG)","Meetrapporten","Lijst met afwijkingen"],
     doen:["Inmeetgegevens verwerken in ArcGIS","Revisie uit de uitvoering verwerken in tekeningen en SLD","Kabelberekening bijwerken als lengtes of typen afwijken"],
     uit:["ArcGIS bijgewerkt","Revisietekeningen en SLD"], klaar:["Tekening en ArcGIS = werkelijkheid"] },
+  { f:4, t:"Verwerkte revisie controleren", rol:"Projectleider",
+    doel:"Controleren of de tekenaar de revisie goed heeft verwerkt voordat het opleverdossier naar de klant gaat.",
+    input:["Revisietekeningen en SLD van de tekenaar","ArcGIS na verwerking","Goedgekeurde revisie aannemer (4.4)"],
+    doen:["Revisietekeningen en SLD naast de revisie van de aannemer leggen","Controleren of ArcGIS overeenkomt met wat er gebouwd is","Afwijkingen terugsturen naar de tekenaar"],
+    uit:["Akkoord op de verwerkte revisie"],
+    klaar:["Revisietekeningen, SLD en ArcGIS kloppen met de werkelijkheid"] },
   { f:4, t:"Opleverdossier en overdracht", rol:"Projectleider", poort:true,
     doel:"Klant krijgt een compleet dossier.", input:["Revisies","SAT","Inspectie"], doen:["Opleverdossier samenstellen","Overdracht aan de klant","Fase doorzetten naar Afronding"], uit:["Opleverdossier"], klaar:["Klant heeft het dossier en de installatie"] },
 
