@@ -409,6 +409,8 @@ const STAPPEN = [
     uit:["Algemene gegevens in AFAS","Reservering assets in AFAS","KLIC-oriëntatie","BDOK","VGM-plan","Overdrachtsformulier aannemer"],
     klaar:["Alle vier de onderdelen in AFAS zijn ingevuld","VGM-plan is compleet, ook de open gedeelten","Overdrachtsformulier is naar de aannemer"],
     open:["BDOK: wat er precies moet gebeuren, bij wie en met welke doorlooptijd nog uitschrijven.","Wanneer is aanvullend onderzoek of een sondering nodig? Criteria vastleggen.","Werkinstructie oplevering (foto's per station) koppelen aan het overdrachtsformulier."] },
+  { f:2, t:"SAT-formulier voorbereiden", rol:"Werkvoorbereider", open:["Werkvoorbereiders moeten nog uitleg krijgen over het voorbereiden van het SAT-formulier."],
+    doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["SAT-formulier staat klaar voor de IV'er"], tools:[["SAT-formulier",SAT]] },
   { f:2, t:"Uitvoeringspakket aannemer", rol:"Werkvoorbereider",
     doel:"De aannemer krijgt in één keer alle documenten die nodig zijn voor de uitvoering, in de vrijgegeven versie.",
     input:["Vrijgegeven ontwerp","Projectplan","Instelbladen","V&G-plan en planning"],
@@ -417,8 +419,6 @@ const STAPPEN = [
     klaar:["Aannemer heeft het pakket X weken vóór de startdatum ontvangen","Alle documenten zijn de vrijgegeven versie"],
     letop:"Bij een wijziging een nieuwe versie van het pakket sturen (nieuwe datum) en de aannemer melden dat de oude vervalt.",
     open:["Hoeveel weken vóór de startdatum moet het uitvoeringspakket bij de aannemer zijn? Termijn afspreken (X weken)."] },
-  { f:2, t:"SAT-formulier voorbereiden", rol:"Werkvoorbereider", open:["Werkvoorbereiders moeten nog uitleg krijgen over het voorbereiden van het SAT-formulier."],
-    doel:"Testen bij oplevering vooraf vastleggen.", input:["Vrijgegeven ontwerp"], doen:["SAT-formulier klaarzetten met de projectgegevens"], uit:["SAT-formulier"], klaar:["SAT-formulier staat klaar voor de IV'er"], tools:[["SAT-formulier",SAT]] },
   { f:2, t:"Kick-off aannemer → Realisatie", rol:"Projectleider", poort:true,
     doel:"Ontwerp overdragen aan de uitvoering.", input:["Vrijgegeven ontwerp","Planning"], doen:["Kick-off houden","Fase doorzetten naar Realisatie"], uit:["Project in fase Realisatie"], klaar:["Aannemer kent het ontwerp en de risico's"] },
 
