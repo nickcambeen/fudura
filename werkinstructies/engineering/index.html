@@ -127,6 +127,7 @@
   .ob { display:block; font:600 14px/1.3 Barlow, sans-serif; color:#1e6b3a; background:color-mix(in srgb, #2e9b4f 12%, var(--kaart)); border:1.5px solid color-mix(in srgb, #2e9b4f 55%, transparent); border-left:5px solid #2e9b4f; border-radius:6px; padding:5px 8px; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ob { color:#8fe0ab; } }
   .vak.opl h4 { color:#2e9b4f; }
+  .spt { display:inline-block; margin-left:6px; font:700 10.5px/1.4 Barlow, sans-serif; color:#fff; background:#1b4f8a; border-radius:4px; padding:0 6px; vertical-align:1px; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -259,7 +260,7 @@ const STAPPEN = [
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
     doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
-    uit:["SLD","Schemamutatie WAS-WORD (bij bestaande installatie)","Kabelberekening en/of Vision-model","VO EMS (EMS engineer)","Bijgewerkte projectschets","Uitgangspunten en uitsluitingen voor het projectplan"],
+    uit:["SLD","Schemamutatie WAS-WORD (bestaande installatie) [MS]","Vision-model: loadflow en kortsluiting [MS]","Kabelberekening [LS]","VO EMS (EMS engineer)","Bijgewerkte projectschets","Uitgangspunten en uitsluitingen voor het projectplan"],
     klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
     tools:[["Kabelkompas","https://kabelkompas.nl"]] },
   { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Engineer", eng:true,
@@ -333,11 +334,11 @@ const STAPPEN = [
     uit:["Bevestigde uitgangspunten voor het definitieve ontwerp","Lijst met wijzigingen en eventueel meerwerk"],
     klaar:["Klant heeft het VO (met eventuele wijzigingen) bevestigd","Meerwerk is gemeld"],
     letop:"Je maakt in fase 1 niets opnieuw: je werkt de stukken uit het VO bij en maakt ze definitief." },
-  { f:1, sk:["Projecttekening TOPO","Aardingstekening","SLD MS","Schemamutatie IST-SOLL","Vision loadflow berekening","Kabelberekening LS","Installatieschema LS"], t:"Definitief ontwerp (DO)", rol:"Engineer + EMS engineer",
+  { f:1, sk:["Projecttekening TOPO","SLD MS","Schemamutatie IST-SOLL","Vision loadflow berekening","Kabelberekening LS","Installatieschema LS"], t:"Definitief ontwerp (DO)", rol:"Engineer + EMS engineer",
     doel:"Alle ontwerpstukken uit het VO bijwerken en definitief maken. Je maakt niets opnieuw: je werkt het VO uit op basis van de toets aan de klantwensen.",
     input:["Voorlopig ontwerp (VO)","Uitkomst toets klantwensen","Programma van eisen","Productdata (maten, vrije ruimtes, aansluitzijden)"],
-    doen:["Projecttekening: opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, aardingstekening, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas of Intelec): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en projecttekening EMS (OT-IT); datakabels en meetpunten afstemmen met de engineer"],
-    uit:["Projecttekening LS/MS (topo) en aardingstekening","SLD en schemamutatie WAS-WORD","Conclusiedocument netberekening (loadflow en kortsluiting)","Kabelberekening en installatieschema per station","Projecttekening EMS (OT-IT)"],
+    doen:["Projecttekening: opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas of Intelec): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en projecttekening EMS (OT-IT); datakabels en meetpunten afstemmen met de engineer"],
+    uit:["Projecttekening (topo)","SLD","Schemamutatie WAS-WORD (bestaande installatie) [MS]","Conclusiedocument netberekening: loadflow en kortsluiting [MS]","Kabelberekening per station [LS]","Installatieschema per station [LS]","Projecttekening EMS (OT-IT)"],
     klaar:["Alle stukken zijn onderling consistent (tekening, SLD, berekeningen)","Spanningen, belastingen en kortsluitvastheid zijn aangetoond","Elke kabel voldoet en past op de klemmen","EMS sluit aan op SLD en tekening"],
     letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
     open:["Later: template maken voor het conclusiedocument van de netberekening (loadflow per situatie, kortsluitberekeningen, conclusie)."],
@@ -378,7 +379,7 @@ const STAPPEN = [
   { f:2, t:"Uitvoeringspakket aannemer", rol:"Werkvoorbereider",
     doel:"De aannemer krijgt in één keer alle documenten die nodig zijn voor de uitvoering, in de vrijgegeven versie.",
     input:["Vrijgegeven ontwerp","Projectplan","Instelbladen","V&G-plan en planning"],
-    doen:["ZIP-map maken met alle documenten voor de uitvoering: oriëntatie-KLIC, projecttekening (opstelling, kabelloop, aarding), engineeringsdocumenten (SLD, schemamutatie WAS-WORD, installatieschema's, kabelberekeningen, netberekening), instelbladen, projectplan, PGS 37-1-maatregelen, datasheets en installatiehandleidingen, V&G-plan/TRA, planning, eisen opleverdossier, contactlijst","Documentenlijst toevoegen met per document de revisie","ZIP-naam met projectnummer en datum, bijv. projectnummer_Uitvoeringspakket_datum.zip","ZIP uiterlijk X weken vóór de startdatum naar de aannemer sturen en een kopie opslaan in de projectmap onder 3. Werkvoorbereiding"],
+    doen:["ZIP-map maken met alle documenten voor de uitvoering: oriëntatie-KLIC, projecttekening (opstelling, kabelloop), engineeringsdocumenten (SLD, schemamutatie WAS-WORD, installatieschema's, kabelberekeningen, netberekening), instelbladen, projectplan, PGS 37-1-maatregelen, datasheets en installatiehandleidingen, V&G-plan/TRA, planning, eisen opleverdossier, contactlijst","Documentenlijst toevoegen met per document de revisie","ZIP-naam met projectnummer en datum, bijv. projectnummer_Uitvoeringspakket_datum.zip","ZIP uiterlijk X weken vóór de startdatum naar de aannemer sturen en een kopie opslaan in de projectmap onder 3. Werkvoorbereiding"],
     uit:["Uitvoeringspakket (ZIP) met documentenlijst","Kopie in 3. Werkvoorbereiding"],
     klaar:["Aannemer heeft het pakket X weken vóór de startdatum ontvangen","Alle documenten zijn de vrijgegeven versie"],
     letop:"Bij een wijziging een nieuwe versie van het pakket sturen (nieuwe datum) en de aannemer melden dat de oude vervalt.",
@@ -475,7 +476,7 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob">📄 ${esc(x)}</span>`).join("")}</div></div>
+      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob">📄 ${esc(x.replace(/\s*\[(MS|LS)\]$/, ""))}${/\[(MS|LS)\]$/.test(x) ? `<b class="spt">alleen ${x.match(/\[(MS|LS)\]$/)[1]}</b>` : ""}</span>`).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
@@ -523,7 +524,7 @@ document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b
 
 /* ---------- opleverset per producttype (checklist project-engineering v1.0) ---------- */
 const OPLEVER = [
-  ["Batterij / EOS", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","3D-tekening (SketchUp)","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)","Aardingstekening"]],
+  ["Batterij / EOS", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","3D-tekening (SketchUp)","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)"]],
   ["PV", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","Projecttekening LS/MS (topo)","Projecttekening EMS (OT-IT)"]],
   ["Laadpalen (DC)", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas / Intelec)","SLD LS","Projecttekening LS (topo)","Optioneel: EMS-tekening (OT-IT)"]],
   ["Aanpassing / uitbreiding MS-infra", ["Vision-berekening loadflow en kortsluiting (conclusiedocument)","Beveiligingsinstellingen (PDF, dip-switch-instellingen)","Projecttekening MS (topo)","Schemamutatie MS (WAS-WORD)"]],
