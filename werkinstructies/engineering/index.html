@@ -120,6 +120,9 @@
   .map { background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:3px 8px; }
   .blok.optie { border-style:dashed; }
   .legenda i.o { border-style:dashed; }
+  .rchip { display:inline-block; font:600 11.5px/1.3 Barlow, sans-serif; color:var(--rc); background:color-mix(in srgb, var(--rc) 13%, transparent); border:1px solid color-mix(in srgb, var(--rc) 45%, transparent); border-radius:999px; padding:1px 7px; margin:2px 3px 0 0; white-space:nowrap; }
+  .blok .r { display:flex; flex-wrap:wrap; }
+  .rollegenda { display:flex; flex-wrap:wrap; gap:2px; flex-basis:100%; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -150,7 +153,7 @@
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
   <div class="legenda">
-    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="o"></i>indien nodig</span><span><b class="rdot"></b>nog vast te leggen</span>
+    <span><i></i>stap</span><span><i class="p"></i>poort: pas door als dit klaar is</span><span><i class="o"></i>indien nodig</span><span><b class="rdot"></b>nog vast te leggen</span><span id="rolLegenda" class="rollegenda"></span>
   </div>
 
   <dialog id="pop" aria-label="Stap"><button id="popSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="popInhoud"></div></dialog>
@@ -445,6 +448,21 @@ const ROLLEN = [
 ];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+/* ---------- rolkleuren ---------- */
+const ROLKLEUR = [
+  [/projectleider/i, "#e2701c", "Projectleider"],
+  [/ems engineer/i, "#16a085", "EMS engineer"],
+  [/engineer/i, "#2e9b4f", "Engineer"],
+  [/werkvoorbereider/i, "#8e44ad", "Werkvoorbereider"],
+  [/accountmanager/i, "#2471a3", "Accountmanager"],
+  [/iv'er|installatieverantwoordelijke/i, "#c0392b", "IV'er"],
+  [/beveiliging/i, "#1b4f8a", "Beveiligingsspecialist"],
+  [/tekenaar/i, "#b7950b", "Tekenaar"],
+  [/aannemer|uitvoerder/i, "#795548", "Aannemer"],
+  [/klant/i, "#7f8c8d", "Klant"],
+];
+const rolKleur = r => (ROLKLEUR.find(([re]) => re.test(r)) || [0, "#7f8c8d"])[1];
+const rolChips = rol => rol.split(/\s*[+\/]\s*/).map(r => `<span class="rchip" style="--rc:${rolKleur(r)}">${esc(r.trim().charAt(0).toUpperCase() + r.trim().slice(1))}</span>`).join("");
 const kleur = f => `var(${FASEN[f].kleur})`;
 let sel = -1;
 
@@ -454,7 +472,7 @@ function stroom() {
     const st = STAPPEN.filter(s => s.f === F.id);
     const blokken = st.map((s, j) => (j ? '<span class="pijl" aria-hidden="true">→</span>' : "") +
       `<button type="button" class="blok${s.optie ? " optie" : ""}${s.poort ? " poort" : ""}${s.i === sel ? " sel" : ""}${s.open ? " heeftopen" : ""}" data-i="${s.i}">
-        <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${esc(s.rol)}</span></button>`).join("");
+        <span class="nr">${F.id}.${j + 1}</span><span class="t">${esc(s.t)}</span><span class="r">${rolChips(s.rol)}</span></button>`).join("");
     return (k ? '<div class="faseovergang" aria-hidden="true">↓</div>' : "") +
       `<section class="fase${F.dim ? " dim" : ""}" style="--fc:${kleur(F.id)}">
         <div class="fkop"><span class="fnr">Fase ${F.id}</span><span class="fnaam">${esc(F.naam)}</span><span class="fwie">${esc(F.wie)}</span></div>
@@ -467,7 +485,7 @@ const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(x => `<li
 function detailHTML(s, nav) {
   const F = FASEN[s.f], nrInFase = STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1;
   return `<article class="detail" id="stap-${s.i}" style="--fc:${kleur(s.f)}">
-    <div class="dk"><h3>${F.id}.${nrInFase} ${esc(s.t)}</h3><span class="meta">${esc(F.naam)} · <b>${esc(s.rol)}</b>${s.poort ? " · poort" : ""}</span></div>
+    <div class="dk"><h3>${F.id}.${nrInFase} ${esc(s.t)}</h3><span class="meta">${esc(F.naam)} ${rolChips(s.rol)}${s.poort ? " · poort" : ""}</span></div>
     <p class="doel">${esc(s.doel)}</p>
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
@@ -581,6 +599,7 @@ function todo() {
 }
 todo();
 
+document.getElementById("rolLegenda").innerHTML = ROLKLEUR.map(([, c, n]) => `<span class="rchip" style="--rc:${c}">${n}</span>`).join("");
 stroom();
 const m = location.hash.match(/^#stap-(\d+)$/);
 if (m) kies(Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1);
