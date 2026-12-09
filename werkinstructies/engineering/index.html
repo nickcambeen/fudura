@@ -460,8 +460,12 @@ const STAPPEN = [
     doen:["Revisietekeningen en SLD naast de revisie van de aannemer leggen","Controleren of ArcGIS overeenkomt met wat er gebouwd is","Afwijkingen terugsturen naar de tekenaar"],
     uit:["Akkoord op de verwerkte revisie"],
     klaar:["Revisietekeningen, SLD en ArcGIS kloppen met de werkelijkheid"] },
-  { f:4, t:"Opleverdossier en overdracht", rol:"Projectleider", poort:true,
-    doel:"Klant krijgt een compleet dossier.", input:["Revisies","SAT","Inspectie"], doen:["Opleverdossier samenstellen","Overdracht aan de klant","Fase doorzetten naar Afronding"], uit:["Opleverdossier"], klaar:["Klant heeft het dossier en de installatie"] },
+  { f:4, t:"Opleverdossier naar de klant", rol:"Projectleider", poort:true,
+    doel:"De klant krijgt van Fudura een compleet opleverdossier van zijn installatie. Dit is wat anders dan 4.3: daar levert de aannemer aan Fudura, hier levert Fudura aan de klant.",
+    input:["Revisietekeningen en SLD (akkoord in 4.6)","Eerste inspectierapport NEN 1010 (LS) / NEN 3840 (MS) (4.1)","Ingevuld SAT-formulier (4.2, alleen EOS)","Instelbladen","Handleidingen, datasheets en certificaten van de leveranciers"],
+    doen:["Opleverdossier samenstellen met alle stukken uit de input","Dossier naar de klant sturen en de installatie formeel overdragen","Openstaande punten (bijv. NOK's uit de SAT) met eigenaar en datum aan de klant melden","Project doorzetten naar Afronding"],
+    uit:["Opleverdossier aan de klant"],
+    klaar:["Klant heeft het complete opleverdossier ontvangen","Openstaande punten zijn bekend bij de klant"] },
 
   // ---------- fase 5 ----------
   { f:5, t:"Nacalculatie en evaluatie", rol:"Projectleider",
@@ -575,6 +579,7 @@ const DOCS = {
     format:"Word uit AFAS", wie:"Werkvoorbereider",
     letop:"Het formulier legt ook de oplevering vast: binnen 10 dagen na oplevering aan de klant, met foto's per station (goed leesbaar, als ZIP) volgens de werkinstructie oplevering.",
     open:["Uitgangspunten en uitsluitingen uit het projectplan standaard overnemen in het formulier?"] },
+  "Opleverdossier aan de klant": { wat:"Dossier dat de klant van Fudura krijgt bij de overdracht van de installatie.", eisen:["Revisietekeningen en SLD","Eerste inspectierapport NEN 1010 (LS) en inspectie-/inbedrijfstellingsrapport MS (NEN 3840)","Ingevuld SAT-formulier (alleen EOS)","Instelbladen","Handleidingen, datasheets en certificaten","Lijst met openstaande punten met eigenaar en datum"], format:"PDF / ZIP", open:["Vaste inhoudsopgave of template voor het opleverdossier."] },
   "SAT-formulier": { wat:"Site Acceptance Test van de EOS.", tools:[["SAT-formulier",SAT]], letop:"Vraagt het eerste inspectierapport en het meetrapport isolatieweerstand op als bewijsstuk." },
   "Inspectierapport eerste inspectie NEN 1010": { wat:"Rapport van de eerste inspectie van de LS-installatie (NEN 1010 deel 6).", eisen:["Visuele inspectie","Continuïteit beschermingsleidingen","Isolatieweerstand","Impedantie foutstroomketen (Zs)","Werking aardlek/IMD"], format:"PDF" },
   "Inspectie-/inbedrijfstellingsrapport MS": { wat:"Inspectie en inbedrijfstelling van de MS-installatie (NEN 3840 / NEN-EN-IEC 61936-1).", format:"PDF" }
