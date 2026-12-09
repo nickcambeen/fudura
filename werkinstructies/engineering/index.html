@@ -397,8 +397,12 @@ const STAPPEN = [
     doel:"Bouwen volgens het vrijgegeven ontwerp.", input:["Vrijgegeven ontwerp"], doen:["Montage, kabels leggen en aansluiten","Afwijkingen melden bij de projectleider: geen wijziging zonder engineering (zie Wijziging tijdens het project)"], uit:["Gebouwde installatie","Afwijkingen en meerwerk geregistreerd"], klaar:["Gebouwd en klaar voor inspectie"] },
 
   // ---------- fase 4 ----------
-  { f:4, t:"Inspectie en inbedrijfname", rol:"Aannemer / werkvoorbereider",
-    doel:"Veilig in bedrijf nemen.", input:["Gebouwde installatie"], doen:["Eerste inspectie NEN 1010 / NEN 3140","Inschakelen volgens schakelprogramma"], uit:["Inspectierapport"], klaar:["Inspectie zonder openstaande gebreken"] },
+  { f:4, t:"Eerste inspectie en inbedrijfname", rol:"Aannemer + IV'er",
+    doel:"Aantonen dat de nieuwe installatie veilig is voordat hij in gebruik gaat. Voor LS is een eerste inspectie volgens NEN 1010 verplicht.",
+    input:["Gebouwde installatie","Definitief ontwerp (SLD, installatieschema's, kabelberekeningen)"],
+    doen:["LS: eerste inspectie volgens NEN 1010 (deel 6): visuele inspectie en metingen, o.a. continuïteit beschermingsleidingen, isolatieweerstand, impedantie foutstroomketen (Zs) en werking aardlek/IMD","MS: inbedrijfstelling en inspectie volgens NEN 3840 / NEN-EN-IEC 61936-1","Gebreken herstellen en opnieuw meten","IV'er beoordeelt de rapporten en geeft vrij voor inschakelen","Inschakelen volgens schakelprogramma"],
+    uit:["Inspectierapport eerste inspectie NEN 1010 [LS]","Inspectie-/inbedrijfstellingsrapport MS [MS]","Vrijgave IV'er voor inschakelen","Schakelprogramma"],
+    klaar:["Inspectie zonder openstaande gebreken","IV'er heeft vrijgegeven"] },
   { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", rol:"Installatieverantwoordelijke (IV'er)", eng:true,
     doel:"Aantonen dat de installatie werkt zoals ontworpen.",
     input:["SAT-formulier","Instelbladen"],
