@@ -131,6 +131,16 @@
   .ob { display:flex !important; align-items:center; gap:4px; white-space:nowrap; }
   .obt { overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
   .ob .spt { flex:0 0 auto; }
+  button.ob { width:100%; text-align:left; cursor:pointer; font-family:inherit; }
+  button.ob:hover, button.ob.aan { border-color:#2e9b4f; box-shadow:0 0 0 2px color-mix(in srgb, #2e9b4f 30%, transparent); }
+  button.ob.aan { background:color-mix(in srgb, #2e9b4f 24%, var(--kaart)); }
+  .obi { margin-left:auto; padding-left:8px; font-weight:700; opacity:.75; }
+  .ob:not(.info) .obi { opacity:.35; }
+  .docinfo { margin-top:14px; border:1.5px solid #2e9b4f; border-left:5px solid #2e9b4f; border-radius:8px; padding:10px 14px; font-size:14.5px; background:color-mix(in srgb, #2e9b4f 5%, var(--kaart)); }
+  .docinfo h4 { margin:0 0 6px; font-size:16px; }
+  .docinfo p { margin:4px 0 8px; }
+  .docinfo .dl { display:block; margin-top:6px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .docinfo .dmeta { display:flex; flex-wrap:wrap; gap:6px 18px; }
   footer { margin-top:34px; color:var(--muted); font-size:13px; }
   .alles .detail { break-inside:avoid; }
   [hidden] { display:none !important; }
@@ -263,7 +273,7 @@ const STAPPEN = [
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
     doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","Netcode-type bepalen (PGMD/ESMD, type A/B/C/D) met de PGMD/ESMD-wijzer en vastleggen in de uitgangspunten, zodat de klant weet wat er op hem afkomt (bij type B en hoger: simulaties en praktijktesten)","Controleren of de omvormer/PCS op de lijst goedgekeurde omvormers van Netbeheer Nederland staat (aparte lijst voor type A en type B, zie links hieronder; de lijsten worden periodiek bijgewerkt, check op de RfG-pagina of er een nieuwere versie is). Staat hij er niet op: conformiteitscertificaat of simulatie- en testresultaten opvragen bij de leverancier","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
-    uit:["SLD [MS]","Schemamutatie WAS-WORD [MS]","Vision-model [MS]","Kabelberekening [LS]","VO EMS","Projectschets","Uitgangspunten en uitsluitingen"],
+    uit:["SLD [MS]","Schemamutatie WAS-WORD [MS]","Vision-model [MS]","Kabelberekening [LS]","VO EMS","Projectschets","Uitgangspunten en uitsluitingen","Netcode-check"],
     klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
     tools:[["Kabelkompas","https://kabelkompas.nl"],["PGMD / ESMD-wijzer",CONF],["Lijst goedgekeurde omvormers type A","https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf"],["Lijst goedgekeurde omvormers type B","https://netbeheernederland.nl/sites/default/files/2025-01/Goedgekeurde%20omvormers%20type%20B%20dd%2016-12-2024.pdf"],["Netbeheer Nederland RfG (nieuwste lijsten)","https://www.netbeheernederland.nl/requirements-generators"]] },
   { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Engineer", eng:true,
@@ -484,6 +494,75 @@ function stroom() {
 }
 
 const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
+/* ---------- Op te leveren documenten: wat erin moet, format, waar opslaan, links ----------
+   Sleutel = naam zoals in "Op te leveren" (zonder [MS]/[LS]). Velden: wat, eisen[], format, opslaan, wie, tools[[naam,link]], letop, open[] */
+const NBN_A = "https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf",
+      NBN_B = "https://netbeheernederland.nl/sites/default/files/2025-01/Goedgekeurde%20omvormers%20type%20B%20dd%2016-12-2024.pdf",
+      NBN_RFG = "https://www.netbeheernederland.nl/requirements-generators";
+const DOCS = {
+  "SLD": { wat:"Eendraadschema van de MS-installatie: van aansluitpunt tot en met de trafo's.",
+    eisen:["Aansluitpunt: netbeheerder, EAN, gecontracteerd en fysiek vermogen, kortsluitvermogen","MS-installatie per veld: type installatie en veld (V/L/T), stroomtrafo's, beveiliging","Kabels: type, doorsnede, lengte, aantal parallel","Trafo's: vermogen, spanning, uk, schakeling","Meting en eigendomsgrens","Opwek en opslag (PV, WKK, EOS) met vermogen"],
+    format:"DWG + PDF", open:["Waar opslaan in de projectmap en welk tekenformat/kader (titelblok, revisie)."] },
+  "Schemamutatie WAS-WORD": { wat:"Bestaande situatie (WAS) en nieuwe situatie (WORD) van de MS-installatie naast elkaar. Alleen bij een bestaande installatie.",
+    eisen:["WAS en WORD op hetzelfde blad of als twee bladen","Wijzigingen duidelijk gemarkeerd (nieuw, vervalt, gewijzigd)","Zelfde gegevens als de SLD"], format:"DWG + PDF",
+    open:["Vaste kleuren/markering voor nieuw en vervalt afspreken."] },
+  "Vision-model": { wat:"Netmodel in Vision voor loadflow en kortsluiting.",
+    eisen:["Netvoeding met EAN, contractvermogen en Sk als notitie; tekstblok MS-T / EAN / contract / fysieke capaciteit","Per station een kader (frame) met de stationsnaam","Trafoveld: 10 m kabel naar trafoknooppunt, trafo uit de typebibliotheek, LS-knooppunt met belasting (naam = kW)","V-velden en L-velden op de kabels, met typen uit de bibliotheek","Uitgangspunten: belasting 100 % (S = Snom) met cos φ 0,85; generatoren vol met cos φ 0,8; PV vol","Tekstblok Uitgangspunten/opmerkingen: bron van alle gegevens en alle aannames"],
+    format:".vnf (Vision)" },
+  "Kabelberekening": { wat:"Berekening van de LS-kabels volgens NEN 1010.",
+    eisen:["Per kabel: Ib, beveiliging (In), Iz met correctiefactoren (legwijze, groepering, temperatuur)","Spanningsval","Kortsluitvastheid en uitschakeltijd (foutbescherming)","Uitgangspunten: Sk/impedantie voeding, aardingsstelsel (TN/TT/IT)"],
+    format:"PDF", tools:[["Kabelkompas","https://kabelkompas.nl"]] },
+  "Kabelberekening per station": { zie:"Kabelberekening" },
+  "Conclusiedocument netberekening": { wat:"Rapport met de uitkomsten van het Vision-model en de conclusie.",
+    eisen:["Netmodel opgebouwd; uitgangspunten en bronnen benoemd","Loadflow voor één of meer situaties (bijv. max afname, max teruglevering, BESS laden/ontladen)","Kortsluitberekeningen: piek en dynamisch","MS: kortsluitvastheid van de installaties toetsen","Conclusie per berekening en een samenvatting"],
+    format:"Word + PDF", open:["Template voor het conclusiedocument maken."] },
+  "Netcode-check": { wat:"Vaststellen wat de netcode (PGMD/ESMD) van de klant vraagt, zodat dat in de offerte en planning zit.",
+    eisen:["Type A/B/C/D bepalen (op vermogen en aansluiting) met de PGMD/ESMD-wijzer","Omvormer/PCS opzoeken in de lijst goedgekeurde omvormers van Netbeheer Nederland (type A of B). Niet op de lijst: conformiteitscertificaat of simulatie- en testresultaten opvragen bij de leverancier","Type B, basispark (één type trafo, gelijke kabels en omvormers per trafo): BLOS-tool invullen (blindvermogen-loadflow). Rapport met de BLOR-rapporttool. Testen volgens het Type B-testprotocol","Overige simulaties en tests (LFSM-O/U, FRT, herinschakelen): bij de klant of een externe partij","Uitkomst in de uitgangspunten en uitsluitingen zetten"],
+    format:"Notitie in de uitgangspunten; BLOS/BLOR als Excel",
+    tools:[["PGMD / ESMD-wijzer",CONF],["Lijst omvormers type A",NBN_A],["Lijst omvormers type B",NBN_B],["Netbeheer Nederland RfG",NBN_RFG]],
+    letop:"De BLOS-tool mag alleen gebruikt worden voor de type B-netcode en niet gedeeld worden met anderen dan de netbeheerder. Niet op de website zetten.",
+    open:["Waar staan de BLOS-tool, BLOR-rapporttool en het Type B-testprotocol intern (vaste map)?","Welke simulaties doen we zelf en wat besteden we uit?"] },
+  "Aangeleverde gegevens aan de klant": { zie:"Netcode-check" },
+  "VO EMS": { wat:"Voorlopig ontwerp van de EMS door de EMS engineer.", eisen:["EMS-concept en regelstrategie","OT-IT: netwerk, meting en datakabels","Wat de klant/leverancier levert"], open:["Vereisten en format afstemmen met de EMS engineer."] },
+  "EMS-tekening (OT-IT)": { wat:"Definitieve EMS-tekening: OT-IT-netwerk, metingen en datakabels.", open:["Vereisten en format afstemmen met de EMS engineer."] },
+  "Projectschets": { wat:"Schets van de situatie: plek van de installatie en kabeltracés.", eisen:["Plek van stations, PCS, containers en kasten","Kabeltracés met globale lengtes","Aannames benoemd","Indicatieve afstanden (PGS 37-1, perceelgrens, gebouwen)"], format:"PDF (en DWG indien getekend)", letop:"De schets komt ook in het projectplan." },
+  "Projectschets met plek en kabeltracés, inclusief aannames": { zie:"Projectschets" },
+  "Uitgangspunten en uitsluitingen": { wat:"Lijst met wat we aannemen en wat niet in de prijs zit. Onduidelijkheden die niet op te lossen zijn, worden een aanname of uitsluiting.", eisen:["Aannames (vermogens, kabellengtes, ondergrond, netcode-type)","Uitsluitingen (bijv. netcode-simulaties, civiel, vergunningen)","Wat de klant levert (netanalyse, IV-schap)"], letop:"Afspraken met de klant komen hier ook in." },
+  "Projectplan in Word en als PDF in de projectmap": { wat:"Gids voor de projectleider: wat is afgesproken en wat moet er gebeuren.", eisen:["Scope, uitgangspunten en uitsluitingen","Projectschets","Planning op hoofdlijnen en risico's"], format:"Word + PDF", tools:[["Projectplan",PP]], open:["Projectplan-generator is nog niet voor iedereen beschikbaar."] },
+  "Calculatie in AFAS": { wat:"Kostprijscalculatie in AFAS op het projectnummer.", eisen:["Materiaal volgens VO (kabels, installaties, trafo's)","Uren engineering, projectleiding en werkvoorbereiding","Aannemerskosten"], open:["Calculatietemplates van aannemers."] },
+  "Calculatie als PDF in de projectmap onder 0. Calculatie": { zie:"Calculatie in AFAS" },
+  "Projecttekening": { wat:"Situatietekening met de installatie en kabeltracés.", eisen:["Ondergrond (kadaster/luchtfoto) met perceelgrens","Stations, containers, kasten met maatvoering","Kabeltracés met type en lengte","PGS 37-1 afstanden en vrije ruimtes"], format:"DWG + PDF" },
+  "Installatieschema per station": { wat:"LS-installatieschema per station.", eisen:["Hoofd- en groepsverdeling met beveiliging","Kabeltypen uit de kabelberekening","Aardingsstelsel"], format:"DWG + PDF", tools:[["Kabelkompas","https://kabelkompas.nl"]] },
+  "Instelbladen": { wat:"Beveiligingsinstellingen van de MS-velden.", eisen:["Per veld: I>, t>, I>>, t>>, Ie","Selectiviteit met de netbeheerder"], wie:"De projectleider vraagt ze aan via de engineering-mailbox; de mailboxbeheerder stuurt door naar de beveiligingsspecialist." },
+  "PGS 37-1 analyse": { wat:"Toets van de opstelling aan PGS 37-1.", eisen:["Typical bepalen","Afstanden tot gebouwen, perceelgrens en andere installaties","Vrije ruimtes en bereikbaarheid brandweer","Maatregelen en open punten met eigenaar"], format:"PDF", open:["Hoort bij het DO of los document? Checklist-pagina maken (later)."] },
+  "Eerste PGS 37-1 toets (afstanden en bereikbaarheid)": { zie:"PGS 37-1 analyse" },
+  "Uitvoeringspakket (ZIP) met documentenlijst": { wat:"Alles wat de aannemer nodig heeft om te bouwen.", eisen:["Oriëntatie-KLIC","Projecttekening, SLD, installatieschema's","Engineeringdocumenten (kabelberekening, instelbladen)","Projectplan","Documentenlijst met revisies"], format:"ZIP", open:["Termijn: X weken vóór de startdatum."] },
+  "SAT-formulier": { wat:"Site Acceptance Test van de EOS.", tools:[["SAT-formulier",SAT]], letop:"Vraagt het eerste inspectierapport en het meetrapport isolatieweerstand op als bewijsstuk." },
+  "Inspectierapport eerste inspectie NEN 1010": { wat:"Rapport van de eerste inspectie van de LS-installatie (NEN 1010 deel 6).", eisen:["Visuele inspectie","Continuïteit beschermingsleidingen","Isolatieweerstand","Impedantie foutstroomketen (Zs)","Werking aardlek/IMD"], format:"PDF" },
+  "Inspectie-/inbedrijfstellingsrapport MS": { wat:"Inspectie en inbedrijfstelling van de MS-installatie (NEN 3840 / NEN-EN-IEC 61936-1).", format:"PDF" }
+};
+function docInfo(naam) { let d = DOCS[naam]; if (d && d.zie) d = Object.assign({ titel: d.zie }, DOCS[d.zie]); return d; }
+function docHTML(naam) {
+  const d = docInfo(naam);
+  if (!d) return `<h4>📄 ${esc(naam)}</h4><div class="openpunt"><b>Nog vast te leggen</b><ul><li>Wat moet erin, welk format en waar opslaan.</li></ul></div>`;
+  return `<h4>📄 ${esc(d.titel || naam)}</h4>
+    ${d.wat ? `<p>${esc(d.wat)}</p>` : ""}
+    ${d.eisen ? `<b class="dl">Wat moet erin</b>${lijst(d.eisen)}` : ""}
+    ${d.format || d.opslaan || d.wie ? `<p class="dmeta">${d.format ? `<span><b>Format:</b> ${esc(d.format)}</span>` : ""}${d.opslaan ? `<span><b>Opslaan:</b> ${esc(d.opslaan)}</span>` : ""}${d.wie ? `<span><b>Wie:</b> ${esc(d.wie)}</span>` : ""}</p>` : ""}
+    ${d.letop ? `<div class="letop"><b>Let op:</b> ${esc(d.letop)}</div>` : ""}
+    ${d.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${d.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${d.tools ? `<div class="tools">${d.tools.map(([n, h]) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ""}>${esc(n)} →</a>`).join("")}</div>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.ob"); if (!b) return;
+  const art = b.closest("article"), box = art.querySelector(".docinfo");
+  const open = b.classList.contains("aan");
+  art.querySelectorAll("button.ob.aan").forEach(x => x.classList.remove("aan"));
+  if (open) { box.hidden = true; box.innerHTML = ""; }
+  else { b.classList.add("aan"); box.innerHTML = docHTML(b.dataset.doc); box.hidden = false; }
+  if (document.getElementById("pop").open) past();
+});
+
 function detailHTML(s, nav) {
   const F = FASEN[s.f], nrInFase = STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1;
   return `<article class="detail" id="stap-${s.i}" style="--fc:${kleur(s.f)}">
@@ -492,9 +571,10 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => `<span class="ob" title="${esc(x.replace(/\s*\[[A-Z,]+\]$/, ""))}"><span class="obt">📄 ${esc(x.replace(/\s*\[[A-Z,]+\]$/, ""))}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}</span>`).join("")}</div></div>
+      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button>`; }).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
+    <div class="docinfo" hidden></div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -588,7 +668,7 @@ fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ?
     document.getElementById("team").innerHTML = `<p class="mini">Het teamoverzicht kon niet worden geladen: ${why}.</p>`; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
-const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Later: op te leveren stukken klikbaar maken met per stuk de vereisten (wat moet erin, format, waar opslaan).","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
+const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Op te leveren stukken zijn klikbaar (ⓘ = ingevuld, ＋ = nog leeg). Nog aanvullen: per stuk waar opslaan in de projectmap, tekenformat/titelblok, en de lege stukken.","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
 function todo() {
   const items = ALGEMEEN_OPEN.map(x => [null, x]);
   STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
