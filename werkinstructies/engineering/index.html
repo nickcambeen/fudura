@@ -132,7 +132,14 @@
   .todo h3 { font:700 19px "Barlow Semi Condensed", sans-serif; color:#c0392b; margin:0 0 4px; }
   .todo p { margin:0 0 6px; font-size:14px; color:var(--muted); }
   .todo ol { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:15px; }
-  .todo button { font:600 13px "Barlow Semi Condensed", sans-serif; color:#c0392b; background:none; border:1px solid #c0392b; border-radius:5px; padding:0 6px; margin-right:6px; cursor:pointer; }
+  .todoknop { all:unset; box-sizing:border-box; width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; cursor:pointer; }
+  .todoknop .tk-t { font:700 19px "Barlow Semi Condensed", sans-serif; color:#c0392b; }
+  .todoknop .tk-f { display:flex; flex-wrap:wrap; gap:6px; font-size:13px; color:var(--muted); }
+  .todoknop .tk-f span { border:1px solid color-mix(in srgb, #c0392b 40%, transparent); border-radius:999px; padding:0 8px; }
+  .todoknop .tk-o { margin-left:auto; font-weight:600; color:#c0392b; font-size:14px; }
+  .todo:hover { box-shadow:0 0 0 2px color-mix(in srgb, #c0392b 25%, transparent); }
+  .todolijst { margin:0; padding-left:20px; display:flex; flex-direction:column; gap:4px; font-size:14.5px; }
+  .todolijst button { font:600 13px "Barlow Semi Condensed", sans-serif; color:#c0392b; background:none; border:1px solid #c0392b; border-radius:5px; padding:0 6px; margin-right:6px; cursor:pointer; }
   .aandacht { margin-top:14px; padding:12px 14px; border:1px solid var(--lijn); border-radius:8px; background:var(--zacht); }
   .aandacht h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 8px; }
   .agrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px 20px; }
@@ -828,9 +835,18 @@ function todo() {
   const el = document.getElementById("todo");
   if (!items.length) { el.hidden = true; return; }
   const nr = s => FASEN[s.f].id + "." + (STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1);
-  el.innerHTML = `<h3>Nog vast te leggen (${items.length})</h3><p>Het proces is voor veel mensen nog niet duidelijk. Deze punten moeten we afspreken; daarna verdwijnen ze uit de lijst.</p>
-    <ol>${items.map(([s, x]) => `<li>${s ? `<button type="button" data-i="${s.i}">${nr(s)}</button>` : `<button type="button" disabled>alg.</button>`}${esc(x)}</li>`).join("")}</ol>`;
-  el.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("click", () => kies(+b.dataset.i)));
+  const perFase = FASEN.map(F => [F, items.filter(([s]) => s && s.f === FASEN.indexOf(F)).length]).filter(([, n]) => n);
+  el.innerHTML = `<button type="button" class="todoknop"><span class="tk-t">Nog vast te leggen (${items.length})</span>
+    <span class="tk-f">${ALGEMEEN_OPEN.length ? `<span>Algemeen ${ALGEMEEN_OPEN.length}</span>` : ""}${perFase.map(([F, n]) => `<span>${esc(F.kort)} ${n}</span>`).join("")}</span><span class="tk-o">Bekijk lijst →</span></button>`;
+  const html = () => `<h4 style="color:#c0392b">Nog vast te leggen (${items.length})</h4><p class="mini">Deze punten moeten we afspreken; daarna verdwijnen ze uit de lijst. Klik op een stapnummer om naar de stap te gaan.</p>
+    ${[["Algemeen", items.filter(([s]) => !s)], ...FASEN.map((F, fi) => [F.id + ". " + F.naam, items.filter(([s]) => s && s.f === fi)])].filter(([, l]) => l.length).map(([kop, l]) =>
+      `<h4 style="font-size:14px;margin:14px 0 4px">${esc(kop)}</h4><ol class="todolijst">${l.map(([s, x]) => `<li>${s ? `<button type="button" class="naarstap" data-i="${s.i}">${nr(s)}</button>` : ""}${esc(x)}</li>`).join("")}</ol>`).join("")}`;
+  el.querySelector(".todoknop").addEventListener("click", () => {
+    const dp = document.getElementById("docpop"), di = document.getElementById("docInhoud");
+    di.innerHTML = html();
+    di.querySelectorAll("button.naarstap").forEach(b => b.addEventListener("click", () => { dp.close(); kies(+b.dataset.i); }));
+    if (!dp.open) dp.showModal(); di.scrollTop = 0;
+  });
 }
 todo();
 
