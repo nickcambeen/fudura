@@ -71,6 +71,8 @@
   .vak li::marker { color:var(--oranje); }
   .vak.check li { list-style:none; margin-left:-19px; padding-left:22px; position:relative; }
   .vak.check li::before { content:"☐"; position:absolute; left:0; color:var(--groen); }
+  .vak.check li.docli::before { top:5px; }
+  .vak.check li.docli { margin-bottom:2px; }
   .letop { margin-top:14px; background:color-mix(in srgb, var(--oranje) 10%, var(--kaart)); border:1px solid color-mix(in srgb, var(--oranje) 40%, var(--lijn)); border-radius:8px; padding:10px 12px; font-size:14.5px; }
   .letop b { color:var(--oranje); }
   .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
@@ -131,6 +133,8 @@
   .map { background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:3px 8px; }
   .blok.optie { border-style:dashed; }
   .legenda i.o { border-style:dashed; }
+  .rchip[data-rol]:not(button .rchip) { cursor:pointer; }
+  .rchip[data-rol]:not(button .rchip):hover { box-shadow:0 0 0 2px color-mix(in srgb, var(--rc) 35%, transparent); }
   .rchip.opt { border-style:dashed; border-width:1.5px; background:transparent; }
   .rchip { display:inline-block; font:600 11.5px/1.3 Barlow, sans-serif; color:var(--rc); background:color-mix(in srgb, var(--rc) 13%, transparent); border:1px solid color-mix(in srgb, var(--rc) 45%, transparent); border-radius:999px; padding:1px 7px; margin:2px 3px 0 0; white-space:nowrap; }
   .blok .r { display:flex; flex-wrap:wrap; }
@@ -255,7 +259,7 @@ const STAPPEN = [
     doel:"De aanvraag met alles wat nodig is vastleggen in Salesforce en een projectnummer krijgen, zodat de planner hem aan een engineer kan toebedelen.",
     input:["Aanvraag of probleem van de klant, met daarin duidelijk wat de klant precies wil","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Gewenste doorlooptijd van de klant: wanneer wil de klant de offerte hebben","[EOS / PV] Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
     doen:["Accountmanager maakt een verkoopkans aan in Salesforce met de aanvraag en de klantgegevens","Accountmanager geeft bij de verkoopkans aan wat de klant wil qua doorlooptijd: wanneer moet de offerte er zijn (niet elke klant wil morgen een offerte)","Accountmanager wijst de planner toe als \"Projectleider\". Zonder Projectleider wordt er geen projectnummer aangemaakt, en de planner ziet de aanvraag pas als er een projectnummer is"],
-    uit:["Verkoopkans in Salesforce met de planner als Projectleider","Projectnummer"],
+    uit:[],
     klaar:["Verkoopkans staat in Salesforce","Duidelijk wat de klant wil","Gewenste doorlooptijd van de klant is bekend","Projectnummer is aangemaakt en de aanvraag staat bij de planner"],
     letop:"De Solution Engineer valt buiten engineering; bij batterij- en PV-projecten is zijn Solution-analyse de basis voor de begroting.",
     open:["Via welk kanaal moet een aanvraag binnenkomen? Nu loopt dat via verschillende kanalen: via via, de engineeringsbox of via een teammanager. Eén vast kanaal afspreken.","Doorlooptijdwens van de klant door de accountmanager: nieuwe afspraak, nog afstemmen met de accountmanagers (en waar in Salesforce dit veld komt).","Planner als eerste Projectleider: nieuwe werkwijze, nog afstemmen met de accountmanagers en de planner."] },
@@ -263,14 +267,14 @@ const STAPPEN = [
     doel:"Eén engineer is eigenaar van de aanvraag, staat als Projectleider in Salesforce en heeft de calculatietaak.",
     input:["Verkoopkans met projectnummer (0.1)","Gewenste doorlooptijd van de klant","Werkvoorraad en beschikbaarheid van de engineers (nu nog niet inzichtelijk, zie open punt)"],
     doen:["Planner bekijkt de aanvraag, de gewenste doorlooptijd en wie er capaciteit heeft","Planner wijzigt de Projectleider in Salesforce van zichzelf naar de gekozen engineer","Planner controleert of de calculatietaak is meegegaan naar de engineer. Zo niet: de taak handmatig overzetten","Engineer kan met het projectnummer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf (OneDrive › Fudura B.V › AFD-PER - 0. Projecten): onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren uit de map 0. Template","De aanvraag (mail met bijlagen) in de projectmap slepen, in 1. Alg. & Comm"],
-    uit:["Verkoopkans in Salesforce met engineer als Projectleider","Calculatietaak bij de engineer","Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template","Aanvraag (mail met bijlagen) opgeslagen in de projectmap onder 1. Alg. & Comm"],
-    klaar:["Engineer staat als Projectleider in Salesforce","Calculatietaak staat bij de engineer, niet meer bij de planner","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf","Aanvraag staat in 1. Alg. & Comm"],
+    uit:["Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template"],
+    klaar:["Engineer staat als Projectleider in Salesforce","Calculatietaak staat bij de engineer, niet meer bij de planner","Engineer kan uren boeken in AFAS","Aanvraag staat in 1. Alg. & Comm"],
     open:["Testen: gaat de calculatietaak mee als de planner de Projectleider wijzigt naar de engineer? Bij de eerste aanvragen controleren. Gaat het niet goed, dan uitzoeken met de Salesforce-beheerder (bijv. een algemene gebruiker \"Engineering PER\" als eerste Projectleider).","Werkvoorraad en beschikbaarheid van de engineers zijn nu niet inzichtelijk: de planner kan niet zien wie wat heeft lopen en wie ruimte heeft. Nodig: één overzicht met per engineer de lopende aanvragen en projecten, met status en gewenste doorlooptijd.","Op basis waarvan bedeelt de planner toe (capaciteit, specialisme, klant)? Vastleggen, zodat het ook werkt als hij afwezig is."] },
   { f:0, t:"Bureaustudie", rol:"Engineer", eng:true,
     doel:"Begrijpen wat het project inhoudt en vanachter het bureau uitzoeken wat er al is, zodat je weet wat je moet engineeren.",
     input:["Aanvraag","Solution-analyse (batterij of PV)"],
     doen:["Uitzoeken wat het project inhoudt en welk type installatie het is (batterij, PV, laadpalen, MS)","Locatie en omgeving bekijken in Google Maps en/of StreetSmart: waar moet de installatie komen","Bestaande installatie (vooral bij bestaande MS-installaties): ArcGIS voor het bestaande net en de installatie","GAI-app: asbestfoto's van de bestaande installatie","Op een rij zetten wat er geëngineerd moet worden en welke informatie nog ontbreekt"],
-    uit:["Overzicht: wat is er al, wat moet er komen, wat ontbreekt nog","Vragen voor de schouw"],
+    uit:[],
     klaar:["Type installatie en locatie zijn bekend","Bestaande situatie is in kaart (Google Maps / StreetSmart, ArcGIS, GAI-app)","Ontbrekende informatie staat op de lijst voor de schouw"],
     letop:"Een nieuwe MS-installatie is meestal snel duidelijk. Bij een bestaande installatie zit het meeste werk in uitzoeken wat er al staat.",
     },
@@ -278,7 +282,7 @@ const STAPPEN = [
     doel:"De technische oplossing bedenken en vastleggen in een projectschets: wat komt er, waar, en hoe sluit het aan.",
     input:["Bureaustudie","Solution-analyse / kwartierdata","Productdata (batterij, PCS, CS, maten en vrije ruimtes)"],
     doen:["Projectschets maken: waar komen het compactstation en de batterij (of andere installatie)","Objecten op schaal intekenen met vrije ruimtes: past het?","Kabeltracés intekenen","Aandachtspunten noteren, bijv.: is de meter geschikt om een datakabel op aan te sluiten?","Eerste PGS 37-1 check op de schets: vrije ruimtes, afstand tot gebouwen en erfgrens","Eventuele punten noteren die je op de schouw moet checken"],
-    uit:["Projectschets met plek en kabeltracés, inclusief aannames","Lijst met aandachtspunten","Eventueel: lijst met punten om te checken op de schouw"],
+    uit:["Projectschets met plek en kabeltracés, inclusief aannames"],
     klaar:["Objecten passen op de plek, inclusief vrije ruimtes","Kabeltracés zijn ingetekend","Aandachtspunten zijn benoemd"],
     open:["PGS 37-1: niet elke engineer weet hoe de PGS werkt. Kennis delen of training regelen, zodat de eerste toets al in het concept kan."],
     letop:"Leg je <b>aannames en uitsluitingen</b> goed vast (in de schets en het projectplan). Wil de klant later iets anders, dan is dat meerwerk." },
@@ -288,14 +292,14 @@ const STAPPEN = [
     open:["Wanneer is een schouw wel nodig? Criteria afspreken (bijv. bestaande installatie, onduidelijke situatie ter plekke, geen recente foto's).","Later: PGS 37-1 checklist-pagina maken die je op de schouw op je telefoon opent, zodat je minder vergeet."],
     input:["Conceptoplossing (projectschets)","Punten om te checken uit de bureaustudie en het concept"],
     doen:["Schouw plannen met de klant (datum, contactpersoon ter plekke, toegang tot de installatie)","Plek batterij, PCS en CS bekijken: ondergrond, bereikbaarheid kraan en brandweer","Bestaande HVK / MS-installatie bekijken: ruimte voor velden of stroken, typeplaatjes","Kabeltracé lopen en afstanden schatten","PGS 37-1 ter plekke meenemen: afstand tot gebouwen en erfgrens meten, brandweerbereikbaarheid, bluswater, omgeving (kwetsbare objecten, opslag brandbare stoffen)","Foto's maken van alles wat je later nodig hebt"],
-    uit:["Schouwverslag met foto's in de projectmap","Eerste PGS 37-1 toets (afstanden en bereikbaarheid)","Conceptoplossing bijgewerkt waar nodig"],
-    klaar:["Aansluitpunt bekend (HVK of MS-veld)","Plek en globaal tracé bekend","Afstanden voor PGS 37-1 gemeten","Typeplaatjes en bestaande beveiligingen op de foto"] },
+    uit:["Schouwverslag met foto's in de projectmap", "Eerste PGS 37-1 toets (afstanden en bereikbaarheid)"],
+    klaar:["Aansluitpunt bekend (HVK of MS-veld)","Plek en globaal tracé bekend","Afstanden voor PGS 37-1 gemeten","Typeplaatjes en bestaande beveiligingen op de foto","Conceptoplossing is bijgewerkt waar nodig"] },
   { f:0, sk:["SLD MS","Schemamutatie IST-SOLL","Kabelberekening LS","Installatieschema LS","Vision loadflow berekening"], t:"Voorlopig ontwerp (VO)", rol:"Engineer + EMS engineer",
     doel:"Het concept, na eventuele schouw, elektrisch uitwerken tot een voorlopig ontwerp. Dit is de basis voor het projectplan en de calculatie.",
     input:["Projectschets","Schouwverslag (indien schouw)","Productdata"],
     doen:["Eendraadschema (SLD) maken","Bij een bestaande installatie: schemamutatie (WAS-WORD)","LS: kabelberekening (Kabelkompas of Intelec)","MS: Vision-model, loadflow en kortsluiting","Kabeltypen en doorsneden vastleggen voor de calculatie","Netcode-type bepalen (PGMD/ESMD, type A/B/C/D) met de PGMD/ESMD-wijzer en vastleggen in de uitgangspunten, zodat de klant weet wat er op hem afkomt (bij type B en hoger: simulaties en praktijktesten)","Controleren of de omvormer/PCS op de lijst goedgekeurde omvormers van Netbeheer Nederland staat (aparte lijst voor type A en type B, zie links hieronder; de lijsten worden periodiek bijgewerkt, check op de RfG-pagina of er een nieuwere versie is). Staat hij er niet op: conformiteitscertificaat of simulatie- en testresultaten opvragen bij de leverancier","EMS: de EMS engineer maakt het VO voor de EMS (o.a. EMS-concept, OT-IT, meting en datakabels)","Projectschets bijwerken waar nodig"],
-    uit:["SLD [MS]","Schemamutatie WAS-WORD [MS]","Vision-model [MS]","Kabelberekening [LS]","VO EMS","Projectschets","Uitgangspunten en uitsluitingen","Netcode-check"],
-    klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","SLD en schemamutatie zijn klaar","Alles wat in de calculatie moet, is bekend"],
+    uit:["SLD [MS]", "Schemamutatie WAS-WORD [MS]", "Vision-model [MS]", "Kabelberekening [LS]", "VO EMS", "Projectschets", "Uitgangspunten en uitsluitingen", "Netcode-check"],
+    klaar:["Kabeltypen en doorsneden zijn onderbouwd (kabelberekening of Vision)","Alles wat in de calculatie moet, is bekend"],
     tools:[["Kabelkompas","https://kabelkompas.nl"],["PGMD / ESMD-wijzer",CONF],["Lijst goedgekeurde omvormers type A","https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf"],["Lijst goedgekeurde omvormers type B","https://netbeheernederland.nl/sites/default/files/2025-01/Goedgekeurde%20omvormers%20type%20B%20dd%2016-12-2024.pdf"],["Netbeheer Nederland RfG (nieuwste lijsten)","https://www.netbeheernederland.nl/requirements-generators"]] },
   { f:0, sk:["Projectplan"], t:"Projectplan opstellen", rol:"Engineer", eng:true,
     doel:"Een projectplan dat werkt als gids: de projectleider die het na tekening opent, weet meteen wat er is afgesproken en wat hij moet doen.",
@@ -309,37 +313,37 @@ const STAPPEN = [
     doel:"De kosten van de oplossing bepalen in AFAS.",
     input:["Projectplan","Voorlopig ontwerp (VO)","Stuklijsten per product (voor sommige producten nog niet volledig)","Offertes leveranciers en aannemer waar nodig"],
     doen:["Calculatie maken in AFAS op het projectnummer","Bestaande stuklijsten gebruiken voor materiaal","Uren begroten: engineering, projectleiding, uitvoering en testen","Ontbrekende prijzen opvragen bij leverancier of aannemer","Risicopost voor open punten"],
-    uit:["Calculatie in AFAS","Calculatie als PDF in de projectmap onder 0. Calculatie"],
+    uit:["Calculatie in AFAS", "Calculatie als PDF in de projectmap onder 0. Calculatie"],
     klaar:["Alle onderdelen uit het projectplan zitten in de calculatie"],
     open:["Stuklijsten zijn nog niet voor alle producten volledig. Uitzoeken hoe we ze aanvullen en of we calculatietemplates kunnen maken (bijv. met prijzen van aannemers), zodat we kosten kunnen inschatten zonder 2 à 3 weken op een offerte te wachten."] },
   { f:0, t:"Vier-ogencheck", rol:"Engineer + collega-engineer", eng:true,
     doel:"Een collega-engineer controleert het projectplan en de calculatie voordat ze naar de accountmanager gaan.",
     input:["Projectplan met projectschets (PDF)","Calculatie in AFAS (en als PDF)"],
     doen:["Projectplan en calculatie als PDF per mail naar een collega-engineer sturen","De calculatie in AFAS ter controle naar dezelfde collega sturen","Collega controleert: is de oplossing technisch juist, zijn de aannames en uitsluitingen compleet, sluit de calculatie aan op het projectplan, is het projectplan duidelijk genoeg als gids voor de projectleider","Collega controleert de calculatie ook in AFAS en zet hem daarna terug naar jou","Collega mailt terug met akkoord of opmerkingen","Opmerkingen verwerken"],
-    uit:["Mail van de collega met akkoord of opmerkingen","Calculatie in AFAS gecontroleerd en teruggezet naar jou","Gecontroleerd projectplan en calculatie"],
+    uit:[],
     klaar:["Collega-engineer heeft akkoord gegeven","Calculatie staat in AFAS weer bij jou","Opmerkingen zijn verwerkt"] },
   { f:0, t:"Doorzetten naar accountmanager", rol:"Engineer", eng:true,
     doel:"Projectplan en calculatie in Salesforce overdragen, zodat de accountmanager de offerte kan maken.",
     input:["Gecontroleerd projectplan (PDF)","Gecontroleerde calculatie (PDF)"],
     doen:["Projectplan en calculatie als PDF uploaden bij de verkoopkans in Salesforce","In Salesforce een bericht plaatsen met @accountmanager: projectplan en calculatie zijn gereed, de offerte kan gemaakt worden","De calculatietaak in Salesforce afvinken als \"Klaar\""],
-    uit:["Verkoopkans met projectplan en calculatie (PDF)","Bericht aan de accountmanager in Salesforce"],
+    uit:[],
     klaar:["Beide PDF's staan bij de verkoopkans","Accountmanager is via @-bericht op de hoogte","Calculatietaak in Salesforce staat op Klaar"] },
   { f:0, t:"Offerte opstellen", rol:"Accountmanager",
     doel:"Commercieel voorstel aan de klant.", input:["Projectplan","Calculatie"], doen:["Offerte maken en versturen"], uit:["Offerte"], klaar:["Offerte verstuurd"] },
   { f:0, t:"Offerte getekend door klant", rol:"Klant", poort:true,
-    doel:"Opdracht. Zonder getekende offerte geen verdere engineering.", input:["Offerte"], doen:["Klant tekent de offerte (via de accountmanager)"], uit:["Getekende offerte in Salesforce"], klaar:["Opdracht is gescoord"] },
+    doel:"Opdracht. Zonder getekende offerte geen verdere engineering.", input:["Offerte"], doen:["Klant tekent de offerte (via de accountmanager)"], uit:[], klaar:["Getekende offerte staat in Salesforce","Opdracht is gescoord"] },
   { f:0, t:"Getekende offerte in projectmap", rol:"Engineer", poort:true,
     doel:"De getekende offerte vastleggen in het project, zodat de overdracht naar engineering kan starten.",
     input:["Melding \"gescoorde opdracht\" in AFAS","Getekende offerte in Salesforce"],
     doen:["Zodra de offerte getekend is, krijg je meestal een melding van een gescoorde opdracht in AFAS","Getekende offerte uit Salesforce halen","Getekende offerte in de projectmap zetten","De melding in AFAS doorklikken: de opdracht komt dan bij de teammanagers terecht"],
-    uit:["Getekende offerte in de projectmap","Opdracht in AFAS doorgezet naar de teammanagers"], klaar:["Getekende offerte staat in de projectmap","Opdracht ligt bij de teammanagers"] },
+    uit:[], klaar:["Getekende offerte staat in de projectmap","Opdracht ligt bij de teammanagers"] },
 
   // ---------- fase 1 ----------
   { f:1, t:"Kennismaking met klant", rol:"Projectleider",
     open:["Stappen van de projectleider in fase 1 (1.1 t/m 1.5, 1.14 en 1.15) doorlopen met een projectleider: kloppen ze, en wat gebeurt er nadat de opdracht bij de teammanagers ligt (wie wijst de projectleider toe)?"],
     doel:"Verwachtingen afstemmen en contactpersonen vastleggen.", input:["Projectplan","Offerte"],
     doen:["Eerste contact: planning, aanspreekpunten, toegang tot de locatie","Vragen welke gegevens de klant nog moet leveren (IV'er, bestaande installatie, netbeheerder)"],
-    uit:["Contactpersonen en afspraken in het project"], klaar:["Klant weet wat er gaat gebeuren en wat hij moet leveren"] },
+    uit:[], klaar:["Klant weet wat er gaat gebeuren en wat hij moet leveren","Contactpersonen en afspraken staan in het project"] },
   { f:1, sk:["Integrated Engineering","Projectplan"], t:"Uitgangspunten en programma van eisen", rol:"Projectleider", eng:true,
     doel:"Vastleggen waar het ontwerp aan moet voldoen voordat er getekend en gerekend wordt.",
     input:["Projectplan met uitgangspunten en uitsluitingen","Conceptopstelling"],
@@ -349,40 +353,40 @@ const STAPPEN = [
     doel:"Materiaal met lange levertijd (batterij, PCS, trafo/compactstation, MS-installatie) direct na opdracht bestellen, zodat de levertijd niet de planning bepaalt.",
     input:["Getekende offerte","Voorlopig ontwerp (VO)","Projectplan"],
     doen:["Werkvoorbereider checkt bij de engineer welke onderdelen al vastliggen in het VO (type, vermogen, spanning, kortsluitvastheid)","Werkvoorbereider bestelt alleen die assets (stations, trafo's, alles met lange levertijd)","Leverdata vastleggen in de planning"],
-    uit:["Bestellingen kritisch materiaal met leverdata"],
+    uit:[],
     klaar:["Kritisch materiaal is besteld","Specificatie is door de engineer bevestigd"],
     letop:"Bestel alleen wat zeker vastligt. Twijfel over de specificatie (bijv. kortsluitvastheid of trafovermogen)? Eerst uitzoeken, anders bestel je het verkeerde." },
   { f:1, t:"Projectteam samenstellen", rol:"Projectleider",
-    doel:"Wie doet wat in dit project.", input:["Programma van eisen"], doen:["Engineer, EMS engineer, tekenaar en werkvoorbereider toewijzen (meestal dezelfde engineer als in de intake)"], uit:["Team met eigenaren per stap"], klaar:["Elke stap in fase Engineering heeft een eigenaar"] },
+    doel:"Wie doet wat in dit project.", input:["Programma van eisen"], doen:["Engineer, EMS engineer, tekenaar en werkvoorbereider toewijzen (meestal dezelfde engineer als in de intake)"], uit:[], klaar:["Elke stap in fase Engineering heeft een eigenaar"] },
   { f:1, t:"Overdrachtsmoment", rol:"Projectleider + werkvoorbereider + werkverantwoordelijke + engineer",
     doel:"Projectleider, werkvoorbereider, werkverantwoordelijke (WV'er) en engineer lopen samen de oplossing, afspraken en aandachtspunten door.",
     input:["Projectplan","Conceptopstelling","Schouwverslag"],
     doen:["Overdracht inplannen met engineer, projectleider, werkvoorbereider en werkverantwoordelijke (EMS engineer alleen als er een EMS in het project zit)","Engineer vult het Project Overdrachtsformulier ENG-PM in en loopt het samen door","Keuzes en open punten uit de conceptfase doorlopen"],
-    uit:["Project Overdrachtsformulier ENG-PM","Actielijst open punten"], klaar:["Projectleider en team kennen de keuzes en de open punten"] },
+    uit:["Project Overdrachtsformulier ENG-PM", "Actielijst open punten"], klaar:["Projectleider en team kennen de keuzes en de open punten"] },
   { f:1, t:"Schouw met aannemer en klant", rol:"Projectleider + werkverantwoordelijke + aannemer + klant + werkvoorbereider (optioneel)",
     doel:"Na de overdracht gaan projectleider, werkverantwoordelijke (WV'er), aannemer en klant samen, eventueel met de werkvoorbereider, naar de locatie om de uitvoering door te nemen en afspraken te maken.",
     input:["Actielijst uit de overdracht","Projectschets / conceptopstelling","Schouwverslag uit fase 0 (indien schouw)"],
     doen:["Schouw inplannen met projectleider, werkverantwoordelijke (WV'er), aannemer en klant; werkvoorbereider sluit aan als dat nodig is","Ter plekke doorlopen: opstelplaats, kabeltracés, bereikbaarheid, bouwplaats en eventuele obstakels","Afspraken maken met de aannemer over uitvoering, werkverdeling en planning","Met de klant afstemmen: toegang tot het terrein, werktijden, afschakelmomenten en wat de klant zelf regelt","De projectleider maakt altijd een schouwverslag met foto's: wat is besproken, afspraken met eigenaar en de foto's van de locatie; verslag in de projectmap zetten en delen met alle deelnemers","Punten die het ontwerp raken terugkoppelen aan de engineer"],
-    uit:["Schouwverslag met foto's","Afspraken met de aannemer","Afspraken met de klant"],
-    klaar:["Schouwverslag met foto's staat in de projectmap en is gedeeld","Aannemer kent de locatie en het ontwerp","Afspraken en open punten liggen vast met eigenaar"] },
+    uit:["Schouwverslag met foto's", "Afspraken met de aannemer", "Afspraken met de klant"],
+    klaar:["Schouwverslag is gedeeld met aannemer en klant","Aannemer kent de locatie en het ontwerp","Afspraken en open punten liggen vast met eigenaar"] },
   { f:1, t:"Wijzigingen bespreken en ontwerp toetsen", rol:"Engineer + projectleider",
     doel:"In fase 0 is een groot deel van het ontwerp al gemaakt (VO). Nu kijk je of het nog steeds overeenkomt met de wensen van de klant voordat je alles definitief maakt.",
     input:["Schouwverslag met foto's en afspraken uit 1.6","Voorlopig ontwerp (VO)","Projectplan met aannames en uitsluitingen","Getekende offerte","Uitkomst kennismaking met de klant"],
     doen:["Wijzigingen uit de schouw (1.6) bespreken: wat verandert er aan opstelling, tracés, aansluiting of planning","VO en aannames met de klant doorlopen: klopt de plek, het vermogen, de aansluiting en de planning nog?","Wijzigingen ten opzichte van de offerte vastleggen","Wijzigingen buiten de aannames en uitsluitingen als meerwerk melden aan de projectleider","Bepalen welke ontwerpstukken aangepast moeten worden"],
-    uit:["Bevestigde uitgangspunten voor het definitieve ontwerp","Lijst met wijzigingen en eventueel meerwerk"],
-    klaar:["Klant heeft het VO (met eventuele wijzigingen) bevestigd","Meerwerk is gemeld"],
+    uit:["Lijst met wijzigingen en eventueel meerwerk"],
+    klaar:["Klant heeft het VO (met eventuele wijzigingen) bevestigd","Uitgangspunten voor het definitieve ontwerp liggen vast","Meerwerk is gemeld"],
     letop:"Je maakt in fase 1 niets opnieuw: je werkt de stukken uit het VO bij en maakt ze definitief." },
   { f:1, t:"Calculatie bijwerken (bij wijzigingen)", optie:true, rol:"Projectleider",
     doel:"Als de wijzigingen uit 1.7 de kosten raken, werkt de projectleider de calculatie bij voordat het ontwerp definitief wordt.",
     input:["Lijst met wijzigingen en eventueel meerwerk (1.7)","Calculatie in AFAS uit fase 0"],
     doen:["Wijzigingen doorrekenen in de calculatie in AFAS (materiaal, uren, aannemer)","Meerwerk dat buiten de aannames en uitsluitingen valt, apart opnemen en met de klant afstemmen","Engineer informeren als de calculatie andere keuzes vraagt"],
-    uit:["Bijgewerkte calculatie in AFAS","Meerwerkopgave (indien van toepassing)"],
+    uit:["Bijgewerkte calculatie in AFAS", "Meerwerkopgave (indien van toepassing)"],
     klaar:["Calculatie past bij het ontwerp dat definitief wordt","Meerwerk is akkoord of afgewezen door de klant"] },
   { f:1, sk:["Projecttekening TOPO","SLD MS","Schemamutatie IST-SOLL","Vision loadflow berekening","Kabelberekening LS","Installatieschema LS"], t:"Definitief ontwerp (DO)", rol:"Engineer + EMS engineer",
     doel:"Alle ontwerpstukken uit het VO bijwerken en definitief maken. Je maakt niets opnieuw: je werkt het VO uit op basis van de toets aan de klantwensen.",
     input:["Voorlopig ontwerp (VO)","Uitkomst toets klantwensen","Programma van eisen","Productdata (maten, vrije ruimtes, aansluitzijden)"],
     doen:["Projecttekening: stations op coördinaten (RD) intekenen, opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas of Intelec): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en EMS-tekening (OT-IT); datakabels en meetpunten afstemmen met de engineer"],
-    uit:["Projecttekening [MS,LS]","SLD [MS]","Schemamutatie WAS-WORD [MS]","Conclusiedocument netberekening [MS]","Kabelberekening per station [LS]","Installatieschema per station [LS]","EMS-tekening (OT-IT) [LS]"],
+    uit:["Projecttekening [MS,LS]", "SLD [MS]", "Schemamutatie WAS-WORD [MS]", "Conclusiedocument netberekening [MS]", "Kabelberekening per station [LS]", "Installatieschema per station [LS]", "EMS-tekening (OT-IT) [LS]"],
     klaar:["Alle stukken zijn onderling consistent (tekening, SLD, berekeningen)","Spanningen, belastingen en kortsluitvastheid zijn aangetoond","Elke kabel voldoet en past op de klemmen","EMS sluit aan op SLD en tekening"],
     letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
     open:["Later: template maken voor het conclusiedocument van de netberekening (loadflow per situatie, kortsluitberekeningen, conclusie)."],
@@ -404,24 +408,24 @@ const STAPPEN = [
     doel:"Selectieve MS- en LS-beveiliging, afgestemd op de netbeheerder. De projectleider vraagt het aan, een beveiligingsspecialist maakt de instellingen.",
     input:["SLD","Instellingen netbeheerder","Kortsluitgegevens (kabelberekening / Vision)"],
     doen:["Projectleider vraagt de instelbladen aan via de engineeringsbox (actie SI), met SLD en gegevens","Beheerder van de engineeringsbox maakt de map aan (Engineering > 00 aanvraag beveiligingsinstellingen > In behandeling instellingen > projectnummer – projectnaam), zet de mail en bijlagen erin en stuurt de mail door naar de beveiligingsspecialist","Beveiligingsspecialist bepaalt de selectiviteit en maakt de instelbladen; afwijkingen stemt hij af met de netbeheerder","Na ontvangst van de instelbladen vraagt de aanvrager zelf uitvoeringscapaciteit aan bij de Infra backoffice"],
-    uit:["Instelbladen"], klaar:["Instellingen passen binnen die van de netbeheerder","Instelbladen in de projectmap"] },
+    uit:["Instelbladen"], klaar:["Instellingen passen binnen die van de netbeheerder"] },
   { f:1, t:"Review ontwerp (collega)", rol:"Engineer + collega-engineer",
     doel:"Een collega-engineer kijkt het definitief ontwerp na voordat het vrijkomt, met een korte checklist van de punten die duur zijn als ze fout zijn.",
     input:["Definitief ontwerp (DO)","PGS 37-1 analyse","Instelbladen"],
     doen:["Engineer legt het DO voor aan een collega-engineer (net als de vier-ogencheck: per mail met PDF's)","Collega loopt de checklist na: aardingsstelsel en IMD; kortsluitvastheid MS en LS; beveiliging en selectiviteit; kabelberekening; PGS 37-1 afstanden en maatregelen; netcode-type en omvormerlijst","Collega geeft akkoord of opmerkingen per mail","Engineer verwerkt de opmerkingen en koppelt terug"],
-    uit:["Gereviewd ontwerp met reviewmail"], klaar:["Alle opmerkingen verwerkt of beantwoord","Collega heeft akkoord gegeven"] },
+    uit:[], klaar:["Alle opmerkingen verwerkt of beantwoord","Collega heeft akkoord gegeven"] },
   { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
     doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
-    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:["Vrijgegeven ontwerpdossier"], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven"] },
+    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:[], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven"] },
   { f:1, t:"Doorzetten naar Werkvoorbereiding", rol:"Projectleider", poort:true,
-    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase formeel afsluiten en overdragen"], uit:["Project in fase Werkvoorbereiding"], klaar:["Ontwerp vrijgegeven"] },
+    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase formeel afsluiten en overdragen"], uit:[], klaar:["Project staat in fase Werkvoorbereiding"] },
 
   // ---------- fase 2 ----------
   { f:2, t:"AFAS invullen", rol:"Werkvoorbereider",
     doel:"Het project in AFAS compleet maken in vier onderdelen: algemene gegevens, reservering assets, VGM-plan en overdrachtsformulier voor de aannemer.",
     input:["Getekende offerte en projectplan","Gegevens uit Salesforce","Vrijgegeven ontwerp en projecttekening met kabeltracés","Materiaallijst uit de calculatie; kritisch materiaal dat al besteld is (1.3)","Afspraken uit de schouw met aannemer en klant (1.6)"],
     doen:["1. Algemene gegevens: projectteam, installateurgegevens, klantgegevens, EAN-code en aansluitgegevens","2. Reservering assets: de assets en het overige materiaal reserveren en leverdata in de planning zetten","3. VGM-plan: KLIC-oriëntatie (knelpunten met de tracés terug naar de engineer); BDOK = eerste scan voor het bodemonderzoek: is die rood, dan aanvullend onderzoek aanvragen (bijv. bij Antea); zo nodig sondering; VGM-plan laten genereren en de open gedeelten invullen (risicotabel, PBM, alarmkaart, startwerkoverleg)","4. Overdrachtsformulier aannemer: projectgegevens, contactpersonen, meting, reservering station, omschrijving werkzaamheden met uitgangspunten en uitsluitingen, bijlagen en gegevens per station; aannemer contracteren en plaatsings- en IBS-datum afstemmen"],
-    uit:["Algemene gegevens in AFAS","Reservering assets in AFAS","KLIC-oriëntatie","BDOK","VGM-plan","Overdrachtsformulier aannemer"],
+    uit:["KLIC-oriëntatie", "BDOK", "VGM-plan", "Overdrachtsformulier aannemer"],
     klaar:["Alle vier de onderdelen in AFAS zijn ingevuld","VGM-plan is compleet, ook de open gedeelten","Overdrachtsformulier is naar de aannemer"],
     open:["Wanneer is een sondering nodig? Criteria vastleggen.","Werkinstructie oplevering (foto's per station) koppelen aan het overdrachtsformulier."] },
   { f:2, t:"SAT-formulier voorbereiden", alleen:"EOS", rol:"Werkvoorbereider", open:["Werkvoorbereiders moeten nog uitleg krijgen over het voorbereiden van het SAT-formulier."],
@@ -430,8 +434,8 @@ const STAPPEN = [
     doel:"De aannemer krijgt in één keer alle documenten die nodig zijn voor de uitvoering, in de vrijgegeven versie.",
     input:["Vrijgegeven ontwerp","Projectplan","Instelbladen","Overdrachtsformulier en VGM-plan uit AFAS (2.1)","SAT-formulier (2.2)","Planning"],
     doen:["Projectleider stuurt één mail naar de aannemer met alle documenten voor de uitvoering, in de vrijgegeven versie","ZIP-map maken met alle documenten voor de uitvoering: oriëntatie-KLIC, projecttekening (opstelling, kabelloop), engineeringsdocumenten (SLD, schemamutatie WAS-WORD, installatieschema's, kabelberekeningen, netberekening), instelbladen, projectplan, overdrachtsformulier, VGM-plan, SAT-formulier, PGS 37-1-maatregelen, datasheets en installatiehandleidingen, V&G-plan/TRA, planning, eisen opleverdossier, contactlijst","Documentenlijst toevoegen met per document de revisie","ZIP-naam met projectnummer en datum, bijv. projectnummer_Uitvoeringspakket_datum.zip","ZIP uiterlijk X weken vóór de startdatum naar de aannemer sturen en een kopie opslaan in de projectmap onder 3. Werkvoorbereiding"],
-    uit:["Mail aan de aannemer met het uitvoeringspakket","Uitvoeringspakket (ZIP) met documentenlijst","Kopie in 3. Werkvoorbereiding"],
-    klaar:["Aannemer heeft het pakket X weken vóór de startdatum ontvangen","Alle documenten zijn de vrijgegeven versie"],
+    uit:["Uitvoeringspakket (ZIP) met documentenlijst"],
+    klaar:["Aannemer heeft het pakket X weken vóór de startdatum ontvangen","Alle documenten zijn de vrijgegeven versie","Kopie van het pakket staat in 3. Werkvoorbereiding"],
     letop:"Bij een wijziging een nieuwe versie van het pakket sturen (nieuwe datum) en de aannemer melden dat de oude vervalt.",
     open:["Hoeveel weken vóór de startdatum moet het uitvoeringspakket bij de aannemer zijn? Termijn afspreken (X weken)."] },
   { f:3, t:"Startwerkoverleg op locatie", rol:"Aannemer + werkverantwoordelijke",
@@ -444,34 +448,34 @@ const STAPPEN = [
     doel:"Veilig graven en de kabels leggen volgens het ontwerp.",
     input:["Projecttekening met kabeltracés","KLIC-oriëntatie","Kabelberekening (kabeltypen en legwijze)"],
     doen:["KLIC-graafmelding doen vóór het graven (de oriëntatiemelding is niet genoeg)","Kabels leggen volgens tracé, type en legwijze uit het ontwerp","Tracé en moffen inmeten zolang de sleuf nog open is (daarna is de kabel niet meer te zien); aanleveren gebeurt pas bij de oplevering (4.3)"],
-    uit:["KLIC-graafmelding","Ingemeten tracé"], klaar:["Kabels liggen volgens ontwerp en zijn ingemeten"] },
+    uit:["Ingemeten tracé"], klaar:["KLIC-graafmelding is gedaan","Kabels liggen volgens ontwerp en zijn ingemeten"] },
   { f:3, t:"Levering en plaatsing assets", rol:"Werkvoorbereider + aannemer",
     doel:"Stations, trafo's, batterijen en PCS komen op tijd en komen goed te staan.",
     input:["Bestellingen en reservering assets met leverdata","Projecttekening met opstelling en maatvoering","Funderingstekening leverancier"],
     doen:["Werkvoorbereider stemt de levering af met leverancier en aannemer (datum, kraan, bereikbaarheid)","Aannemer maakt de fundering en plaatst de assets volgens de projecttekening","Vrije ruimtes en PGS 37-1-afstanden controleren bij plaatsing"],
-    uit:["Geplaatste assets"], klaar:["Assets staan volgens de projecttekening, inclusief vrije ruimtes"] },
+    uit:[], klaar:["Assets staan volgens de projecttekening, inclusief vrije ruimtes"] },
   { f:3, t:"Aansluiten MS en LS", rol:"Aannemer + werkverantwoordelijke",
     doel:"De installatie veilig aansluiten volgens het ontwerp.",
     input:["SLD en installatieschema's","Instelbladen","Afspraken over afschakelmomenten met klant en netbeheerder"],
     doen:["Werken onder BEI, met de werkverantwoordelijke (WV'er) op locatie","Afschakelen bij klant of netbeheerder volgens afspraak","MS en LS aansluiten volgens SLD en installatieschema's"],
-    uit:["Aangesloten installatie (nog niet in bedrijf)"], klaar:["Alles aangesloten volgens ontwerp; klaar voor de eerste inspectie"] },
+    uit:[], klaar:["Alles aangesloten volgens ontwerp; klaar voor de eerste inspectie"] },
   { f:3, t:"Voortgang en afwijkingen", rol:"Projectleider",
     doel:"Grip op planning, afwijkingen en meerwerk tijdens de uitvoering.",
     input:["Planning","Meldingen van aannemer en WV'er"],
     doen:["Wekelijks de voortgang bespreken met de aannemer","Afwijkingen en meerwerk laten melden bij de projectleider: geen wijziging zonder engineering (zie Wijziging tijdens het project)","Meerwerk vastleggen en met de klant afstemmen"],
-    uit:["Afwijkingen en meerwerk geregistreerd"], klaar:["Alle afwijkingen zijn beoordeeld door engineering en vastgelegd"] },
+    uit:[], klaar:["Alle afwijkingen zijn beoordeeld door engineering en vastgelegd"] },
   { f:3, t:"Gereed melden voor inspectie", rol:"Aannemer + projectleider", poort:true,
     doel:"Formeel overdragen van bouw naar inspectie en inbedrijfname.",
     input:["Aangesloten installatie","Lijst met afwijkingen"],
     doen:["Aannemer meldt het werk gereed bij de projectleider","Projectleider plant de eerste inspectie (4.1) en, bij EOS, de SAT (4.2)"],
-    uit:["Gereedmelding aannemer"], klaar:["Inspectie is ingepland"] },
+    uit:[], klaar:["Aannemer heeft gereedgemeld","Inspectie is ingepland"] },
 
   // ---------- fase 4 ----------
   { f:4, t:"Eerste inspectie en inbedrijfname", rol:"Aannemer + IV'er",
     doel:"Aantonen dat de nieuwe installatie veilig is voordat hij in gebruik gaat. Voor LS is een eerste inspectie volgens NEN 1010 verplicht.",
     input:["Gebouwde installatie","Definitief ontwerp (SLD, installatieschema's, kabelberekeningen)"],
     doen:["LS: eerste inspectie volgens NEN 1010 (deel 6): visuele inspectie en metingen, o.a. continuïteit beschermingsleidingen, isolatieweerstand, impedantie foutstroomketen (Zs) en werking aardlek/IMD","MS: inbedrijfstelling en inspectie volgens NEN 3840 / NEN-EN-IEC 61936-1","Gebreken herstellen en opnieuw meten","IV'er beoordeelt de rapporten en geeft vrij voor inschakelen","Inschakelen volgens schakelprogramma"],
-    uit:["Inspectierapport eerste inspectie NEN 1010 [LS]","Inspectie-/inbedrijfstellingsrapport MS [MS]","Vrijgave IV'er voor inschakelen","Schakelprogramma"],
+    uit:["Inspectierapport eerste inspectie NEN 1010 [LS]", "Inspectie-/inbedrijfstellingsrapport MS [MS]", "Schakelprogramma"],
     klaar:["Inspectie zonder openstaande gebreken","IV'er heeft vrijgegeven"],
     open:["Wie voert de eerste inspectie uit: de aannemer (IV'er beoordeelt en geeft vrij), de IV'er zelf, of een onafhankelijke inspecteur? Nog vast te leggen."] },
   { f:4, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", alleen:"EOS", rol:"IV'er", eng:true,
@@ -484,24 +488,24 @@ const STAPPEN = [
     doel:"De aannemer levert alle gegevens aan die nodig zijn voor de revisie en het opleverdossier.",
     input:["Eisen opleverdossier (uit het uitvoeringspakket)"],
     doen:["Binnen 10 dagen na oplevering aan de klant aanleveren, zoals afgesproken in het overdrachtsformulier","Foto's per station aanleveren als ZIP, goed leesbaar, volgens de werkinstructie oplevering","Ingemeten kabels, objecten en tracés aanleveren in AutoCAD (DWG), zodat de tekenaars ze kunnen verwerken in ArcGIS","Meetrapporten en inspectierapporten aanleveren","Afwijkingen ten opzichte van het ontwerp aangeven (lengtes, kabeltypen, posities)","Foto's van de uitvoering, o.a. van open sleuven en aansluitingen"],
-    uit:["Inmeetgegevens (AutoCAD/DWG)","Meet- en inspectierapporten","Lijst met afwijkingen","Foto's in 7. Revisie & Foto's"], klaar:["Alle gevraagde gegevens zijn binnen en bruikbaar voor ArcGIS"] },
+    uit:["Inmeetgegevens (AutoCAD/DWG)", "Meet- en inspectierapporten", "Foto's in 7. Revisie & Foto's"], klaar:["Alle gevraagde gegevens zijn binnen en bruikbaar voor ArcGIS","Lijst met afwijkingen is aangeleverd"] },
   { f:4, t:"Revisie aannemer controleren", rol:"Projectleider",
     doel:"Controleren of het revisiewerk van de aannemer klopt en compleet is, voordat de tekenaar het verwerkt.",
     input:["Inmeetgegevens (AutoCAD/DWG)","Meet- en inspectierapporten","Lijst met afwijkingen","Foto's"],
     doen:["Controleren of alle gevraagde gegevens er zijn (volgens de eisen opleverdossier)","Controleren of de inmeetgegevens kloppen met wat er gebouwd is en bruikbaar zijn voor ArcGIS","Afwijkingen ten opzichte van het ontwerp beoordelen; bij twijfel de engineer laten meekijken","Ontbrekende of foute gegevens terugsturen naar de aannemer"],
-    uit:["Goedgekeurde revisie aannemer","Eventueel: terugkoppeling aan de aannemer"],
+    uit:[],
     klaar:["Revisie van de aannemer is compleet en klopt","Tekenaar kan aan de slag"] },
   { f:4, t:"Revisie verwerken", rol:"Tekenaar", eng:true,
     doel:"Tekeningen, SLD en ArcGIS gelijk aan wat er gebouwd is.",
     input:["Goedgekeurde revisie aannemer","Inmeetgegevens aannemer (AutoCAD/DWG)","Meetrapporten","Lijst met afwijkingen"],
     doen:["Inmeetgegevens verwerken in ArcGIS","Revisie uit de uitvoering verwerken in tekeningen en SLD","Kabelberekening bijwerken als lengtes of typen afwijken"],
-    uit:["ArcGIS bijgewerkt","Revisietekeningen en SLD"], klaar:["Tekening en ArcGIS = werkelijkheid"] },
+    uit:["Revisietekeningen en SLD"], klaar:["Tekening en ArcGIS = werkelijkheid"] },
   { f:4, t:"Verwerkte revisie controleren", rol:"Projectleider",
     doel:"Controleren of de tekenaar de revisie goed heeft verwerkt voordat het opleverdossier naar de klant gaat.",
     input:["Revisietekeningen en SLD van de tekenaar","ArcGIS na verwerking","Goedgekeurde revisie aannemer (4.4)"],
     doen:["Revisietekeningen en SLD naast de revisie van de aannemer leggen","Controleren of ArcGIS overeenkomt met wat er gebouwd is","Afwijkingen terugsturen naar de tekenaar"],
-    uit:["Akkoord op de verwerkte revisie"],
-    klaar:["Revisietekeningen, SLD en ArcGIS kloppen met de werkelijkheid"] },
+    uit:[],
+    klaar:["Revisietekeningen, SLD en ArcGIS kloppen met de werkelijkheid","Projectleider heeft akkoord gegeven"] },
   { f:4, t:"Opleverdossier naar de klant", rol:"Projectleider", poort:true,
     doel:"De klant krijgt van Fudura een compleet opleverdossier van zijn installatie. Dit is wat anders dan 4.3: daar levert de aannemer aan Fudura, hier levert Fudura aan de klant.",
     input:["Revisietekeningen en SLD (akkoord in 4.6)","Eerste inspectierapport NEN 1010 (LS) / NEN 3840 (MS) (4.1)","Ingevuld SAT-formulier (4.2, alleen EOS)","Instelbladen","Handleidingen, datasheets en certificaten van de leveranciers"],
@@ -547,7 +551,8 @@ const ROLKLEUR = [
   [/klant/i, "#7f8c8d", "Klant"],
 ];
 const rolKleur = r => (ROLKLEUR.find(([re]) => re.test(r)) || [0, "#7f8c8d"])[1];
-const rolChips = rol => rol.split(/\s*[+\/]\s*/).map(r => { const opt = /\(optioneel\)/i.test(r), n = r.replace(/\s*\(optioneel\)/i, "").trim(); return `<span class="rchip${opt ? " opt" : ""}" style="--rc:${rolKleur(r)}"${opt ? ' title="Optioneel: sluit aan als dat nodig is"' : ""}>${esc(n.charAt(0).toUpperCase() + n.slice(1))}</span>`; }).join("");
+const rolNaam = r => (ROLKLEUR.find(([re]) => re.test(r)) || [0, 0, ""])[2];
+const rolChips = rol => rol.split(/\s*[+\/]\s*/).map(r => { const opt = /\(optioneel\)/i.test(r), n = r.replace(/\s*\(optioneel\)/i, "").trim(); return `<span class="rchip${opt ? " opt" : ""}" data-rol="${esc(rolNaam(r))}" style="--rc:${rolKleur(r)}"${opt ? ' title="Optioneel: sluit aan als dat nodig is"' : ""}>${esc(n.charAt(0).toUpperCase() + n.slice(1))}</span>`; }).join("");
 const kleur = f => `var(${FASEN[f].kleur})`;
 let sel = -1;
 
@@ -569,7 +574,7 @@ function stroom() {
 const lijstItem = x => { const m = /^\[([^\]]+)\]\s*/.exec(x); return m ? `<li class="tagli"><span class="tag" title="Alleen bij ${esc(m[1])}-projecten">${esc(m[1])}</span>${esc(x.slice(m[0].length))}</li>` : `<li>${esc(x)}</li>`; };
 const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(lijstItem).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
 /* ---------- Op te leveren documenten: wat erin moet, format, waar opslaan, links ----------
-   Sleutel = naam zoals in "Op te leveren" (zonder [MS]/[LS]). Velden: wat, eisen[], format, opslaan, wie, tools[[naam,link]], letop, open[] */
+   Sleutel = naam zoals in uit[] (getoond als 📄 onder "Klaar als") (zonder [MS]/[LS]). Velden: wat, eisen[], format, opslaan, wie, tools[[naam,link]], letop, open[] */
 const NBN_A = "https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf",
       NBN_B = "https://netbeheernederland.nl/sites/default/files/2025-01/Goedgekeurde%20omvormers%20type%20B%20dd%2016-12-2024.pdf",
       NBN_RFG = "https://www.netbeheernederland.nl/requirements-generators";
@@ -672,6 +677,34 @@ document.addEventListener("click", e => {
   if (!dp.open) dp.showModal();
   document.getElementById("docInhoud").scrollTop = 0;
 });
+/* ---------- klik op een rol: wie vallen eronder (namen alleen na toegangscode) ---------- */
+const TEAMROL = {
+  "Engineer": r => /engineer/i.test(r) && !/digital|ems|meetdienst/i.test(r),
+  "EMS engineer": r => /digital|ems/i.test(r),
+  "Projectleider": r => /projectleider/i.test(r),
+  "Beveiligingsspecialist": r => /beveiliging/i.test(r),
+  "Tekenaar": r => /tekenaar/i.test(r),
+  "Planner": r => /planner|calculator/i.test(r),
+};
+function rolHTML(naam) {
+  const omschr = (ROLLEN.find(([r]) => r.toLowerCase().startsWith(naam.toLowerCase())) || [0, ""])[1];
+  const f = TEAMROL[naam];
+  let wie;
+  if (!f) wie = `<p class="mini">Deze rol zit niet in het teamoverzicht van engineering.</p>`;
+  else if (!TEAM) wie = `<p class="mini">Namen zijn alleen zichtbaar na inloggen met de toegangscode van de site.</p>`;
+  else {
+    const lijst = TEAM.people.filter(p => p.rol && f(p.rol));
+    wie = lijst.length ? `<div class="pgrid">${lijst.map(p => `<div class="kaart pers"><b>${esc(p.naam)}</b><span class="mini">${esc(p.rol)}</span>${p.clusters && p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}</div>`).join("")}</div>` : `<p class="mini">Niemand gevonden in het teamoverzicht.</p>`;
+  }
+  return `<h4><span class="rchip" style="--rc:${rolKleur(naam)};font-size:16px;padding:3px 12px">${esc(naam)}</span></h4>${omschr ? `<p>${esc(omschr)}</p>` : ""}<h4 style="font-size:14px;margin-top:14px">Wie vallen hieronder</h4>${wie}`;
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest(".rchip[data-rol]"); if (!c || !c.dataset.rol || e.target.closest("button")) return;
+  const dp = document.getElementById("docpop");
+  document.getElementById("docInhoud").innerHTML = rolHTML(c.dataset.rol);
+  if (!dp.open) dp.showModal();
+  document.getElementById("docInhoud").scrollTop = 0;
+});
 document.getElementById("docSluit").addEventListener("click", () => document.getElementById("docpop").close());
 document.getElementById("docpop").addEventListener("click", e => { if (e.target.id === "docpop") e.target.close(); });
 
@@ -683,8 +716,7 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); if (STATUS.has(nm)) return `<span class="ob status" title="Status of handeling, geen apart document"><span class="obt">✓ ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}</span>`; return `<button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button>`; }).join("")}</div></div>
-      <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
+      <div class="vak check"><h4>Klaar als</h4><ul>${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<li class="docli"><button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button></li>`; }).join("")}${(s.klaar || []).map(lijstItem).join("")}</ul></div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
@@ -726,7 +758,7 @@ document.getElementById("popSluit").addEventListener("click", () => pop.close())
 addEventListener("keydown", e => { if (!pop.open || document.getElementById("docpop").open) return; if (e.key === "ArrowRight") kies(sel + 1); if (e.key === "ArrowLeft") kies(sel - 1); });
 
 document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, false)).join("");
-document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td><b>${esc(r)}</b></td><td>${esc(t)}</td></tr>`).join("");
+document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td>${rolNaam(r) && r.toLowerCase().startsWith(rolNaam(r).toLowerCase()) ? `<span class="rchip" data-rol="${esc(rolNaam(r))}" style="--rc:${rolKleur(r)}">${esc(r)}</span>` : `<b>${esc(r)}</b>`}</td><td>${esc(t)}</td></tr>`).join("");
 
 
 /* ---------- opleverset per producttype (checklist project-engineering v1.0) ---------- */
@@ -779,7 +811,7 @@ fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ?
     document.getElementById("team").innerHTML = `<p class="mini">Het teamoverzicht kon niet worden geladen: ${why}.</p>`; });
 
 /* ---------- nog vast te leggen: rode to-do-lijst ---------- */
-const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Op te leveren stukken zijn klikbaar (ⓘ = ingevuld, ＋ = nog leeg). Nog aanvullen: per stuk waar opslaan in de projectmap, tekenformat/titelblok, en de lege stukken.","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
+const ALGEMEEN_OPEN = ["Later: bij elke stap een voorbeeld uit een echt project toevoegen (bijv. projectschets, VO, projectplan, calculatie).","Documenten (📄) onder Klaar als zijn klikbaar (ⓘ = ingevuld, ＋ = nog leeg). Nog aanvullen: per stuk waar opslaan in de projectmap, tekenformat/titelblok, en de lege stukken.","Later: werkwijze voor projecten waarbij de aannemer veel zelf doet (bijv. zelf engineering of tekeningen): wat doen wij dan nog, wat controleren we en wat moet de aannemer aanleveren?"];
 function todo() {
   const items = ALGEMEEN_OPEN.map(x => [null, x]);
   STAPPEN.forEach(s => (s.open || []).forEach(x => items.push([s, x])));
@@ -792,7 +824,7 @@ function todo() {
 }
 todo();
 
-document.getElementById("rolLegenda").innerHTML = ROLKLEUR.map(([, c, n]) => `<span class="rchip" style="--rc:${c}">${n}</span>`).join("") + `<span class="rchip opt" style="--rc:#7f8c8d">gestippeld = optioneel</span>`;
+document.getElementById("rolLegenda").innerHTML = ROLKLEUR.map(([, c, n]) => `<span class="rchip" data-rol="${esc(n)}" style="--rc:${c}">${n}</span>`).join("") + `<span class="rchip opt" style="--rc:#7f8c8d">gestippeld = optioneel</span>`;
 stroom();
 const m = location.hash.match(/^#stap-(\d+)$/);
 if (m) kies(Math.min(STAPPEN.length, Math.max(1, +m[1])) - 1);
