@@ -71,8 +71,11 @@
   .vak li::marker { color:var(--oranje); }
   .vak.check li { list-style:none; margin-left:-19px; padding-left:22px; position:relative; }
   .vak.check li::before { content:"☐"; position:absolute; left:0; color:var(--groen); }
-  .vak.check li.docli::before { top:5px; }
-  .vak.check li.docli { margin-bottom:2px; }
+  .vak.check li.docli button.ob { all:unset; display:inline !important; cursor:pointer; font-size:15px; line-height:1.45; color:var(--fg); white-space:normal; text-decoration:underline dotted color-mix(in srgb, var(--groen) 70%, transparent); text-underline-offset:3px; }
+  .vak.check li.docli button.ob:hover { color:var(--groen); }
+  .vak.check li.docli button.ob .obt { white-space:normal; overflow:visible; }
+  .vak.check li.docli button.ob .obi { margin-left:4px; color:var(--groen); font-size:13px; }
+  .vak.check li.docli button.ob .spt { margin-left:4px; }
   .letop { margin-top:14px; background:color-mix(in srgb, var(--oranje) 10%, var(--kaart)); border:1px solid color-mix(in srgb, var(--oranje) 40%, var(--lijn)); border-radius:8px; padding:10px 12px; font-size:14.5px; }
   .letop b { color:var(--oranje); }
   .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
