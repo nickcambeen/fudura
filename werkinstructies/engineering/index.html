@@ -567,7 +567,8 @@ function stroom() {
 }
 
 const lijstItem = x => { const m = /^\[([^\]]+)\]\s*/.exec(x); return m ? `<li class="tagli"><span class="tag" title="Alleen bij ${esc(m[1])}-projecten">${esc(m[1])}</span>${esc(x.slice(m[0].length))}</li>` : `<li>${esc(x)}</li>`; };
-const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(lijstItem).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
+const tagLaatst = a => [...a.filter(x => !/^\[/.test(x)), ...a.filter(x => /^\[/.test(x))];
+const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${(ol ? a : tagLaatst(a)).map(lijstItem).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
 /* ---------- Op te leveren documenten: wat erin moet, format, waar opslaan, links ----------
    Sleutel = naam zoals in uit[] (getoond als 📄 onder "Klaar als") (zonder [MS]/[LS]). Velden: wat, eisen[], format, opslaan, wie, tools[[naam,link]], letop, open[] */
 const NBN_A = "https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf",
