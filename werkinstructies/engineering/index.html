@@ -63,6 +63,7 @@
   .detail h3 { font:700 26px/1.1 "Barlow Semi Condensed", sans-serif; margin:0; }
   .detail .meta { color:var(--muted); font-size:14px; }
   .detail .doel { margin:8px 0 14px; font-size:16px; }
+  .detail .doell { display:inline-block; margin-right:10px; font:700 12px/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); vertical-align:2px; }
   .kolommen { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px 22px; }
   .vak h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 5px; }
   .vak ul, .vak ol { margin:0; padding-left:19px; font-size:15px; display:flex; flex-direction:column; gap:3px; }
@@ -664,7 +665,7 @@ function detailHTML(s, nav) {
   const F = FASEN[s.f], nrInFase = STAPPEN.filter(x => x.f === s.f).indexOf(s) + 1;
   return `<article class="detail" id="stap-${s.i}" style="--fc:${kleur(s.f)}">
     <div class="dk"><h3>${F.id}.${nrInFase} ${esc(s.t)}</h3><span class="meta">${esc(F.naam)} ${rolChips(s.rol)}${s.alleen ? ` <span class="alleen inline">alleen ${esc(s.alleen)}</span>` : ""}${s.poort ? " · poort" : ""}</span></div>
-    <p class="doel">${esc(s.doel)}</p>
+    <p class="doel"><b class="doell">Doel</b>${esc(s.doel)}</p>
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
