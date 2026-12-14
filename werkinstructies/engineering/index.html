@@ -114,6 +114,9 @@
   .openpunt { margin-top:14px; background:color-mix(in srgb, #c0392b 9%, var(--kaart)); border:1.5px solid #c0392b; border-radius:8px; padding:10px 12px; font-size:14.5px; }
   .openpunt b { color:#c0392b; } .openpunt ul { margin:4px 0 0; padding-left:18px; }
   .alleen { position:absolute; top:-8px; right:8px; font:700 10.5px/16px Barlow, sans-serif; color:#fff; background:#2e9b4f; border-radius:999px; padding:0 7px; text-transform:uppercase; letter-spacing:.04em; }
+  .tagli::before, .tagli::marker { content:none !important; display:none; }
+  .tagli { list-style:none; background:color-mix(in srgb, #8e44ad 9%, transparent); border-left:3px solid #8e44ad; border-radius:3px; padding:4px 8px !important; margin:3px 0; }
+  .tag { display:inline-block; font:700 10.5px/16px Barlow, sans-serif; color:#fff; background:#8e44ad; border-radius:999px; padding:0 7px; margin-right:6px; text-transform:uppercase; letter-spacing:.04em; vertical-align:1px; }
   .alleen.inline { position:static; display:inline-block; vertical-align:1px; margin-left:4px; }
   .blok.heeftopen::before { content:"!"; position:absolute; top:-8px; left:8px; width:18px; height:18px; border-radius:50%; background:#c0392b; color:#fff; font:700 12px/18px Barlow, sans-serif; text-align:center; }
   .rdot { display:inline-block; width:14px; height:14px; border-radius:50%; background:#c0392b; vertical-align:-2px; margin-right:6px; }
@@ -250,7 +253,7 @@ const STAPPEN = [
   // ---------- fase 0 ----------
   { f:0, t:"Aanvraag registreren", rol:"Accountmanager / engineer", eng:true,
     doel:"De aanvraag vastleggen en een projectnummer krijgen. Zonder projectnummer kun je geen uren boeken, geen calculatie maken en geen projectmap aanmaken.",
-    input:["Aanvraag of probleem van de klant, met daarin duidelijk wat de klant precies wil","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Gewenste doorlooptijd van de klant: wanneer wil de klant de offerte hebben (opgegeven door de accountmanager)","Batterij- of PV-projecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
+    input:["Aanvraag of probleem van de klant, met daarin duidelijk wat de klant precies wil","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Gewenste doorlooptijd van de klant: wanneer wil de klant de offerte hebben (opgegeven door de accountmanager)","[EOS / PV] Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
     doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Accountmanager geeft bij de verkoopkans aan wat de klant wil qua doorlooptijd: wanneer moet de offerte er zijn (niet elke klant wil morgen een offerte)","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf (OneDrive › Fudura B.V › AFD-PER - 0. Projecten): onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren uit de map 0. Template","De aanvraag (mail met bijlagen) in de projectmap slepen, in 1. Alg. & Comm"],
     uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template","Aanvraag (mail met bijlagen) opgeslagen in de projectmap onder 1. Alg. & Comm"],
     klaar:["Gewenste doorlooptijd van de klant is bekend","Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf","Aanvraag staat in 1. Alg. & Comm"],
@@ -554,7 +557,8 @@ function stroom() {
   el.querySelectorAll(".blok").forEach(b => b.addEventListener("click", () => { kies(+b.dataset.i, true); }));
 }
 
-const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
+const lijstItem = x => { const m = /^\[([^\]]+)\]\s*/.exec(x); return m ? `<li class="tagli"><span class="tag" title="Alleen bij ${esc(m[1])}-projecten">${esc(m[1])}</span>${esc(x.slice(m[0].length))}</li>` : `<li>${esc(x)}</li>`; };
+const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${a.map(lijstItem).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
 /* ---------- Op te leveren documenten: wat erin moet, format, waar opslaan, links ----------
    Sleutel = naam zoals in "Op te leveren" (zonder [MS]/[LS]). Velden: wat, eisen[], format, opslaan, wie, tools[[naam,link]], letop, open[] */
 const NBN_A = "https://www.netbeheernederland.nl/sites/default/files/2025-07/Goedgekeurde%20omvormers%20type%20A.pdf",
