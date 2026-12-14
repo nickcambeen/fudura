@@ -233,6 +233,7 @@
   <h2>Vaste ontwerpuitgangspunten Fudura</h2>
   <div class="kaart">
     <ul class="uitg">
+      <li><b>LS-installatie klant</b>: Fudura is nooit IV'er van de LS-installatie van de klant. Sluiten we aan op de HVK of OVK van de klant, dan moet de klant die zo (laten) inrichten dat wij erop kunnen aansluiten; dit staat als uitgangspunt in het projectplan. Staat er een compactstation, dan is aansluiten op de stroken vaak makkelijker.</li>
       <li><b>Netberekening</b> start altijd met 100 % belasting en alle opwek uit (geen PV, WKK, batterij). Daarna de terugleversituatie.</li>
       <li><b>Transformatoren</b>: schakelgroep Dyn5.</li>
       <li><b>CS EOS</b> (Alfen Diabolo) zonder eigen MS-installatie: vaak is 25 kA kortsluitvastheid nodig. De trafo wordt gevoed uit een veld van de centrale MS-installatie.</li>
@@ -285,12 +286,12 @@ const STAPPEN = [
     aandacht:[
       ["Meting en aansluiting",["Zijn wij (Fudura) meetverantwoordelijke? Wie past de meting aan?","Is de meter geschikt om een datakabel (EMS) op aan te sluiten?","Gecontracteerd en fysiek vermogen (GTV), ruimte voor teruglevering, netcongestie of wachtrij bij de netbeheerder","Eigendomsgrens: wat is van de netbeheerder, de klant en Fudura?"]],
       ["Kabeltracé en locatie",["Ondergrond van het tracé: asfalt, klinkers, beton of groen (herstel kost geld en tijd)","Kruisingen met wegen, water, spoor of andere kabels en leidingen: gestuurde boring nodig?","Doorvoeringen door gevel, vloer of kelder","Bereikbaarheid voor vrachtwagen en kraan bij plaatsing, draagkracht van de ondergrond","Fundering en vlakke opstelplaats; afwatering"]],
-      ["Bestaande installatie",["MS: type, ouderdom, kortsluitvastheid, vrije velden, asbest (GAI-app)","LS: hoofdbeveiliging, aardingsstelsel, ruimte in de hoofdverdeler (HVK)","Wie is installatieverantwoordelijke (IV'er): de klant of Fudura?"]],
+      ["Bestaande installatie",["MS: type, ouderdom, kortsluitvastheid, vrije velden, asbest (GAI-app)","LS: hoofdbeveiliging, aardingsstelsel, ruimte in de hoofdverdeler (HVK)","Aansluiten op de HVK of OVK van de klant? Fudura is nooit IV'er van de LS-installatie van de klant: de klant moet de HVK/OVK zo laten inrichten dat wij erop kunnen aansluiten (opnemen als uitgangspunt)","Staat er een compactstation? Dan is aansluiten op de stroken vaak makkelijker dan via de HVK/OVK van de klant"]],
       ["Veiligheid en omgeving",["PGS 37-1: afstanden, bereikbaarheid voor de brandweer, brandwerendheid van de gevel","Geluid van PCS en koeling richting buren","Vergunningen: omgevingsvergunning, toestemming van de terreineigenaar (huurt de klant?)","Internet of glasvezel op locatie voor de EMS"]]
     ],
     uit:["Projectschets met plek en kabeltracés, inclusief aannames"],
     klaar:["Aandachtspunten zijn nagelopen"],
-    open:["PGS 37-1: niet elke engineer weet hoe de PGS werkt. Kennis delen of training regelen, zodat de eerste toets al in het concept kan.","Lijst met aandachtspunten aanvullen met wat we in projecten tegenkomen.","Maten en vrije ruimtes per product staan nog niet compleet op één plek. De 3D-website verder uitbouwen (per product: footprint, vrije ruimtes voor deuren, onderhoud en ventilatie, onderlinge afstanden)."],
+    open:["PGS 37-1: niet elke engineer weet hoe de PGS werkt. Kennis delen of training regelen, zodat de eerste toets al in het concept kan.","Lijst met aandachtspunten aanvullen met wat we in projecten tegenkomen.","Aansluiten op de HVK/OVK van de klant legt het probleem nu bij de klant. Uitzoeken of onze aannemers dit voor de klant kunnen overnemen (HVK of OVK aanpassen of uitbreiden), wie dan de IV'er is en hoe we dat in de offerte opnemen.","Maten en vrije ruimtes per product staan nog niet compleet op één plek. De 3D-website verder uitbouwen (per product: footprint, vrije ruimtes voor deuren, onderhoud en ventilatie, onderlinge afstanden)."],
     tools:[["3D-website installaties","/#installaties"]],
     letop:"Een nieuwe MS-installatie is meestal snel duidelijk; bij een bestaande installatie zit het meeste werk in uitzoeken wat er al staat. Leg je <b>aannames en uitsluitingen</b> goed vast (in de schets en het projectplan). Wil de klant later iets anders, dan is dat meerwerk." },
   { f:0, t:"Schouw op locatie (indien nodig)", optie:true, rol:"Engineer", eng:true,
