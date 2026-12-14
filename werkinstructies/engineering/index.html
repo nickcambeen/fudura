@@ -138,6 +138,7 @@
   .ob { display:flex !important; align-items:center; gap:4px; white-space:nowrap; }
   .obt { overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
   .ob .spt { flex:0 0 auto; }
+  .ob.status { background:transparent; border-style:dashed; opacity:.8; }
   button.ob { width:100%; text-align:left; cursor:pointer; font-family:inherit; }
   button.ob:hover { border-color:#2e9b4f; box-shadow:0 0 0 2px color-mix(in srgb, #2e9b4f 30%, transparent); }
   button.ob.aan { background:color-mix(in srgb, #2e9b4f 24%, var(--kaart)); }
@@ -606,6 +607,15 @@ const DOCS = {
     letop:"Het formulier legt ook de oplevering vast: binnen 10 dagen na oplevering aan de klant, met foto's per station (goed leesbaar, als ZIP) volgens de werkinstructie oplevering.",
     open:["Uitgangspunten en uitsluitingen uit het projectplan standaard overnemen in het formulier?"] },
   "Opleverdossier aan de klant": { wat:"Dossier dat de klant van Fudura krijgt bij de overdracht van de installatie.", eisen:["Revisietekeningen en SLD","Eerste inspectierapport NEN 1010 (LS) en inspectie-/inbedrijfstellingsrapport MS (NEN 3840)","Ingevuld SAT-formulier (alleen EOS)","Instelbladen","Handleidingen, datasheets en certificaten","Lijst met openstaande punten met eigenaar en datum"], format:"PDF / ZIP", open:["Vaste inhoudsopgave of template voor het opleverdossier."] },
+  "Schouwverslag met foto's in de projectmap": { zie:"Schouwverslag met foto's" },
+  "Afspraken met de aannemer": { zie:"Schouwverslag met foto's" },
+  "Afspraken met de klant": { zie:"Schouwverslag met foto's" },
+  "Ingevuld SAT-formulier": { zie:"SAT-formulier" },
+  "Meet- en inspectierapporten": { zie:"Inspectierapport eerste inspectie NEN 1010" },
+  "Bijgewerkte calculatie in AFAS": { zie:"Calculatie in AFAS" },
+  "Getekende presentielijst startwerkoverleg": { zie:"VGM-plan" },
+  "Ingemeten tracé": { zie:"Inmeetgegevens (AutoCAD/DWG)" },
+  "Lijst met wijzigingen en eventueel meerwerk": { zie:"Meerwerkopgave (indien van toepassing)" },
   "SAT-formulier": { wat:"Site Acceptance Test van de EOS.", tools:[["SAT-formulier",SAT]], letop:"Vraagt het eerste inspectierapport en het meetrapport isolatieweerstand op als bewijsstuk." },
   "Inspectierapport eerste inspectie NEN 1010": { wat:"Rapport van de eerste inspectie van het LS-installatiedeel van Fudura (NEN 1010:2020 deel 6, rubriek 6.4), vóór inbedrijfname.",
     eisen:["1–2 Voorwoord en verklaring, met status van de opmerkingen en ondertekening door inspecteur (vakbekwaam, BA5) en toezichtverantwoordelijke","3 Projectgegevens: eigenaar, IV'er klant, opdrachtgever, adres, projectnummer, rapportnummer en versie","4 Installatiegegevens en demarcatie: stelsel, netaansluiting, hoofdbeveiliging; per groep wat binnen en buiten scope valt (uit het projectplan); wat buiten de inspectie valt","5 Onderzoeksmethoden: normen, visuele inspectie (6.4.2), metingen en beproevingen (6.4.3), toetscriteria, beperkingen, kalibratie van de meetinstrumenten","6–7 Opmerkingen per aansluitpunt en per achterliggende installatie, doorlopend genummerd, met foto, bepaling en herstel","8 Verantwoordelijkheden en aanbeveling periodieke inspectie","Bijlage I Meetgegevens: spanningen en fasevolgorde, isolatieweerstand (≥ 1 MΩ bij 500 V DC), kortsluitstroom/Zs aan het einde van de kabel, aardlekbeveiliging (tijden en aanspreekstroom AC/DC), RA"],
@@ -615,7 +625,8 @@ const DOCS = {
     open:["Template laten goedkeuren.","Voorbeeld van een ingevuld rapport toevoegen."] },
   "Inspectie-/inbedrijfstellingsrapport MS": { wat:"Inspectie en inbedrijfstelling van de MS-installatie (NEN 3840 / NEN-EN-IEC 61936-1).", format:"PDF" }
 };
-function docInfo(naam) { let d = DOCS[naam]; if (d && d.zie) d = Object.assign({ titel: d.zie }, DOCS[d.zie]); return d; }
+const STATUS = new Set(["Verkoopkans in Salesforce met engineer als Projectleider", "Projectnummer", "Aanvraag (mail met bijlagen) opgeslagen in de projectmap onder 1. Alg. & Comm", "Overzicht: wat is er al, wat moet er komen, wat ontbreekt nog", "Vragen voor de schouw", "Lijst met aandachtspunten", "Eventueel: lijst met punten om te checken op de schouw", "Conceptoplossing bijgewerkt waar nodig", "Mail van de collega met akkoord of opmerkingen", "Calculatie in AFAS gecontroleerd en teruggezet naar jou", "Gecontroleerd projectplan en calculatie", "Verkoopkans met projectplan en calculatie (PDF)", "Bericht aan de accountmanager in Salesforce", "Getekende offerte in Salesforce", "Getekende offerte in de projectmap", "Opdracht in AFAS doorgezet naar de teammanagers", "Contactpersonen en afspraken in het project", "Bestellingen kritisch materiaal met leverdata", "Team met eigenaren per stap", "Bevestigde uitgangspunten voor het definitieve ontwerp", "Gereviewd ontwerp met reviewmail", "Vrijgegeven ontwerpdossier", "Project in fase Werkvoorbereiding", "Algemene gegevens in AFAS", "Reservering assets in AFAS", "Mail aan de aannemer met het uitvoeringspakket", "Kopie in 3. Werkvoorbereiding", "KLIC-graafmelding", "Geplaatste assets", "Aangesloten installatie (nog niet in bedrijf)", "Afwijkingen en meerwerk geregistreerd", "Gereedmelding aannemer", "Vrijgave IV'er voor inschakelen", "Lijst met afwijkingen", "Goedgekeurde revisie aannemer", "Eventueel: terugkoppeling aan de aannemer", "ArcGIS bijgewerkt", "Akkoord op de verwerkte revisie"]);
+function docInfo(naam) { let d = DOCS[naam]; if (d && d.zie) d = DOCS[d.zie] ? Object.assign({ titel: d.zie }, DOCS[d.zie]) : undefined; return d; }
 function docHTML(naam) {
   const d = docInfo(naam);
   if (!d) return `<h4>📄 ${esc(naam)}</h4><div class="openpunt"><b>Nog vast te leggen</b><ul><li>Wat moet erin, welk format en waar opslaan.</li></ul></div>`;
@@ -645,7 +656,7 @@ function detailHTML(s, nav) {
     <div class="kolommen">
       <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button>`; }).join("")}</div></div>
+      <div class="vak opl"><h4>Op te leveren</h4><div class="oblok">${(s.uit || []).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); if (STATUS.has(nm)) return `<span class="ob status" title="Status of handeling, geen apart document"><span class="obt">✓ ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}</span>`; return `<button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button>`; }).join("")}</div></div>
       <div class="vak check"><h4>Klaar als</h4>${lijst(s.klaar)}</div>
     </div>
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
