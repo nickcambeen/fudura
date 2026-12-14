@@ -350,7 +350,7 @@ const STAPPEN = [
     uit:[],
     klaar:["Beide PDF's staan bij de verkoopkans","Accountmanager is via @-bericht op de hoogte","Calculatietaak in Salesforce staat op Klaar"] },
   { f:0, t:"Offerte opstellen", rol:"Accountmanager",
-    doel:"Commercieel voorstel aan de klant.", input:["Projectplan","Calculatie"], doen:["Offerte maken en versturen"], uit:["Offerte"] },
+    doel:"Commercieel voorstel aan de klant. Valt buiten engineering; staat hier alleen zodat je ziet waar het proces verder gaat.", input:["Projectplan","Calculatie"], doen:["Accountmanager maakt de offerte en verstuurt hem"], klaar:["Offerte is verstuurd naar de klant"] },
   { f:0, t:"Offerte getekend door klant", rol:"Klant", poort:true,
     doel:"Opdracht. Zonder getekende offerte geen verdere engineering.", input:["Offerte"], doen:["Klant tekent de offerte (via de accountmanager)"], uit:[], klaar:["Getekende offerte staat in Salesforce","Opdracht is gescoord"] },
   { f:0, t:"Getekende offerte in projectmap", rol:"Engineer", poort:true,
