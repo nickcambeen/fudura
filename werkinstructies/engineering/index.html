@@ -62,8 +62,9 @@
   .detail .dk { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
   .detail h3 { font:700 26px/1.1 "Barlow Semi Condensed", sans-serif; margin:0; }
   .detail .meta { color:var(--muted); font-size:14px; }
-  .detail .doel { margin:8px 0 14px; font-size:16px; }
+  .detail .doel { margin:8px 0 14px; font-size:16px; padding:10px 14px; background:color-mix(in srgb, var(--oranje) 12%, transparent); border-left:4px solid var(--oranje); border-radius:4px; }
   .detail .doell { display:inline-block; margin-right:10px; font:700 12px/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); vertical-align:2px; }
+  .detail .doel .doell { color:var(--oranje); font-weight:800; font-size:13px; }
   .kolommen { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:14px 22px; }
   .vak h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 5px; }
   .vak ul, .vak ol { margin:0; padding-left:19px; font-size:15px; display:flex; flex-direction:column; gap:3px; }
@@ -249,7 +250,7 @@ const STAPPEN = [
   // ---------- fase 0 ----------
   { f:0, t:"Aanvraag registreren", rol:"Accountmanager / engineer", eng:true,
     doel:"De aanvraag vastleggen en een projectnummer krijgen. Zonder projectnummer kun je geen uren boeken, geen calculatie maken en geen projectmap aanmaken.",
-    input:["Aanvraag van de klant","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Gewenste doorlooptijd van de klant: wanneer wil de klant de offerte hebben (opgegeven door de accountmanager)","Batterij- of PV-projecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
+    input:["Aanvraag of probleem van de klant, met daarin duidelijk wat de klant precies wil","Klantgegevens: adres, EAN / aansluitgegevens, contactpersoon","Gewenste doorlooptijd van de klant: wanneer wil de klant de offerte hebben (opgegeven door de accountmanager)","Batterij- of PV-projecten: Solution-analyse van de Solution Engineer (kwartierdata + toekomstverwachting, begroting PV of EOS)"],
     doen:["Accountmanager maakt een verkoopkans aan in Salesforce en wijst een engineer toe als \"Projectleider\". Zonder deze toewijzing wordt er geen projectnummer aangemaakt","Accountmanager geeft bij de verkoopkans aan wat de klant wil qua doorlooptijd: wanneer moet de offerte er zijn (niet elke klant wil morgen een offerte)","Met het projectnummer kan de engineer uren boeken en een calculatie maken in AFAS","Engineer maakt de projectmap op de PER-schijf (OneDrive › Fudura B.V › AFD-PER - 0. Projecten): onder de letter van de klant (bijv. B voor bol.com), in de bestaande klantmap of in een nieuwe klantmap","In de projectmap de vaste mappenstructuur kopiëren uit de map 0. Template","De aanvraag (mail met bijlagen) in de projectmap slepen, in 1. Alg. & Comm"],
     uit:["Verkoopkans in Salesforce met engineer als Projectleider","Projectnummer","Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template","Aanvraag (mail met bijlagen) opgeslagen in de projectmap onder 1. Alg. & Comm"],
     klaar:["Gewenste doorlooptijd van de klant is bekend","Projectnummer is aangemaakt","Engineer kan uren boeken in AFAS","Projectmap met vaste structuur staat op de PER-schijf","Aanvraag staat in 1. Alg. & Comm"],
