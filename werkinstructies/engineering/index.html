@@ -108,6 +108,8 @@
   .wiekan { margin-top:14px; } .wiekan h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 6px; }
   .chips { display:flex; flex-wrap:wrap; gap:5px; }
   .chip { font-size:13px; border:1px solid var(--lijn); background:var(--zacht); border-radius:999px; padding:2px 9px; }
+  .chip.pchip { border-color:var(--rc); background:color-mix(in srgb, var(--rc) 14%, transparent); }
+  .kaart.pers { border-left:4px solid var(--rc, var(--lijn)); }
   .chip.aan { border-color:var(--blauw); background:var(--blauw); color:#fff; }
   .mini { font-size:13.5px; color:var(--muted); margin:0; }
   .ogrid, .clgrid, .pgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
@@ -731,12 +733,15 @@ document.addEventListener("click", e => {
 /* ---------- klik op een rol: wie vallen eronder (namen alleen na toegangscode) ---------- */
 const TEAMROL = {
   "Engineer": r => /engineer/i.test(r) && !/digital|ems|meetdienst|meetengineer/i.test(r),
-  "EMS engineer": r => /digital|ems/i.test(r),
+  "EMS engineer": r => /digital|\bems\b/i.test(r),
   "Projectleider": r => /projectleider/i.test(r),
   "Beveiligingsspecialist": r => /beveiliging/i.test(r),
   "Tekenaar": r => /tekenaar/i.test(r),
   "Planner": r => /planner|calculator/i.test(r),
 };
+const PERSVOLG = ["EMS engineer", "Beveiligingsspecialist", "Tekenaar", "Planner", "Projectleider", "Engineer"];
+const persRol = p => p && p.rol ? (PERSVOLG.find(n => TEAMROL[n](p.rol)) || "") : "";
+const persKleur = p => { const n = persRol(p); return n ? rolKleur(n) : "#9e9e9e"; };
 function rolHTML(naam) {
   const omschr = (ROLLEN.find(([r]) => r.toLowerCase().startsWith(naam.toLowerCase())) || [0, ""])[1];
   const f = TEAMROL[naam];
@@ -745,7 +750,7 @@ function rolHTML(naam) {
   else if (!TEAM) wie = `<p class="mini">Namen zijn alleen zichtbaar na inloggen met de toegangscode van de site.</p>`;
   else {
     const lijst = TEAM.people.filter(p => p.rol && f(p.rol));
-    wie = lijst.length ? `<div class="pgrid">${lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol)}</span>${p.clusters && p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}</div>`).join("")}</div>` : `<p class="mini">Niemand gevonden in het teamoverzicht.</p>`;
+    wie = lijst.length ? `<div class="pgrid">${lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}" style="--rc:${persKleur(p)}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol)}</span>${p.clusters && p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}</div>`).join("")}</div>` : `<p class="mini">Niemand gevonden in het teamoverzicht.</p>`;
   }
   return `<h4><span class="rchip" style="--rc:${rolKleur(naam)};font-size:16px;padding:3px 12px">${esc(naam)}</span></h4>${omschr ? `<p>${esc(omschr)}</p>` : ""}<h4 style="font-size:14px;margin-top:14px">Wie vallen hieronder</h4>${wie}`;
 }
@@ -832,7 +837,7 @@ function teamRender() {
   el.innerHTML = `
     <h3 class="sub3">Clusters</h3>
     <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)}${c.voor ? " · " + esc(c.voor) : ""}</span><h4 class="ot">${esc(c.thema)}</h4>
-      <p class="mini">${esc(c.gebied)}</p><p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p><div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; return `<span class="chip${af ? " afw" : ""}" title="${af ? "tijdelijk niet beschikbaar" : ""}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
+      <p class="mini">${esc(c.gebied)}</p><p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p><div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; const pp = TEAM.people.find(p => p.naam === n); return `<span class="chip pchip${af ? " afw" : ""}" style="--rc:${persKleur(pp)}" title="${esc(pp && pp.rol || "")}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
     <h3 class="sub3">Wie kan wat?</h3>
     <div class="filter"><select id="fSkill"><option value="">Alle vaardigheden</option>${skills.map(s => `<option>${esc(s)}</option>`).join("")}</select>
       <input id="fNaam" type="search" placeholder="Zoek op naam of rol"></div>
@@ -841,7 +846,7 @@ function teamRender() {
   const teken = () => {
     const sk = document.getElementById("fSkill").value, q = document.getElementById("fNaam").value.toLowerCase();
     const lijst = t.people.filter(p => (!sk || p.kan.includes(sk)) && (!q || (p.naam + " " + p.rol).toLowerCase().includes(q)));
-    document.getElementById("pgrid").innerHTML = lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol || "—")}</span>
+    document.getElementById("pgrid").innerHTML = lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}" style="--rc:${persKleur(p)}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol || "—")}</span>
       ${p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}
       ${p.kan.length ? `<div class="chips">${p.kan.map(k => `<span class="chip${k === sk ? " aan" : ""}">${esc(k)}</span>`).join("")}</div>` : ""}</div>`).join("") || '<p class="mini">Niemand gevonden.</p>';
   };
