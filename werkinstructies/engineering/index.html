@@ -373,7 +373,7 @@ const STAPPEN = [
 
   // ---------- fase 1 ----------
   { f:1, t:"Projectteam samenstellen", rol:"Teammanager / projectleider",
-    open:["Engineervraag via de engineeringsbox: nu vaak 3 weken of langer geen reactie. Oplossing: in de projectmanagementtool klikt de projectleider zelf een engineer aan, op basis van zichtbare beschikbaarheid. De engineer bevestigt binnen 2 werkdagen; de planner houdt overzicht zodat niet iedereen dezelfde engineer kiest.","Team samenstellen bij de start gebeurt nu niet echt: afspreken met de projectleiders en teammanagers dat de engineer direct na verdeling wordt gekoppeld en de planning van het ontwerpwerk kent.","Stappen van de projectleider in fase 1 (1.1 t/m 1.4, 1.13 en 1.14) doorlopen met een projectleider: kloppen ze, en wat gebeurt er nadat de opdracht bij de teammanagers ligt (wie wijst de projectleider toe)?"],
+    open:["Engineervraag via de engineeringsbox: nu vaak 3 weken of langer geen reactie. Oplossing: in de projectmanagementtool klikt de projectleider zelf een engineer aan, op basis van zichtbare beschikbaarheid. De engineer bevestigt binnen 2 werkdagen; de planner houdt overzicht zodat niet iedereen dezelfde engineer kiest.","Team samenstellen bij de start gebeurt nu niet echt: afspreken met de projectleiders en teammanagers dat de engineer direct na verdeling wordt gekoppeld en de planning van het ontwerpwerk kent.","Stappen van de projectleider in fase 1 (1.1 t/m 1.4 en 1.13) doorlopen met een projectleider: kloppen ze, en wat gebeurt er nadat de opdracht bij de teammanagers ligt (wie wijst de projectleider toe)?"],
     doel:"Het gescoorde project heeft een projectleider en een compleet team: iedereen weet wie wat doet.",
     input:["Gescoorde opdracht in AFAS","Projectplan","Getekende offerte"],
     doen:["Gescoorde opdracht komt bij de teammanager binnen, op twee manieren: (1) door een engineer gecalculeerd: de opdracht komt in AFAS eerst bij de engineer, die hem doorklikt (0.12); (2) Lightning (standaardofferte met standaard uitgangspunten, zodat sales snel een offerte kan uitbrengen, zonder calculatie door engineering): de opdracht komt direct bij de teammanager binnen","Teammanager verdeelt het project over de projectleiders","Projectleider stelt direct bij de start het team samen: werkverantwoordelijke (WV'er). Een tekenaar is niet nodig: het ontwerptekenwerk doet de engineer zelf","Werkvoorbereider: projectleider vraagt de teammanager wie het wordt","Engineer: projectleider vraagt een engineer aan via de engineeringsbox (meestal dezelfde als in de intake) en spreekt af wanneer welk ontwerpwerk nodig is","Bij MS: beveiligingsspecialist; alleen bij een EMS: EMS engineer","Team doorgeven aan de werkvoorbereider, die het projectteam in AFAS invult (2.1)"],
@@ -458,13 +458,9 @@ const STAPPEN = [
       ["Samenhang",["Projecttekening, SLD, berekeningen en EMS zijn onderling consistent","Klopt met het bijgewerkte projectplan en de lijst met wijzigingen","Installateur doet LS: stukken zijn getoetst met de checklist uit het DO"]]
     ],
     uit:[], klaar:["Alle opmerkingen verwerkt of beantwoord","Projectleider heeft akkoord gegeven"] },
-  { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
-    doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
-    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:[], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven"] },
-  { f:1, t:"Doorzetten naar Werkvoorbereiding", rol:"Projectleider", poort:true,
-    doel:"Formele overgang.", input:["Vrijgegeven ontwerp"], doen:["Fase formeel afsluiten en overdragen"], uit:[], klaar:["Project staat in fase Werkvoorbereiding"] },
-
-  // ---------- fase 2 ----------
+  { f:1, t:"Ontwerp vrijgeven en doorzetten naar werkvoorbereiding", rol:"Projectleider", poort:true,
+    doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop; de fase Engineering wordt formeel afgesloten.", input:["Gereviewd ontwerpdossier"],
+    doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten","Fase formeel afsluiten en overdragen aan werkvoorbereiding"], uit:[], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven","Project staat in fase Werkvoorbereiding"] },
   { f:2, t:"AFAS invullen", rol:"Werkvoorbereider",
     doel:"Het project in AFAS compleet maken in vier onderdelen: algemene gegevens, reservering assets, VGM-plan en overdrachtsformulier voor de aannemer.",
     input:["Getekende offerte en projectplan","Gegevens uit Salesforce","Vrijgegeven ontwerp en projecttekening met kabeltracés","Materiaallijst uit de calculatie; kritisch materiaal dat al besteld is (1.4)","Afspraken uit de schouw met aannemer en klant (1.6)"],
