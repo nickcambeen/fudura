@@ -235,7 +235,7 @@
       <li>Engineer levert de bijgewerkte <b>opstellingstekening, kabellooptekening, kabelberekening en het E-schema</b>.</li>
       <li>Vragen over de EMS gaan naar de EMS engineer; revisietekeningen gaan naar de tekenaar.</li>
       <li>Is het uitvoeringspakket al verstuurd: een nieuwe versie naar de aannemer sturen en melden dat de oude vervalt.</li>
-      <li>Opnieuw review door een collega-engineer en opnieuw vrijgeven. Wijzigt de netaansluiting, dan ook de netberekening bijwerken en de klant informeren voor de PGMD/ESMD.</li>
+      <li>Opnieuw review door de projectleider en opnieuw vrijgeven. Wijzigt de netaansluiting, dan ook de netberekening bijwerken en de klant informeren voor de PGMD/ESMD.</li>
     </ol>
   </div>
 
@@ -447,17 +447,17 @@ const STAPPEN = [
     doen:["Projectleider vraagt de instelbladen aan via de engineeringsbox (actie SI), met SLD en gegevens","Beheerder van de engineeringsbox maakt de map aan (Engineering > 00 aanvraag beveiligingsinstellingen > In behandeling instellingen > projectnummer – projectnaam), zet de mail en bijlagen erin en stuurt de mail door naar de beveiligingsspecialist","Beveiligingsspecialist (Miguel of Pascal) bepaalt de selectiviteit en maakt de instelbladen; afwijkingen stemt hij af met de netbeheerder","Beveiligingsspecialist stuurt de instelbladen naar de aanvrager als ze klaar zijn","Aanvrager mailt de instelbladen naar de mailbox van Infra backoffice om capaciteit aan te vragen voor het fysiek instellen","Fysiek instellen: bij een Xiria meestal Michel van Zanten; bij complexe beveiliging (bijv. Siemens) gaat Miguel of Pascal zelf ter plaatse"],
     uit:["Instelbladen"],
     open:["Proces via de engineeringsbox en de beveiligingsspecialist loopt nu niet goed (capaciteit, doorlooptijd). Voor nu zo laten.","Idee: simpele Xiria's laat de engineer zelf doen; bij complexe installaties zet de engineer de instellingen alvast op de SLD volgens ontwerpbeleid TA-027, zodat de beveiligingsspecialist alleen nog het instelblad hoeft in te vullen. Simpel = één station met een eenvoudig MS-netje; de rest is complex."] },
-  { f:1, t:"Review ontwerp (collega)", rol:"Engineer + collega-engineer",
-    doel:"Een collega-engineer kijkt het definitief ontwerp na voordat het vrijkomt, met een korte checklist van de punten die duur zijn als ze fout zijn.",
+  { f:1, t:"Review ontwerp (projectleider)", rol:"Engineer + projectleider",
+    doel:"De projectleider kijkt het definitief ontwerp na voordat het vrijkomt, met een korte checklist van de punten die duur zijn als ze fout zijn.",
     input:["Definitief ontwerp (DO)","PGS 37-1 gapanalyse","Netcode-stukken (EOS, PV, generatoren)","Instelbladen","[LS door installateur] Getoetste LS-stukken van de installateur"],
-    doen:["Engineer legt het DO voor aan een collega-engineer (net als de vier-ogencheck: per mail met PDF's)","Complex MS-project (zie criteria bij 0.5): de review door een senior engineer laten doen","Collega loopt de checklist hieronder na, binnen 2 werkdagen","Collega geeft akkoord of opmerkingen per mail","Engineer verwerkt de opmerkingen en koppelt terug"],
-    aandachtKop:"Checklist voor de collega",
+    doen:["Engineer legt het DO voor aan de projectleider (per mail met PDF's)","Complex MS-project (zie criteria bij 0.5): daarnaast een technische review door een senior engineer","Projectleider loopt de checklist hieronder na, binnen 2 werkdagen","Projectleider geeft akkoord of opmerkingen per mail","Engineer verwerkt de opmerkingen en koppelt terug"],
+    aandachtKop:"Checklist voor de projectleider",
     aandacht:[
       ["Techniek",["Aardingsstelsel en IMD","Kortsluitvastheid MS en LS","Beveiliging en selectiviteit (instelbladen)","Kabelberekening en installatieschema per station","Vision-conclusie klopt met SLD en schemamutatie"]],
       ["Veiligheid en netcode",["PGS 37-1: afstanden en maatregelen verwerkt in de projecttekening","Netcode-type en omvormer/PCS op de lijst"]],
       ["Samenhang",["Projecttekening, SLD, berekeningen en EMS zijn onderling consistent","Klopt met het bijgewerkte projectplan en de lijst met wijzigingen","Installateur doet LS: stukken zijn getoetst met de checklist uit het DO"]]
     ],
-    uit:[], klaar:["Alle opmerkingen verwerkt of beantwoord","Collega heeft akkoord gegeven"] },
+    uit:[], klaar:["Alle opmerkingen verwerkt of beantwoord","Projectleider heeft akkoord gegeven"] },
   { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
     doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
     doen:["Controleren dat alle stappen van de fase klaar zijn","Documenten op status vrijgegeven zetten"], uit:[], klaar:["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven"] },
