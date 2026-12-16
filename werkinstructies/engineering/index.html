@@ -108,6 +108,8 @@
   .wiekan { margin-top:14px; } .wiekan h4 { font:600 12.5px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 6px; }
   .chips { display:flex; flex-wrap:wrap; gap:5px; }
   .chip { font-size:13px; border:1px solid var(--lijn); background:var(--zacht); border-radius:999px; padding:2px 9px; }
+  .chip.pchip { cursor:pointer; }
+  .chip.pchip:hover { box-shadow:0 0 0 2px color-mix(in srgb, var(--rc) 35%, transparent); }
   .chip.pchip { border-color:var(--rc); background:color-mix(in srgb, var(--rc) 14%, transparent); }
   .kaart.pers { border-left:4px solid var(--rc, var(--lijn)); }
   .chip.aan { border-color:var(--blauw); background:var(--blauw); color:#fff; }
@@ -836,26 +838,28 @@ function vulWieKan(root) {
 }
 function teamRender() {
   const t = TEAM, el = document.getElementById("team");
-  const skills = t.skills.filter(s => t.people.some(p => p.kan.includes(s)));
   el.innerHTML = `
     <h3 class="sub3">Clusters</h3>
+    <p class="mini" style="margin:-4px 0 8px">Klik op een naam voor de rol en wat iemand kan.</p>
     <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)}${c.voor ? " · " + esc(c.voor) : ""}</span><h4 class="ot">${esc(c.thema)}</h4>
-      <p class="mini">${esc(c.gebied)}</p>${c.coord ? `<p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p>` : ""}<div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; const pp = TEAM.people.find(p => p.naam === n); return `<span class="chip pchip${af ? " afw" : ""}" style="--rc:${persKleur(pp)}" title="${esc(pp && pp.rol || "")}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
-    <h3 class="sub3">Wie kan wat?</h3>
-    <div class="filter"><select id="fSkill"><option value="">Alle vaardigheden</option>${skills.map(s => `<option>${esc(s)}</option>`).join("")}</select>
-      <input id="fNaam" type="search" placeholder="Zoek op naam of rol"></div>
-    <div class="pgrid" id="pgrid"></div>
+      <p class="mini">${esc(c.gebied)}</p>${c.coord ? `<p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p>` : ""}<div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; const pp = TEAM.people.find(p => p.naam === n); return `<span class="chip pchip${af ? " afw" : ""}" data-pers="${esc(n)}" role="button" tabindex="0" style="--rc:${persKleur(pp)}" title="${esc(pp && pp.rol || "")}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
     <p class="mini">Bron: ${esc(t.bron)}. "Kan" = vaardigheid op niveau medior of senior.</p>`;
-  const teken = () => {
-    const sk = document.getElementById("fSkill").value, q = document.getElementById("fNaam").value.toLowerCase();
-    const lijst = t.people.filter(p => (!sk || p.kan.includes(sk)) && (!q || (p.naam + " " + p.rol).toLowerCase().includes(q)));
-    document.getElementById("pgrid").innerHTML = lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}" style="--rc:${persKleur(p)}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol || "—")}</span>
-      ${p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}</div>`).join("") || '<p class="mini">Niemand gevonden.</p>';
-  };
-  document.getElementById("fSkill").addEventListener("change", teken);
-  document.getElementById("fNaam").addEventListener("input", teken);
-  teken();
 }
+function persHTML(naam) {
+  const p = (TEAM && TEAM.people.find(x => x.naam === naam)) || { naam, rol: "", kan: [], clusters: [] };
+  const rn = persRol(p);
+  return `<h4 style="margin-bottom:6px">${esc(p.naam)}</h4>
+    ${p.rol ? `<p><span class="rchip" ${rn ? `data-rol="${esc(rn)}"` : ""} style="--rc:${persKleur(p)}">${esc(p.rol)}</span></p>` : ""}
+    ${p.clusters.length ? `<p class="mini"><b>Cluster:</b> ${esc(p.clusters.join(", "))}</p>` : ""}
+    ${p.kan.length ? `<h4 style="font-size:14px;margin-top:12px">Kan</h4><div class="chips">${p.kan.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest(".chip[data-pers]"); if (!c) return;
+  const dp = document.getElementById("docpop");
+  document.getElementById("docInhoud").innerHTML = persHTML(c.dataset.pers);
+  if (!dp.open) dp.showModal();
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches(".chip[data-pers]")) e.target.click(); });
 fetch("/werkinstructies/team/", { credentials: "same-origin" }).then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(j => { TEAM = j; teamRender(); vulWieKan(document); })
   .catch(st => {
