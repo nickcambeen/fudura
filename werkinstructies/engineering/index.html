@@ -510,7 +510,7 @@ const STAPPEN = [
     uit:[], klaar:["Aannemer heeft gereedgemeld","Inspectie is ingepland"] },
 
   // ---------- fase 4 ----------
-  { f:4, t:"Eerste inspectie en inbedrijfname", rol:"Projectleider + IV'er",
+  { f:4, t:"Eerste inspectie en inbedrijfname", rol:"Projectleider",
     doel:"Aantonen dat de nieuwe installatie veilig is voordat hij in gebruik gaat. Voor LS is een eerste inspectie volgens NEN 1010 verplicht.",
     input:["Gebouwde installatie","Definitief ontwerp (SLD, installatieschema's, kabelberekeningen)"],
     doen:["De projectleider maakt de eerste inspectie (met de template Inspectierapport NEN 1010)","LS: eerste inspectie volgens NEN 1010 (deel 6): visuele inspectie en metingen, o.a. continuïteit beschermingsleidingen, isolatieweerstand, impedantie foutstroomketen (Zs) en werking aardlek/IMD","MS: inbedrijfstelling en inspectie volgens NEN 3840 / NEN-EN-IEC 61936-1","Gebreken herstellen en opnieuw meten","IV'er beoordeelt de rapporten en geeft vrij voor inschakelen. LS: Fudura is nooit IV'er van het LS-deel; de vrijgave van LS ligt bij de IV'er van de klant","Inschakelen volgens schakelprogramma"],
@@ -566,7 +566,7 @@ const ROLLEN = [
   ["Projectleider","Regie over planning, team, klant en fase-overgangen; vraagt beveiligingsinstellingen aan; vrijgave ontwerp; opleverdossier."],
   ["Beveiligingsspecialist (SI)","Selectiviteit en instelbladen MS/LS, afstemming met de netbeheerder."],
   ["Tekenaar","Alleen aan het eind: revisie verwerken (tekeningen, SLD, ArcGIS). Het ontwerptekenwerk doet de engineer zelf."],
-  ["IV'er","Installatieverantwoordelijke: beoordeelt de eerste inspectie en geeft vrij voor inschakelen, voert de SAT uit (EOS)."],
+  ["IV'er","Installatieverantwoordelijke: geeft vrij voor inschakelen en voert de SAT uit (EOS). De eerste inspectie maakt de projectleider."],
   ["Werkvoorbereider","Bestelt de assets (stations, trafo's, lange levertijd), vult AFAS in (algemene gegevens, reservering, VGM-plan, overdrachtsformulier), bereidt het SAT-formulier voor."],
   ["Werkverantwoordelijke (WV'er)","Verantwoordelijk voor de werkzaamheden op locatie (NEN 3140); gaat mee op de schouw met de aannemer."],
   ["Aannemer / uitvoerder","Bouwen volgens het vrijgegeven ontwerp, inspectie, opleverdossier."],
