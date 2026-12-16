@@ -831,7 +831,7 @@ function teamRender() {
   const skills = t.skills.filter(s => t.people.some(p => p.kan.includes(s)));
   el.innerHTML = `
     <h3 class="sub3">Clusters</h3>
-    <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)} · ${esc(c.voor)}</span><h4 class="ot">${esc(c.thema)}</h4>
+    <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)}${c.voor ? " · " + esc(c.voor) : ""}</span><h4 class="ot">${esc(c.thema)}</h4>
       <p class="mini">${esc(c.gebied)}</p><p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p><div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; return `<span class="chip${af ? " afw" : ""}" title="${af ? "tijdelijk niet beschikbaar" : ""}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
     <h3 class="sub3">Wie kan wat?</h3>
     <div class="filter"><select id="fSkill"><option value="">Alle vaardigheden</option>${skills.map(s => `<option>${esc(s)}</option>`).join("")}</select>
