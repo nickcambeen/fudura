@@ -220,9 +220,6 @@
   <dialog id="docpop" aria-label="Document"><button id="docSluit" class="sluit" type="button" aria-label="Sluiten">×</button><div id="docInhoud" class="docinfo"></div></dialog>
   <div id="alles" hidden></div>
 
-  <h2>Opleverset per producttype</h2>
-  <p class="mini" style="margin:-4px 0 10px">Wat engineering minimaal oplevert (checklist project-engineering v1.0).</p>
-  <div class="ogrid" id="oplever"></div>
 
   <h2>Team engineering</h2>
   <div id="team"><p class="mini">Laden…</p></div>
@@ -811,14 +808,6 @@ document.getElementById("alles").innerHTML = STAPPEN.map(s => detailHTML(s, fals
 document.getElementById("rollen").innerHTML = ROLLEN.map(([r, t]) => `<tr><td>${rolNaam(r) && r.toLowerCase().startsWith(rolNaam(r).toLowerCase()) ? `<span class="rchip" data-rol="${esc(rolNaam(r))}" style="--rc:${rolKleur(r)}">${esc(r)}</span>` : `<b>${esc(r)}</b>`}</td><td>${esc(t)}</td></tr>`).join("");
 
 
-/* ---------- opleverset per producttype (checklist project-engineering v1.0) ---------- */
-const OPLEVER = [
-  ["Batterij / EOS", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas)","SLD LS","3D-tekening (SketchUp)","Projecttekening LS/MS (topo)","EMS-tekening (OT-IT)"]],
-  ["PV", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas)","SLD LS","Projecttekening LS/MS (topo)","EMS-tekening (OT-IT)"]],
-  ["Laadpalen (DC)", ["Projectplan (technische scope)","Calculatie","Kabelberekening en installatieschema (Kabelkompas)","SLD LS","Projecttekening LS (topo)","Optioneel: EMS-tekening (OT-IT)"]],
-  ["Aanpassing / uitbreiding MS-infra", ["Vision-berekening loadflow en kortsluiting (conclusiedocument)","Beveiligingsinstellingen (PDF, dip-switch-instellingen)","Projecttekening MS (topo)","Schemamutatie MS (WAS-WORD)"]],
-];
-document.getElementById("oplever").innerHTML = OPLEVER.map(([t, l]) => `<div class="kaart"><h4 class="ot">${esc(t)}</h4><ul class="vk">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
 /* ---------- team: alleen na toegangscode, data komt versleuteld van de server ---------- */
 let TEAM = null;
