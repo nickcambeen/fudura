@@ -565,6 +565,7 @@ const ROLLEN = [
   ["Engineer","Doet (bijna) alles van aanvraag tot vrijgegeven ontwerp: bureaustudie, concept, schouw, VO, projectplan, calculatie, projecttekening, SLD, netberekening, kabelberekening en installatieschema, PGS 37-1."],
   ["EMS engineer","VO voor de EMS aan de voorkant en het definitieve EMS-ontwerp in het project (o.a. EMS-tekening OT-IT)."],
   ["Accountmanager","Verkoopkans in Salesforce met de doorlooptijdwens van de klant (planner als eerste Projectleider), offerte en klantrelatie."],
+  ["Meetengineer","Meters en metingen (cluster Meetdiensten); buiten het engineeringproces van deze werkinstructie."],
   ["Teammanager","Verdeelt gescoorde projecten over de projectleiders. Nu tijdelijk: Greta (manager PER 1) en Mayke (PER 2)."],
   ["Planner","Staat als eerste Projectleider op nieuwe aanvragen en bedeelt ze toe aan een engineer (Projectleider wijzigen in Salesforce, calculatietaak mee) op basis van doorlooptijdwens en capaciteit."],
   ["Solution Engineer","Buiten engineering. Solution-analyse bij batterij- en PV-projecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
@@ -580,6 +581,7 @@ const ROLLEN = [
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 /* ---------- rolkleuren ---------- */
 const ROLKLEUR = [
+  [/meetengineer/i, "#5d4037", "Meetengineer"],
   [/teammanager/i, "#6d4c41", "Teammanager"],
   [/projectleider/i, "#e2701c", "Projectleider"],
   [/ems engineer/i, "#16a085", "EMS engineer"],
@@ -733,13 +735,14 @@ document.addEventListener("click", e => {
 /* ---------- klik op een rol: wie vallen eronder (namen alleen na toegangscode) ---------- */
 const TEAMROL = {
   "Engineer": r => /engineer/i.test(r) && !/digital|ems|meetdienst|meetengineer/i.test(r),
+  "Meetengineer": r => /meetengineer|meetdienst/i.test(r),
   "EMS engineer": r => /digital|\bems\b/i.test(r),
   "Projectleider": r => /projectleider/i.test(r),
   "Beveiligingsspecialist": r => /beveiliging/i.test(r),
   "Tekenaar": r => /tekenaar/i.test(r),
   "Planner": r => /planner|calculator/i.test(r),
 };
-const PERSVOLG = ["EMS engineer", "Beveiligingsspecialist", "Tekenaar", "Planner", "Projectleider", "Engineer"];
+const PERSVOLG = ["Meetengineer", "EMS engineer", "Beveiligingsspecialist", "Tekenaar", "Planner", "Projectleider", "Engineer"];
 const persRol = p => p && p.rol ? (PERSVOLG.find(n => TEAMROL[n](p.rol)) || "") : "";
 const persKleur = p => { const n = persRol(p); return n ? rolKleur(n) : "#9e9e9e"; };
 function rolHTML(naam) {
