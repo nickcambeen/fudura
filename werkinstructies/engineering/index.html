@@ -338,9 +338,15 @@ const STAPPEN = [
     uit:["Calculatie (AFAS + PDF)"],
     open:["Stuklijsten zijn nog niet voor alle producten volledig. Uitzoeken hoe we ze aanvullen.","Toekomst: prijstool voor LS-werkzaamheden van aannemers, gevuld met eenheidsprijzen uit eerdere offertes (bijv. per meter kabel per doorsnede, per meter graven per ondergrond, per aansluiting), met een risicomarge erop. Dan hoeven we niet 2 à 3 weken op een offerte te wachten. De offerte wel blijven opvragen om de tool te toetsen en periodiek bij te werken, zodat het verschil steeds kleiner wordt."] },
   { f:0, t:"Vier-ogencheck", rol:"Engineer + collega-engineer", eng:true,
-    doel:"Een collega-engineer controleert het projectplan en de calculatie voordat ze naar de accountmanager gaan.",
-    input:["Projectplan met projectschets (PDF)","Calculatie in AFAS (en als PDF)"],
-    doen:["Projectplan en calculatie als PDF per mail naar een collega-engineer sturen","De calculatie in AFAS ter controle naar dezelfde collega sturen","Collega controleert: is de oplossing technisch juist, zijn de aannames en uitsluitingen compleet, sluit de calculatie aan op het projectplan, is het projectplan duidelijk genoeg als gids voor de projectleider","Collega controleert de calculatie ook in AFAS en zet hem daarna terug naar jou","Collega mailt terug met akkoord of opmerkingen","Opmerkingen verwerken"],
+    doel:"Een collega-engineer controleert het projectplan, de berekeningen en de calculatie voordat ze naar de accountmanager gaan. Fouten die hier blijven zitten, komen na opdracht terug als meerwerk.",
+    input:["Projectplan met projectschets (PDF)","Calculatie in AFAS (en als PDF)","VO-stukken: schemamutatie [MS], netberekening Vision met conclusie [MS], kabelberekening en installatieschema [LS], netcode-check (EOS, PV, generatoren)"],
+    doen:["Projectplan, calculatie en VO-stukken als PDF per mail naar een collega-engineer sturen","Complex MS-project (zie criteria bij 0.5): de check door een senior engineer laten doen","De calculatie in AFAS ter controle naar dezelfde collega sturen","Collega loopt de checklist hieronder na, binnen 2 werkdagen","Collega zet de calculatie in AFAS terug naar jou en mailt akkoord of opmerkingen","Opmerkingen verwerken"],
+    aandachtKop:"Checklist voor de collega",
+    aandacht:[
+      ["Techniek",["Oplossing past bij de vraag van de klant","Componenten passen bij elkaar (trafo, PCS, compactstation, MS-velden)","Kabelberekening: doorsneden, beveiliging, kortsluitvastheid en selectiviteit kloppen","MS: Vision-conclusie klopt met de schemamutatie","Netcode-type en omvormer/PCS kloppen"]],
+      ["Projectplan",["Scope, uitgangspunten en uitsluitingen compleet (zie aandachtspunten 0.6)","Projectschets: past het, PGS-afstanden, tracés","Duidelijk genoeg als gids voor de projectleider"]],
+      ["Calculatie",["Alle onderdelen uit het projectplan zitten erin","Bedrijfsmiddelen, uren en diensten, aannemerskosten","Risicopost voor open punten"]]
+    ],
     uit:[],
     klaar:["Collega-engineer heeft akkoord gegeven","Calculatie staat in AFAS weer bij jou","Opmerkingen zijn verwerkt"] },
   { f:0, t:"Doorzetten naar accountmanager", rol:"Engineer", eng:true,
@@ -736,7 +742,7 @@ function detailHTML(s, nav) {
       <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
       ${(s.uit || []).length ? `<div class="vak opl"><h4>Op te leveren</h4><ul class="doclijst">${docVolgorde(s.uit).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<li class="docli"><button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button></li>`; }).join("")}</ul></div>` : `<div class="vak check"><h4>Klaar als</h4><ul>${(s.klaar || []).map(lijstItem).join("")}</ul></div>`}
     </div>
-    ${s.aandacht ? `<div class="aandacht"><h4>Aandachtspunten om na te lopen</h4><div class="agrid">${s.aandacht.map(([g, l]) => `<div><b>${esc(g)}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
+    ${s.aandacht ? `<div class="aandacht"><h4>${esc(s.aandachtKop || "Aandachtspunten om na te lopen")}</h4><div class="agrid">${s.aandacht.map(([g, l]) => `<div><b>${esc(g)}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
