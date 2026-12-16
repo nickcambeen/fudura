@@ -449,8 +449,14 @@ const STAPPEN = [
     open:["Proces via de engineeringsbox en de beveiligingsspecialist loopt nu niet goed (capaciteit, doorlooptijd). Voor nu zo laten.","Idee: simpele Xiria's laat de engineer zelf doen; bij complexe installaties zet de engineer de instellingen alvast op de SLD volgens ontwerpbeleid TA-027, zodat de beveiligingsspecialist alleen nog het instelblad hoeft in te vullen. Simpel = één station met een eenvoudig MS-netje; de rest is complex."] },
   { f:1, t:"Review ontwerp (collega)", rol:"Engineer + collega-engineer",
     doel:"Een collega-engineer kijkt het definitief ontwerp na voordat het vrijkomt, met een korte checklist van de punten die duur zijn als ze fout zijn.",
-    input:["Definitief ontwerp (DO)","PGS 37-1 analyse","Instelbladen"],
-    doen:["Engineer legt het DO voor aan een collega-engineer (net als de vier-ogencheck: per mail met PDF's)","Collega loopt de checklist na: aardingsstelsel en IMD; kortsluitvastheid MS en LS; beveiliging en selectiviteit; kabelberekening; PGS 37-1 afstanden en maatregelen; netcode-type en omvormerlijst","Collega geeft akkoord of opmerkingen per mail","Engineer verwerkt de opmerkingen en koppelt terug"],
+    input:["Definitief ontwerp (DO)","PGS 37-1 gapanalyse","Netcode-stukken (EOS, PV, generatoren)","Instelbladen","[LS door installateur] Getoetste LS-stukken van de installateur"],
+    doen:["Engineer legt het DO voor aan een collega-engineer (net als de vier-ogencheck: per mail met PDF's)","Complex MS-project (zie criteria bij 0.5): de review door een senior engineer laten doen","Collega loopt de checklist hieronder na, binnen 2 werkdagen","Collega geeft akkoord of opmerkingen per mail","Engineer verwerkt de opmerkingen en koppelt terug"],
+    aandachtKop:"Checklist voor de collega",
+    aandacht:[
+      ["Techniek",["Aardingsstelsel en IMD","Kortsluitvastheid MS en LS","Beveiliging en selectiviteit (instelbladen)","Kabelberekening en installatieschema per station","Vision-conclusie klopt met SLD en schemamutatie"]],
+      ["Veiligheid en netcode",["PGS 37-1: afstanden en maatregelen verwerkt in de projecttekening","Netcode-type en omvormer/PCS op de lijst"]],
+      ["Samenhang",["Projecttekening, SLD, berekeningen en EMS zijn onderling consistent","Klopt met het bijgewerkte projectplan en de lijst met wijzigingen","Installateur doet LS: stukken zijn getoetst met de checklist uit het DO"]]
+    ],
     uit:[], klaar:["Alle opmerkingen verwerkt of beantwoord","Collega heeft akkoord gegeven"] },
   { f:1, t:"Ontwerp vrijgeven", rol:"Projectleider", poort:true,
     doel:"Het ontwerp is definitief en mag naar werkvoorbereiding en inkoop.", input:["Gereviewd ontwerpdossier"],
