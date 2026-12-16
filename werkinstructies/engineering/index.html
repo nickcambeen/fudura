@@ -366,9 +366,12 @@ const STAPPEN = [
     uit:[], klaar:["Getekende offerte staat in 0. Calculatie","Opdracht ligt bij de teammanagers"] },
 
   // ---------- fase 1 ----------
-  { f:1, t:"Projectteam samenstellen", rol:"Projectleider",
+  { f:1, t:"Projectteam samenstellen", rol:"Teammanager / projectleider",
     open:["Stappen van de projectleider in fase 1 (1.1 t/m 1.4, 1.14 en 1.15) doorlopen met een projectleider: kloppen ze, en wat gebeurt er nadat de opdracht bij de teammanagers ligt (wie wijst de projectleider toe)?"],
-    doel:"Wie doet wat in dit project.", input:["Projectplan","Getekende offerte"], doen:["Engineer, EMS engineer, tekenaar en werkvoorbereider toewijzen (meestal dezelfde engineer als in de intake)"], uit:[], klaar:["Elke stap in fase Engineering heeft een eigenaar"] },
+    doel:"Het gescoorde project heeft een projectleider en een compleet team: iedereen weet wie wat doet.",
+    input:["Gescoorde opdracht in AFAS","Projectplan","Getekende offerte"],
+    doen:["Gescoorde opdracht komt bij de teammanager binnen, op twee manieren: (1) door een engineer gecalculeerd: de opdracht komt in AFAS eerst bij de engineer, die hem doorklikt (0.12); (2) Lightning: de opdracht komt direct bij de teammanager binnen","Teammanager verdeelt het project over de projectleiders","Projectleider stelt het team samen: engineer (meestal dezelfde als in de intake), tekenaar, werkvoorbereider en werkverantwoordelijke (WV'er)","Bij MS: beveiligingsspecialist; alleen bij een EMS: EMS engineer","Team doorgeven aan de werkvoorbereider, die het projectteam in AFAS invult (2.1)"],
+    uit:[], klaar:["Project heeft een projectleider","Team is compleet en iedereen weet zijn rol","Werkvoorbereider heeft het team voor AFAS"] },
   { f:1, t:"Overdrachtsmoment", rol:"Projectleider + werkvoorbereider + werkverantwoordelijke + engineer",
     doel:"Projectleider, werkvoorbereider, werkverantwoordelijke (WV'er) en engineer lopen samen de oplossing, afspraken en aandachtspunten door.",
     input:["Projectplan","Conceptopstelling","Schouwverslag"],
@@ -537,6 +540,7 @@ const ROLLEN = [
   ["Engineer","Doet (bijna) alles van aanvraag tot vrijgegeven ontwerp: bureaustudie, concept, schouw, VO, projectplan, calculatie, projecttekening, SLD, netberekening, kabelberekening en installatieschema, PGS 37-1."],
   ["EMS engineer","VO voor de EMS aan de voorkant en het definitieve EMS-ontwerp in het project (o.a. EMS-tekening OT-IT)."],
   ["Accountmanager","Verkoopkans in Salesforce met de doorlooptijdwens van de klant (planner als eerste Projectleider), offerte en klantrelatie."],
+  ["Teammanager","Verdeelt gescoorde projecten over de projectleiders."],
   ["Planner","Staat als eerste Projectleider op nieuwe aanvragen en bedeelt ze toe aan een engineer (Projectleider wijzigen in Salesforce, calculatietaak mee) op basis van doorlooptijdwens en capaciteit."],
   ["Solution Engineer","Buiten engineering. Solution-analyse bij batterij- en PV-projecten: kwartierdata en toekomstverwachting, begroting PV of EOS."],
   ["Projectleider","Regie over planning, team, klant en fase-overgangen; vraagt beveiligingsinstellingen aan; vrijgave ontwerp; opleverdossier."],
@@ -551,6 +555,7 @@ const ROLLEN = [
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 /* ---------- rolkleuren ---------- */
 const ROLKLEUR = [
+  [/teammanager/i, "#6d4c41", "Teammanager"],
   [/projectleider/i, "#e2701c", "Projectleider"],
   [/ems engineer/i, "#16a085", "EMS engineer"],
   [/engineer/i, "#2e9b4f", "Engineer"],
