@@ -730,7 +730,7 @@ document.addEventListener("click", e => {
 });
 /* ---------- klik op een rol: wie vallen eronder (namen alleen na toegangscode) ---------- */
 const TEAMROL = {
-  "Engineer": r => /engineer/i.test(r) && !/digital|ems|meetdienst/i.test(r),
+  "Engineer": r => /engineer/i.test(r) && !/digital|ems|meetdienst|meetengineer/i.test(r),
   "EMS engineer": r => /digital|ems/i.test(r),
   "Projectleider": r => /projectleider/i.test(r),
   "Beveiligingsspecialist": r => /beveiliging/i.test(r),
