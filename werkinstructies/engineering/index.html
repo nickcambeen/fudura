@@ -850,8 +850,7 @@ function teamRender() {
     const sk = document.getElementById("fSkill").value, q = document.getElementById("fNaam").value.toLowerCase();
     const lijst = t.people.filter(p => (!sk || p.kan.includes(sk)) && (!q || (p.naam + " " + p.rol).toLowerCase().includes(q)));
     document.getElementById("pgrid").innerHTML = lijst.map(p => `<div class="kaart pers${p.afwezig ? " afw" : ""}" style="--rc:${persKleur(p)}"><b>${esc(p.naam)}</b>${p.afwezig ? `<span class="mini afwtag">tijdelijk niet beschikbaar</span>` : ""}<span class="mini">${esc(p.rol || "—")}</span>
-      ${p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}
-      ${p.kan.length ? `<div class="chips">${p.kan.map(k => `<span class="chip${k === sk ? " aan" : ""}">${esc(k)}</span>`).join("")}</div>` : ""}</div>`).join("") || '<p class="mini">Niemand gevonden.</p>';
+      ${p.clusters.length ? `<span class="mini">Cluster: ${esc(p.clusters.join(", "))}</span>` : ""}</div>`).join("") || '<p class="mini">Niemand gevonden.</p>';
   };
   document.getElementById("fSkill").addEventListener("change", teken);
   document.getElementById("fNaam").addEventListener("input", teken);
