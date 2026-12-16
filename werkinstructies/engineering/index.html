@@ -549,8 +549,11 @@ const STAPPEN = [
     uit:["Opleverdossier aan de klant"] },
 
   // ---------- fase 5 ----------
-  { f:5, t:"Nacalculatie en evaluatie", rol:"Projectleider",
-    doel:"Leren voor het volgende project.", input:["Projectadministratie"], doen:["Nacalculatie","Lessons learned, ook voor de engineering-standaarden","Project administratief sluiten"], uit:["Evaluatie"] },
+  { f:5, t:"Nacalculatie en evaluatie", rol:"Projectleider + engineer (optioneel)",
+    doel:"Leren voor het volgende project: de echte kosten en lessen komen terug in de calculaties en in deze werkinstructie.",
+    input:["Calculatie (0.7, eventueel bijgewerkt in 1.7)","Werkelijke kosten in AFAS: uren, materiaal, facturen aannemer","Meerwerk"],
+    doen:["Nacalculatie: begroot tegenover werkelijk per post (materiaal, bedrijfsmiddelen, uren, aannemer); de grootste afwijkingen verklaren","Controleren of al het meerwerk is gefactureerd","Terugkoppelen aan de engineer die de calculatie maakte; stuklijsten en de prijstool LS bijwerken met de echte prijzen","Kort evalueren: wat ging goed, wat ging mis, welke uitgangspunten of uitsluitingen misten? Aanvullen in de aandachtspunten van 0.3 en 0.6","Project administratief sluiten in AFAS"],
+    uit:["Evaluatie"] },
 ];
 STAPPEN.forEach((s, i) => s.i = i);
 
@@ -681,6 +684,7 @@ const DOCS = {
   "Afspraken met de aannemer": { zie:"Schouwverslag met foto's" },
   "Afspraken met de klant": { zie:"Schouwverslag met foto's" },
   "Ingevuld SAT-formulier": { zie:"SAT-formulier" },
+  "Evaluatie": { opslaan:"2. Fin. & Planning", wat:"Eén A4 na afloop van het project.", eisen:["Nacalculatie in een paar regels: begroot, werkelijk, verschil en de belangrijkste oorzaak","Maximaal drie lessen voor volgende projecten"], format:"PDF", wie:"Projectleider", letop:"Houd het kort. Tip: inspreken en laten samenvatten, net als bij het schouwverslag." },
   "Meetrapporten aannemer": { wat:"Meetrapporten die de aannemer zelf maakt tijdens de uitvoering, bijv. kabelmetingen MS. Niet de eerste inspectie: die maakt de projectleider (4.1).", format:"PDF", opslaan:"6. Inbedrijfsstelling", wie:"Aannemer" },
   "Bijgewerkte calculatie in AFAS": { zie:"Calculatie in AFAS" },
   "Getekende presentielijst startwerkoverleg": { zie:"VGM-plan" },
