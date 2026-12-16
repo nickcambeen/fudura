@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Stappenplan netcode PGMD ESMD · Fudura</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root { --bg:#eef1f2; --kaart:#fff; --fg:#1b2a36; --muted:#5d6b73; --lijn:#d3d9dc; --blauw:#1b4f8a; --oranje:#e2701c; --groen:#2e7d4f; --rood:#c0392b; --zacht:#f6f8f9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12181c; --kaart:#1b232a; --fg:#e6ebee; --muted:#93a1a9; --lijn:#2c363d; --blauw:#6fa4e0; --oranje:#f08a3c; --groen:#5cbf86; --rood:#e57368; --zacht:#161e23; } }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 Barlow, system-ui, sans-serif; }
+  a { color:var(--blauw); }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 60px; }
+  .terug { font-size:14px; text-decoration:none; color:var(--muted); }
+  h1 { font:700 clamp(28px,4.6vw,40px)/1.1 "Barlow Semi Condensed", Arial, sans-serif; margin:10px 0 6px; }
+  h1 span { color:var(--blauw); }
+  .sub { color:var(--muted); margin:0 0 18px; max-width:760px; }
+  h2 { font:700 22px "Barlow Semi Condensed", Arial, sans-serif; margin:30px 0 10px; }
+  .kaart { background:var(--kaart); border:1px solid var(--lijn); border-radius:10px; padding:14px 18px; margin:10px 0; }
+  .meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .meta b { display:block; font:600 12px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  ol.stappen { list-style:none; counter-reset:st; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; }
+  ol.stappen > li { counter-increment:st; background:var(--kaart); border:1px solid var(--lijn); border-left:4px solid var(--blauw); border-radius:10px; padding:12px 16px 12px 56px; position:relative; }
+  ol.stappen > li::before { content:counter(st); position:absolute; left:14px; top:12px; width:28px; height:28px; border-radius:50%; background:var(--blauw); color:#fff; font:700 15px/28px "Barlow Semi Condensed", sans-serif; text-align:center; }
+  ol.stappen h3 { margin:2px 0 4px; font:700 18px "Barlow Semi Condensed", sans-serif; }
+  ol.stappen ul { margin:4px 0 0; padding-left:18px; }
+  .wie { font-size:13px; color:var(--muted); }
+  .tip { margin-top:6px; font-size:14px; background:var(--zacht); border-left:3px solid var(--oranje); padding:6px 10px; border-radius:4px; }
+  table { width:100%; border-collapse:collapse; background:var(--kaart); border:1px solid var(--lijn); border-radius:10px; overflow:hidden; font-size:14.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--lijn); vertical-align:top; }
+  th { font:600 13px "Barlow Semi Condensed", sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:var(--zacht); }
+  .valkuil li { margin:4px 0; }
+  .valkuil { border-left:4px solid var(--rood); }
+  .bron { font-size:14px; color:var(--muted); }
+  @media print { body { background:#fff; } .terug { display:none; } }
+</style>
+</head>
+<body><div class="wrap">
+<a class="terug" href="/werkinstructies/engineering/">‹ terug naar de werkinstructie</a>
+<h1><span>Stappenplan</span> · Netcode (PGMD / ESMD)</h1>
+<p class="sub">Hoe je bepaalt wat de netcode vraagt bij een batterij, PV of generator, en wat Fudura aanlevert. Hoort bij stap 1.9 van de werkinstructie, vóór het definitief ontwerp: de netcode kan eisen stellen aan omvormers, beveiliging en blindvermogen die je in het ontwerp moet meenemen.</p>
+
+<div class="kaart meta">
+  <div><b>Wie</b>Engineer bepaalt type en levert gegevens; de klant (aangeslotene) dient in</div>
+  <div><b>Wanneer</b>Type al in het VO; uitwerken vóór het DO</div>
+  <div><b>Resultaat</b>Aangeleverde gegevens aan de klant, in 4. Engineering</div>
+  <div><b>Hulpmiddel</b><a href="/tools/conformiteit/">PGMD / ESMD-wijzer</a></div>
+</div>
+
+<h2>Stappen</h2>
+<ol class="stappen">
+  <li><h3>Is de netcode van toepassing?</h3>
+    <p>Ja bij een batterij (opslageenheid), PV of generator (productie-eenheid) vanaf 0,8 kW. Opwek én opslag op één aansluiting: beide formulieren.</p></li>
+  <li><h3>Bepaal het type (A t/m D)</h3>
+    <table>
+      <tr><th>Type</th><th>Pmax</th><th>Document</th></tr>
+      <tr><td>A</td><td>0,8 kW – 1 MW</td><td>Equipment certificate (omvormers op de lijst van Netbeheer Nederland)</td></tr>
+      <tr><td>B</td><td>1 – 50 MW</td><td>PGMD (opwek) / ESMD (opslag)</td></tr>
+      <tr><td>C</td><td>50 – 60 MW</td><td>PGMD / ESMD</td></tr>
+      <tr><td>D</td><td>≥ 60 MW</td><td>Procedure EON → ION → FON</td></tr>
+    </table>
+    <div class="tip">Productie-eenheid met overdrachtspunt op ≥ 110 kV is altijd type D. Voor opslag telt alleen Pmax, niet het spanningsniveau. Gebruik de PGMD / ESMD-wijzer.</div></li>
+  <li><h3>Check de omvormer of PCS</h3>
+    <p>Standaardproducten van Fudura staan al op de lijst goedgekeurde omvormers van Netbeheer Nederland (gecontroleerd bij de productimplementatie). Bij een ander product zelf controleren. Niet op de lijst: typetestrapporten en certificaten opvragen bij de leverancier, bij voorkeur volgens EN 50549-2.</p></li>
+  <li><h3>Zet de termijn in de planning</h3>
+    <ul><li>Type B/C: voorlopig document indienen uiterlijk 3 maanden (Pmax &lt; 5 MW) of 6 maanden (Pmax ≥ 5 MW) vóór de gewenste oplevering.</li>
+    <li>Type D: netgegevens minimaal 16 maanden vóór de EON aanvragen.</li></ul>
+    <div class="tip">Geef de termijn door aan de projectleider: te laat indienen kan de inbedrijfname vertragen.</div></li>
+  <li><h3>Maak het eenlijnschema voor de bijlage</h3>
+    <p>Van het overdrachtspunt tot de eenheden, met beveiligingen en instellingen, kabels (type en lengte) en trafogegevens (vermogen, spanningen, uk, aftakstand). Dit is de SLD uit het ontwerp, aangevuld met deze gegevens.</p></li>
+  <li><h3>Toon het blindvermogen aan (type B)</h3>
+    <ul><li><b>Basispark</b> (radiaal, één type eenheid, één type trafo, max. 2 km MS–trafo en 10 km overdrachtspunt–MS): BLOS-tool invullen. Alleen binnen Fudura gebruiken en niet delen buiten klant en netbeheerder.</li>
+    <li><b>Geen basispark</b> (bijv. twee soorten trafo's): BLOS mag niet. Loadflow in Vision met de hoekpunten als scenario's, of voor nu uitbesteden.</li>
+    <li><b>Zonder parkregelaar</b> (elke omvormer regelt zelf): blindvermogen mag met certificaten en loadflowberekening worden aangetoond; de test op locatie voor blindvermogen vervalt dan.</li></ul></li>
+  <li><h3>Leg de beveiligingsinstellingen vast</h3>
+    <ul><li>U&lt; en U&gt;: vertraging minimaal 2 s.</li><li>I&gt; en I&gt;&gt;: boven de omvormerstroom.</li><li>f&lt; en f&gt;: volgens de omvormerinstelling.</li><li>Mag niet conflicteren met FRT en het frequentiebereik.</li></ul>
+    <p>Vastleggen in een instellingendocument; afstemmen met de beveiligingsinstellingen (stap 1.11).</p></li>
+  <li><h3>Testen en simulaties</h3>
+    <ul><li>Type B, Pmax &lt; 5 MW: testen op locatie niet verplicht.</li><li>Type B, Pmax ≥ 5 MW: LFSM-O (plus LFSM-U bij opslag), blindvermogen en wederinschakelen.</li><li>Simulaties (o.a. LFSM, FRT) en tests: voor nu uitbesteden aan een externe partij en in de offerte opnemen.</li></ul></li>
+  <li><h3>Gegevens aanleveren aan de klant</h3>
+    <p>De klant vult het formulier in en dient het in bij de netbeheerder. Fudura levert: netcode-type, eenlijnschema met gegevens, certificaten van omvormer/PCS, BLOS-rapport of loadflow, instellingendocument. Alles opslaan in 4. Engineering.</p></li>
+</ol>
+
+<h2>Valkuilen</h2>
+<div class="kaart valkuil"><ul>
+  <li>Het type pas na het DO bepalen: eisen aan omvormer of blindvermogen komen dan te laat.</li>
+  <li>BLOS gebruiken terwijl het geen basispark is.</li>
+  <li>De indieningstermijn missen: dan schuift de inbedrijfname op.</li>
+  <li>Beveiligingsinstellingen die conflicteren met FRT of het frequentiebereik.</li>
+</ul></div>
+
+<h2>Bronnen</h2>
+<p class="bron"><a href="https://www.netbeheernederland.nl/requirements-generators" target="_blank" rel="noopener">Netbeheer Nederland · Requirements for Generators (formulieren, verificatiedocumenten, lijsten omvormers)</a> · RfG/ESM compliance verification v2.0 · <a href="/tools/conformiteit/">PGMD / ESMD-wijzer</a>. Controleer altijd de actuele versies.</p>
+</div></body></html>
