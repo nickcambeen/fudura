@@ -123,6 +123,9 @@
   .alleen { position:absolute; top:-8px; right:8px; font:700 10.5px/16px Barlow, sans-serif; color:#fff; background:#2e9b4f; border-radius:999px; padding:0 7px; text-transform:uppercase; letter-spacing:.04em; }
   li.kop { list-style:none; margin-left:-19px; margin-top:6px; font-weight:700; }
   li.kop::before { content:none !important; }
+  .variant { display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; padding:10px 14px; border:1px solid var(--lijn); border-radius:8px; cursor:pointer; font-size:14.5px; }
+  .variant input { width:18px; height:18px; margin-top:2px; accent-color:#0097a7; flex:none; }
+  body.lsinst .variant { border-color:#0097a7; background:color-mix(in srgb, #0097a7 8%, transparent); }
   .tagli { background:color-mix(in srgb, #0097a7 10%, transparent); border-left:3px solid #0097a7; border-radius:3px; padding:1px 8px 3px !important; margin:2px 0; }
   .tag { display:inline-block; font:700 10.5px/16px Barlow, sans-serif; color:#fff; background:#0097a7; border-radius:999px; padding:0 7px; margin-right:6px; text-transform:uppercase; letter-spacing:.04em; vertical-align:1px; }
   .alleen.inline { position:static; display:inline-block; vertical-align:1px; margin-left:4px; }
@@ -203,6 +206,8 @@
   <p class="sub">Van aanvraag tot revisie: wie doet wat, wat heb je nodig, wat lever je op en wanneer is een stap klaar. De werkwijze geldt voor <b>BESS op LS</b> en is ook bruikbaar voor BESS op MS. Klik op een blokje: je krijgt een pop-up met de uitleg en wie het kan.</p>
 
   <div class="todo" id="todo"></div>
+
+  <label class="variant"><input type="checkbox" id="lsInst"> <span><b>Installateur doet de LS-detailengineering</b> (bijv. Batenburg of Kremer): de stappen tonen dan de werkwijze waarbij de engineer de LS-stukken van de installateur toetst in plaats van ze zelf te maken.</span></label>
 
   <h2>Processtroom</h2>
   <div class="stroom" id="stroom"></div>
@@ -376,7 +381,7 @@ const STAPPEN = [
   { f:1, t:"Overdrachtsmoment", rol:"Projectleider + werkvoorbereider + werkverantwoordelijke + engineer + EMS engineer (optioneel)",
     doel:"Projectleider, werkvoorbereider, werkverantwoordelijke (WV'er) en engineer lopen samen de oplossing, afspraken en aandachtspunten door.",
     input:["Projectplan met projectschets","Calculatie (budget en risicopost)","Getekende offerte","VO-stukken (schemamutatie, netberekening, kabelberekening en installatieschema, netcode-check)","Schouwverslag (indien schouw)"],
-    doen:["Projectleider bekijkt vooraf het projectplan, de calculatie, de getekende offerte en de VO-stukken, en bereidt zijn vragen voor","Overdracht inplannen met engineer, projectleider, werkvoorbereider en werkverantwoordelijke (EMS engineer alleen als er een EMS in het project zit)","Engineer loopt het projectplan samen door: wat is er verkocht, welke keuzes zijn gemaakt, wat staat nog open. Een apart overdrachtsformulier is niet nodig: een goed projectplan is de overdracht","Werkvoorbereider vraagt direct na de overdracht de levertijden op van het kritische materiaal (batterij, PCS, trafo/compactstation, MS-installatie), zodat de projectleider ze heeft voor de kennismaking met de klant (1.3)","Keuzes en open punten uit de conceptfase doorlopen"],
+    doen:["Projectleider bekijkt vooraf het projectplan, de calculatie, de getekende offerte en de VO-stukken, en bereidt zijn vragen voor","Overdracht inplannen met engineer, projectleider, werkvoorbereider en werkverantwoordelijke (EMS engineer alleen als er een EMS in het project zit)","Engineer loopt het projectplan samen door: wat is er verkocht, welke keuzes zijn gemaakt, wat staat nog open. Een apart overdrachtsformulier is niet nodig: een goed projectplan is de overdracht","Beslissen wie de detailengineering LS doet: Fudura zelf of de installateur (bijv. Batenburg of Kremer)","Werkvoorbereider vraagt direct na de overdracht de levertijden op van het kritische materiaal (batterij, PCS, trafo/compactstation, MS-installatie), zodat de projectleider ze heeft voor de kennismaking met de klant (1.3)","Keuzes en open punten uit de conceptfase doorlopen"],
     uit:["Actielijst open punten"] },
   { f:1, t:"Kennismaking met klant", rol:"Projectleider",
     doel:"Verwachtingen en tijdlijn afstemmen met de klant, zodat de startdatum vastgezet kan worden.", input:["Projectplan","Getekende offerte","Levertijden kritisch materiaal (van de werkvoorbereider)"],
@@ -408,7 +413,14 @@ const STAPPEN = [
   { f:1, sk:["Projecttekening TOPO","SLD MS","Schemamutatie IST-SOLL","Vision loadflow berekening","Kabelberekening LS","Installatieschema LS"], t:"Definitief ontwerp (DO)", rol:"Engineer + EMS engineer",
     doel:"Alle ontwerpstukken uit het VO bijwerken en definitief maken. Je maakt niets opnieuw: je werkt het VO uit op basis van de toets aan de klantwensen.",
     input:["Voorlopig ontwerp (VO)","Uitkomst toets klantwensen","Projectplan (uitgangspunten en uitsluitingen)","Productdata (maten, vrije ruimtes, aansluitzijden)"],
-    doen:["Projecttekening: stations op coördinaten (RD) intekenen, opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en EMS-tekening (OT-IT); datakabels en meetpunten afstemmen met de engineer","Controleren: alle stukken zijn onderling consistent (tekening, SLD, berekeningen, EMS) en elke kabel past op de klemmen"],
+    doen:["Projecttekening: stations op coördinaten (RD) intekenen, opstelling met maatvoering, vrije ruimtes (fabrikant en PGS 37-1), kabeltracés met lengtes, aansluitzijden, 3D waar nodig","SLD: bijwerken waar nodig (aansluitpunt, MS-velden, trafo's, stations, PCS/batterij, meting); bij bestaande installatie de schemamutatie WAS-WORD","Netberekening (Vision): model uit het VO bijwerken; loadflow per situatie (start 100 % belasting, opwek uit) en kortsluitberekening piek en dynamisch, met toets kortsluitvastheid MS-installatie en trafo","[LS door Fudura] Kabelberekening en installatieschema per station (NEN 1010, Kabelkompas): legwijze, groepering, spanningsval, Zs; trafo → PCS volgens §433.3 en §434","EMS (EMS engineer): EMS-ontwerp definitief en EMS-tekening (OT-IT); datakabels en meetpunten afstemmen met de engineer","Controleren: alle stukken zijn onderling consistent (tekening, SLD, berekeningen, EMS) en elke kabel past op de klemmen","[LS door installateur] Engineer levert het VO, de uitgangspunten en de randvoorwaarden aan de installateur: aansluitpunt, beveiliging aan de MS-zijde, kortsluitniveau en de eisen voor de EMS","[LS door installateur] Installateur maakt de kabelberekening, het installatieschema en de detailtekeningen voor LS","[LS door installateur] Engineer toetst de stukken van de installateur met de checklist hieronder, in plaats van ze zelf te maken"],
+    aandachtAlleen:"inst",
+    aandachtKop:"Checklist toetsing LS-stukken installateur",
+    aandacht:[
+      ["Aansluiting en beveiliging",["Sluit aan op de randvoorwaarden: aansluitpunt, kortsluitniveau, beveiliging aan de MS-zijde","Selectiviteit met de beveiliging aan de MS-zijde en de trafo","Kortsluitvastheid van kabels en verdelers"]],
+      ["Kabels en installatie",["Kabelberekening volgens NEN 1010: doorsnede, Ib, Iz, spanningsval, Zs","Installatieschema klopt met de kabelberekening","Aardingsstelsel en aansluiting op PCS/trafo kloppen"]],
+      ["Samenhang",["Klopt met de projecttekening en de SLD van Fudura","Datakabels en meting voor de EMS zijn meegenomen"]]
+    ],
     uit:["Projecttekening [MS,LS]", "SLD [MS]", "Schemamutatie WAS-WORD [MS]", "Netberekening Vision: model en conclusiedocument [MS]", "Kabelberekening per station [LS]", "Installatieschema per station [LS]", "EMS-tekening (OT-IT) [LS]"],
     letop:"De netanalyse ligt bij de aangeslotene/IV'er van de klant, tenzij dat anders in het projectplan staat. Leg vast wie wat aanlevert.",
     open:["Later: template maken voor het conclusiedocument van de netberekening (loadflow per situatie, kortsluitberekeningen, conclusie)."],
@@ -594,6 +606,10 @@ function stroom() {
 const lijstItem = x => { if (/^## /.test(x)) return `<li class="kop">${esc(x.slice(3))}</li>`; const m = /^\[([^\]]+)\]\s*/.exec(x); return m ? `<li class="tagli"><span class="tag" title="Alleen bij ${esc(m[1])}-projecten">${esc(m[1])}</span>${esc(x.slice(m[0].length))}</li>` : `<li>${esc(x)}</li>`; };
 const docGroep = x => { const t = (x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]; return t.startsWith("MS") ? 0 : t.startsWith("LS") ? 1 : t ? 2 : 3; };
 const docVolgorde = a => a.map((x, i) => [x, i]).sort((p, q) => docGroep(p[0]) - docGroep(q[0]) || p[1] - q[1]).map(p => p[0]);
+let LSINST = false;
+const INST = "LS door installateur", EIGEN = "LS door Fudura";
+const variant = a => (a || []).filter(x => !(x.startsWith("[" + INST + "]") && !LSINST) && !(x.startsWith("[" + EIGEN + "]") && LSINST)).map(x => x.startsWith("[" + EIGEN + "]") ? x.slice(EIGEN.length + 2).trim() : x);
+const INSTDOCS = new Set(["Kabelberekening per station", "Installatieschema per station"]);
 const tagLaatst = a => [...a.filter(x => !/^\[/.test(x)), ...a.filter(x => /^\[/.test(x))];
 const lijst = (a, ol) => a && a.length ? `<${ol ? "ol" : "ul"}>${(ol ? a : tagLaatst(a)).map(lijstItem).join("")}</${ol ? "ol" : "ul"}>` : "<ul><li>—</li></ul>";
 /* ---------- Op te leveren documenten: wat erin moet, format, waar opslaan, links ----------
@@ -736,11 +752,11 @@ function detailHTML(s, nav) {
     <div class="dk"><h3>${F.id}.${nrInFase} ${esc(s.t)}</h3><span class="meta">${esc(F.naam)} ${rolChips(s.rol)}${s.alleen ? ` <span class="alleen inline">alleen ${esc(s.alleen)}</span>` : ""}${s.poort ? " · poort" : ""}</span></div>
     <p class="doel"><b class="doell">Doel</b>${esc(s.doel)}</p>
     <div class="kolommen">
-      <div class="vak"><h4>Input</h4>${lijst(s.input)}</div>
-      <div class="vak"><h4>Wat doe je</h4>${lijst(s.doen, true)}</div>
-      ${(s.uit || []).length ? `<div class="vak opl"><h4>Op te leveren</h4><ul class="doclijst">${docVolgorde(s.uit).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<li class="docli"><button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button></li>`; }).join("")}</ul></div>` : `<div class="vak check"><h4>Klaar als</h4><ul>${(s.klaar || []).map(lijstItem).join("")}</ul></div>`}
+      <div class="vak"><h4>Input</h4>${lijst(variant(s.input))}</div>
+      <div class="vak"><h4>Wat doe je</h4>${lijst(variant(s.doen), true)}</div>
+      ${(s.uit || []).length ? `<div class="vak opl"><h4>Op te leveren</h4><ul class="doclijst">${docVolgorde(s.uit).map(x => { const nm = x.replace(/\s*\[[A-Z,]+\]$/, ""); return `<li class="docli"><button type="button" class="ob${docInfo(nm) ? " info" : ""}" data-doc="${esc(nm)}" title="Klik voor wat erin moet"><span class="obt">📄 ${esc(nm)}${LSINST && INSTDOCS.has(nm) ? " (door installateur, getoetst)" : ""}</span>${((x.match(/\[([A-Z,]+)\]$/) || [0, ""])[1]).split(",").filter(Boolean).map(t => `<b class="spt">${t}</b>`).join("")}<span class="obi">${docInfo(nm) ? "ⓘ" : "＋"}</span></button></li>`; }).join("")}</ul></div>` : `<div class="vak check"><h4>Klaar als</h4><ul>${(s.klaar || []).map(lijstItem).join("")}</ul></div>`}
     </div>
-    ${s.aandacht ? `<div class="aandacht"><h4>${esc(s.aandachtKop || "Aandachtspunten om na te lopen")}</h4><div class="agrid">${s.aandacht.map(([g, l]) => `<div><b>${esc(g)}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
+    ${s.aandacht && (s.aandachtAlleen !== "inst" || LSINST) ? `<div class="aandacht"><h4>${esc(s.aandachtKop || "Aandachtspunten om na te lopen")}</h4><div class="agrid">${s.aandacht.map(([g, l]) => `<div><b>${esc(g)}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></div>` : ""}
     ${s.mappen ? `<div class="mappen"><h4>Vaste mappenstructuur <span>AFD-PER - 0. Projecten › 0. Template</span></h4><div class="mlijst">${s.mappen.map(x => `<span class="map">📁 ${esc(x)}</span>`).join("")}</div></div>` : ""}
     ${s.voorbeeld ? `<div class="letop"><b>Voorbeeld:</b> ${s.voorbeeld}</div>` : ""}
     ${s.open ? `<div class="openpunt"><b>Nog vast te leggen</b><ul>${s.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -750,6 +766,7 @@ function detailHTML(s, nav) {
     ${nav ? `<div class="nav"><button class="knop" type="button" data-n="${s.i - 1}" ${s.i ? "" : "disabled"}>← Vorige stap</button><button class="knop" type="button" data-n="${s.i + 1}" ${s.i < STAPPEN.length - 1 ? "" : "disabled"}>Volgende stap →</button></div>` : ""}
   </article>`;
 }
+document.getElementById("lsInst").addEventListener("change", e => { LSINST = e.target.checked; document.body.classList.toggle("lsinst", LSINST); stroom(); if (document.getElementById("pop").open && sel != null) kies(sel); });
 function kies(i) {
   if (i < 0 || i >= STAPPEN.length) return;
   sel = i; stroom();
