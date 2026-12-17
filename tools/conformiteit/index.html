@@ -108,7 +108,12 @@
   table.bin td:nth-child(2) { width:110px; } table.bin td.eh { width:40px; color:var(--muted); font-size:12px; white-space:nowrap; } .pct { color:var(--fg); font-weight:600; }
   table.bin input, table.bin select { height:26px; padding:2px 6px; font-size:13px; border-radius:4px; }
   table.bin.nietblos { margin-top:10px; border-style:dashed; }
-  table.bres { font-size:12.5px; } table.bres th, table.bres td { padding:3px 6px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--lijn); }
+  table.bres { font-size:11.5px; width:100%; table-layout:fixed; } table.bres th, table.bres td { padding:3px 2px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--lijn); overflow:hidden; text-overflow:clip; font-variant-numeric:tabular-nums; }
+  table.bres tr > th:first-child { width:22%; white-space:normal; line-height:1.2; padding-right:6px; }
+  table.bres tr.titel th:not(:first-child) { font-size:12px; padding:3px 1px; white-space:normal; }
+  table.bres tr.sub th { white-space:normal; }
+  table.bres .info-knop { width:15px; height:15px; font-size:10px; line-height:13px; padding:0; margin-left:1px; vertical-align:1px; }
+  .blos-uit .tabelwrap:has(table.bres) { overflow-x:visible; }
   table.bres tr > th:first-child { text-align:left; font:500 12.5px Barlow, system-ui, sans-serif; text-transform:none; letter-spacing:0; color:var(--fg); background:var(--kaart); position:sticky; left:0; }
   table.bres tr.titel th { text-align:center; } table.bres tr.titel th:first-child { background:var(--blauw); color:#fff; }
   table.bres tr.sub th { background:var(--zacht); font:700 12.5px "Barlow Semi Condensed", Arial, sans-serif; text-transform:none; letter-spacing:0; text-align:left; }
@@ -558,7 +563,7 @@ function renderLfRes() {
   const R = (lab, fn, cls) => `<tr><th>${lab}</th>${cols.map(c => { const [t, k] = fn(c); return `<td class="${k || cls || ''}">${t}</td>`; }).join('')}</tr>`;
   const okP = c => c.n === 'Pmax' ? 'g' : (c.ok ? 'g' : 'r');
   box.innerHTML = `<div class="tabelwrap"><table class="bres">
-    <tr class="titel"><th>Load flow case NBNL CVD</th>${cols.map(c => `<th>${c.n === 'Pmax' ? 'Pmax' : `${c.n === 14 ? '0,4Pm/+Qm' : c.n === 15 ? '0,4Pm/−Qm' : c.n} <button class="info-knop klein-i" data-cih="${c.n}" aria-expanded="false" title="Hoe zet je deze case in Vision?">i</button>`}</th>`).join('')}</tr>
+    <tr class="titel"><th>Load flow case NBNL CVD</th>${cols.map(c => `<th>${c.n === 'Pmax' ? 'Pmax' : `<span title="${c.n === 14 ? '0,4 Pmax, max. leveren' : c.n === 15 ? '0,4 Pmax, max. opnemen' : 'Case ' + c.n}">${c.n}</span> <button class="info-knop klein-i" data-cih="${c.n}" aria-expanded="false" title="Hoe zet je deze case in Vision?">i</button>`}</th>`).join('')}</tr>
     <tr class="sub"><th colspan="${cols.length + 1}">Evaluatie resultaten en criteria load flow cases</th></tr>
     ${R('Netspanning (p.u.)', c => [f3(c.u)])}
     ${R('Netspanning doelwaarde NBNL CVD (p.u.)', c => [c.n === 'Pmax' ? '' : f2(c.u), 'd'])}
@@ -622,12 +627,12 @@ if (!DB) {
 }
 /* standaardopstellingen EOS: blok = WSTECH APS op een trafo (max. 2500 kVA), Pmax ≈ 93 % kVA, aftakstand −2, omvormer 85–115 % */
 const STD_EOS = [
-  { id:'a',   naam:'EOS < 1 MW (type A) · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'2', pmax:'0,99' },
-  { id:'b1',  naam:'EOS 1,16 MW · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'2', pmax:'1,164' },
-  { id:'b2',  naam:'EOS 2,32 MW · 1× APS2500 / 2500 kVA', n:1, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'2,318' },
-  { id:'b4',  naam:'EOS 4,64 MW · 2× APS2500 / 2500 kVA (onder 5 MW: geen tests op locatie)', n:2, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'4,636' },
-  { id:'b6',  naam:'EOS 6,95 MW · 3× APS2500 / 2500 kVA', n:3, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'6,954' },
-  { id:'b9',  naam:'EOS 9,27 MW · 4× APS2500 / 2500 kVA', n:4, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'9,272' }
+  { id:'a',   naam:'EOS < 1 MW (type A) · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'3', pmax:'0,99' },
+  { id:'b1',  naam:'EOS 1,16 MW · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'3', pmax:'1,164' },
+  { id:'b2',  naam:'EOS 2,32 MW · 1× APS2500 / 2500 kVA', n:1, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'5', pmax:'2,318' },
+  { id:'b4',  naam:'EOS 4,64 MW · 2× APS2500 / 2500 kVA (onder 5 MW: geen tests op locatie)', n:2, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'5', pmax:'4,636' },
+  { id:'b6',  naam:'EOS 6,95 MW · 3× APS2500 / 2500 kVA', n:3, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'5', pmax:'6,954' },
+  { id:'b9',  naam:'EOS 9,27 MW · 4× APS2500 / 2500 kVA', n:4, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'5', pmax:'9,272' }
 ];
 function projectUitStandaard(t, naam) {
   const p = nieuwProject(naam, { soort:'opslag', pesm:t.pmax, uc:'10', lijst:'onbekend', park:'setpoints', basis:'ja', hsms:false, trafo2:false });
