@@ -553,37 +553,71 @@ async function rpc(fn,args){
 /* ---------- vaste structuur ---------- */
 const PHASES=[
   {id:0,label:"Intake",long:"Intake & aanvraag"},
-  {id:1,label:"Engineering",long:"Ontwerp & engineering"},
-  {id:2,label:"Werkvoorbereiding",long:"Werkvoorbereiding & inkoop"},
-  {id:3,label:"Realisatie",long:"Realisatie"},
-  {id:4,label:"Oplevering",long:"Oplevering & inbedrijfname"},
-  {id:5,label:"Afgerond",long:"Afronding & nazorg"}
+  {id:1,label:"Engineering & wvb",long:"Ontwerp, engineering & werkvoorbereiding"},
+  {id:2,label:"Realisatie",long:"Realisatie"},
+  {id:3,label:"Oplevering",long:"Oplevering & inbedrijfname"},
+  {id:4,label:"Afronding",long:"Afronding & nazorg"}
 ];
+const LAST=PHASES.length-1;
+/* stappen en nummers volgen de werkinstructie engineeringproces (/werkinstructies/engineering/) */
 const STATUSES={ok:{label:"Op schema",cls:"s-ok"},warn:{label:"Aandacht",cls:"s-warn"},bad:{label:"Vertraagd",cls:"s-bad"},hold:{label:"On hold",cls:"s-hold"}};
 const ACT_ST={open:"Open",bezig:"Bezig",geblokkeerd:"Geblokkeerd",afgerond:"Afgerond",nvt:"N.v.t."};
 const TYPES=["BESS op LS"];
-const ROLES=["Projectleider","Sales engineer","Detailengineer","Tekenaar","Accountmanager","Werkvoorbereider","Werkverantwoordelijke","Aannemer","Klant","Netbeheerder"];
+const ROLES=["Projectleider","Engineer","EMS engineer","Planner","Calculator","Accountmanager","Werkvoorbereider","Werkverantwoordelijke","Tekenaar","Beveiligingsspecialist","Meetengineer","Aannemer","Klant","IV'er"];
 const TEMPLATE={
-  0:[["Aanvraag registreren","Sales engineer"],["Schouw op locatie","Sales engineer"],
-     ["Projectplan opstellen","Sales engineer","s"],["Calculatie opstellen","Sales engineer","s"],
-     ["Projectplan en calculatie in Salesforce doorzetten naar accountmanager","Sales engineer","s"],
-     ["Offerte opstellen","Accountmanager","s"],["Offerte getekend door klant","Klant","sg"],["Doorzetten naar Engineering","Projectleider","at"]],
-  1:[["Eerste contact met klant: kennismaking en verwachtingen afstemmen","Projectleider"],["Uitgangspunten en programma van eisen vastleggen","Projectleider","s"],["Projectteam samenstellen","Projectleider","s"],
-     ["Overdrachtsmoment inplannen (sales engineer, projectleider, tekenaar, detailengineer)","Projectleider","s"],
-     ["Contact opnemen met onderaannemer: afspraken maken","Projectleider","s"],
-     ["Projecttekening maken","Tekenaar"],["Eendraadschema (SLD) opstellen","Tekenaar","s"],["Kabelberekening NEN 1010","Detailengineer"],["Review ontwerp (IV'er)","Detailengineer"],["Ontwerp vrijgeven","Projectleider","a"],["Doorzetten naar Werkvoorbereiding","Projectleider","at"]],
-  2:[["Materiaal met lange levertijd bestellen","Werkvoorbereider"],["Aannemer contracteren","Werkvoorbereider"],["PGS 37-1 analyse","Detailengineer"],["V&G-plan en TRA","Werkvoorbereider"],["Uitvoeringsplanning vastleggen","Werkvoorbereider"],["SAT-formulier voorbereiden","Projectleider"],["Kick-off met aannemer","Projectleider"],["Doorzetten naar Realisatie","Projectleider","at"]],
-  3:[["Start uitvoering op locatie","Aannemer"],["Montage installatie","Aannemer"],["Kabels leggen en aansluiten","Aannemer"],["Voortgangscontrole","Werkverantwoordelijke"],["Meerwerk registreren","Projectleider"],["Doorzetten naar Oplevering","Projectleider","at"]],
-  4:[["Eerste inspectie NEN 1010 / NEN 3140","Aannemer"],["Inbedrijfname en schakelen","Werkvoorbereider"],["SAT uitvoeren","Detailengineer"],["Opleverdossier aannemer aanleveren (inmeetgegevens en meetrapporten)","Aannemer"],["Revisie uit de uitvoering verwerken in tekeningen en SLD","Tekenaar","s"],["Opleverdossier samenstellen","Projectleider","s"],["Overdracht aan klant","Projectleider"],["Doorzetten naar Afronding","Projectleider","at"]],
-  5:[["Nacalculatie","Projectleider"],["Evaluatie / lessons learned","Projectleider"],["Project administratief sluiten","Projectleider"]]
-};
+  0:[["0.1 Aanvraag registreren","Accountmanager",""],
+   ["0.2 Toebedelen aan engineer","Planner","s"],
+   ["0.3 Bureaustudie en concept (projectschets)","Engineer","s"],
+   ["0.4 Schouw op locatie (indien nodig)","Engineer","s"],
+   ["0.5 Voorlopig ontwerp (VO)","Engineer","s"],
+   ["0.6 Projectplan opstellen","Engineer","s"],
+   ["0.7 Calculatie opstellen","Engineer","s"],
+   ["0.8 Vier-ogencheck","Engineer","s"],
+   ["0.9 Doorzetten naar accountmanager","Engineer","s"],
+   ["0.10 Offerte opstellen","Accountmanager","s"],
+   ["0.11 Offerte getekend door klant","Klant","sg"],
+   ["0.12 Getekende offerte in projectmap","Engineer","sg"],
+   ["Doorzetten naar Engineering & wvb","Engineer","at"]],
+  1:[["1.1 Projectteam samenstellen","Projectleider",""],
+   ["1.2 Overdrachtsmoment","Projectleider","s"],
+   ["1.3 Kennismaking met klant","Projectleider","s"],
+   ["1.4 Kritisch materiaal bestellen","Werkvoorbereider","s"],
+   ["1.5 AFAS invullen","Werkvoorbereider",""],
+   ["1.6 Schouw met aannemer en klant","Projectleider",""],
+   ["1.7 Wijzigingen bespreken en ontwerp toetsen","Engineer","s"],
+   ["1.8 Calculatie bijwerken (bij wijzigingen)","Projectleider","s"],
+   ["1.9 PGS 37-1 analyse (concept)","Engineer",""],
+   ["1.10 Netcode (PGMD/ESMD) (concept)","Klant",""],
+   ["1.11 Definitief ontwerp (DO)","Engineer",""],
+   ["1.12 Beveiligingsinstellingen","Projectleider",""],
+   ["1.13 Review ontwerp (projectleider)","Projectleider","s"],
+   ["1.14 Ontwerp vrijgeven","Projectleider","a"],
+   ["1.15 SAT-formulier voorbereiden (alleen EOS)","Werkvoorbereider",""],
+   ["1.16 Uitvoeringspakket aannemer","Projectleider","sg"],
+   ["Doorzetten naar Realisatie","Projectleider","at"]],
+  2:[["2.1 Startwerkoverleg op locatie","Werkverantwoordelijke",""],
+   ["2.2 Graafmelding en kabels leggen","Aannemer","s"],
+   ["2.3 Levering en plaatsing assets","Werkvoorbereider",""],
+   ["2.4 Aansluiten MS en LS","Werkverantwoordelijke","s"],
+   ["2.5 Voortgang en afwijkingen","Projectleider",""],
+   ["2.6 Gereed melden voor inspectie","Aannemer","a"],
+   ["Doorzetten naar Oplevering","Projectleider","at"]],
+  3:[["3.1 Eerste inspectie en inbedrijfname","Projectleider",""],
+   ["3.2 SAT uitvoeren (alleen EOS) (concept)","IV'er","s"],
+   ["3.3 Opleverdossier aannemer","Aannemer",""],
+   ["3.4 Revisie aannemer controleren","Projectleider","s"],
+   ["3.5 Revisie verwerken","Tekenaar","s"],
+   ["3.6 Verwerkte revisie controleren","Projectleider","s"],
+   ["3.7 Opleverdossier naar de klant","Projectleider","a"],
+   ["Doorzetten naar Afronding","Projectleider","at"]],
+  4:[["4.1 Nacalculatie en evaluatie","Projectleider",""]]};
 const newActId=()=>"a"+Math.random().toString(36).slice(2,10);
 /* s = wacht op vorige stap, g = voorwaarde voor volgende fase, a = wacht op alle vorige stappen van de fase */
 const flagsOf=f=>({seq:(f||"").includes("s"),gate:(f||"").includes("g"),all:(f||"").includes("a"),trans:(f||"").includes("t")});
 function templateActs(){const out=[];for(const ph in TEMPLATE)TEMPLATE[ph].forEach(([t,r,f])=>out.push({id:newActId(),phase:+ph,title:t,role:r,owner:"",status:"open",doneAt:"",...flagsOf(f)}));return out}
-const ALIASES={"opleverdossier aannemer aanleveren":"opleverdossier aannemer aanleveren (inmeetgegevens en meetrapporten)","revisietekeningen en opleverdossier":"revisie uit de uitvoering verwerken in tekeningen en sld","uitgangspunten en uitsluitingen uit projectplan controleren":"uitgangspunten en programma van eisen vastleggen"};
+const ALIASES={};
 /* oude standaardstappen die niet meer in de werkwijze zitten: weg bij bijwerken zolang ze onaangeroerd zijn */
-const RETIRED=["projectteam en fasering vastleggen","contact opnemen met klant","netaanvraag / aansluiting bij netbeheerder","beveiliging en selectiviteit","schakelafspraken netbeheerder"];
+const RETIRED=[];
 const normT=t=>{t=(t||"").toLowerCase();return ALIASES[t]||t};
 /* zet de activiteiten van één fase in de standaardvolgorde; bestaande (zelfde titel) blijven met hun status, eigen extra's komen erachter */
 function syncPhase(p,ph){
@@ -611,7 +645,7 @@ function fmtDate(d){if(!d)return"";const x=new Date(d.length===10?d+"T00:00:00":
 function fmtDT(d){const x=new Date(d);return isNaN(x)?"":x.toLocaleString("nl-NL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
 function isoWeek(d){if(!d)return"";const t=new Date(d+"T00:00:00");t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 function daysSince(iso){if(!iso)return null;return Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/864e5))}
-const isLate=p=>p.due&&p.phase<5&&p.due<todayStr();
+const isLate=p=>p.due&&p.phase<LAST&&p.due<todayStr();
 /* standaard doorlooptijd: intake 2 weken vanaf aanmaken; na akkoord klant minimaal 8 weken voorbereiding (engineering + werkvoorbereiding) */
 const INTAKE_WEKEN=2,VOORBEREIDING_WEKEN=8;
 function addDays(d,n){if(!d)return"";const x=new Date(d.slice(0,10)+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
@@ -620,17 +654,38 @@ const intakeEnd=p=>addDays(intakeStart(p),INTAKE_WEKEN*7);
 /* akkoord: vastgelegde datum; zolang er nog geen akkoord is rekenen we met het einde van de intake als prognose */
 const akkoordDate=p=>p.akkoord||(p.phase===0?(intakeEnd(p)>todayStr()?intakeEnd(p):todayStr()):"");
 const prepEnd=p=>addDays(akkoordDate(p),VOORBEREIDING_WEKEN*7);
-function phaseTarget(p,ph){if(ph===0)return intakeEnd(p);if(ph===1||ph===2)return prepEnd(p);return""}
+function phaseTarget(p,ph){if(ph===0)return intakeEnd(p);if(ph===1)return prepEnd(p);return""}
 /* standaardplanning per taak: dagen na start intake (fase 0) of na akkoord klant (fase 1 en 2) */
-const DUE_DAYS={
-  "aanvraag registreren":1,"schouw op locatie":5,"projectplan opstellen":8,"calculatie opstellen":10,
-  "projectplan en calculatie in salesforce doorzetten naar accountmanager":11,"offerte opstellen":13,"offerte getekend door klant":14,
-  "eerste contact met klant: kennismaking en verwachtingen afstemmen":3,"uitgangspunten en programma van eisen vastleggen":7,"projectteam samenstellen":7,
-  "overdrachtsmoment inplannen (sales engineer, projectleider, tekenaar, detailengineer)":10,"contact opnemen met onderaannemer: afspraken maken":14,
-  "projecttekening maken":18,"eendraadschema (sld) opstellen":23,"kabelberekening nen 1010":28,"review ontwerp (iv'er)":33,"ontwerp vrijgeven":35,
-  "doorzetten naar engineering":14,"doorzetten naar werkvoorbereiding":36,"doorzetten naar realisatie":56,
-  "materiaal met lange levertijd bestellen":38,"pgs 37-1 analyse":45,"sat-formulier voorbereiden":52,"aannemer contracteren":42,"v&g-plan en tra":47,"uitvoeringsplanning vastleggen":50,"kick-off met aannemer":56
-};
+const DUE_DAYS={"0.1 aanvraag registreren":1,
+  "0.2 toebedelen aan engineer":2,
+  "0.3 bureaustudie en concept (projectschets)":4,
+  "0.4 schouw op locatie (indien nodig)":5,
+  "0.5 voorlopig ontwerp (vo)":8,
+  "0.6 projectplan opstellen":9,
+  "0.7 calculatie opstellen":10,
+  "0.8 vier-ogencheck":12,
+  "0.9 doorzetten naar accountmanager":12,
+  "0.10 offerte opstellen":13,
+  "0.11 offerte getekend door klant":14,
+  "0.12 getekende offerte in projectmap":14,
+  "1.1 projectteam samenstellen":3,
+  "1.2 overdrachtsmoment":7,
+  "1.3 kennismaking met klant":10,
+  "1.4 kritisch materiaal bestellen":14,
+  "1.5 afas invullen":14,
+  "1.6 schouw met aannemer en klant":17,
+  "1.7 wijzigingen bespreken en ontwerp toetsen":21,
+  "1.8 calculatie bijwerken (bij wijzigingen)":24,
+  "1.9 pgs 37-1 analyse (concept)":28,
+  "1.10 netcode (pgmd/esmd) (concept)":35,
+  "1.11 definitief ontwerp (do)":35,
+  "1.12 beveiligingsinstellingen":42,
+  "1.13 review ontwerp (projectleider)":45,
+  "1.14 ontwerp vrijgeven":47,
+  "1.15 sat-formulier voorbereiden (alleen eos)":50,
+  "1.16 uitvoeringspakket aannemer":52,
+  "doorzetten naar engineering & wvb":14,
+  "doorzetten naar realisatie":56};
 /* valt een standaarddeadline in het weekend, dan wordt het de vrijdag ervoor */
 function workday(d){if(!d)return d;const w=new Date(d+"T12:00:00").getDay();return w===6?addDays(d,-1):w===0?addDays(d,-2):d}
 /* deadline van een taak: zelf ingevuld, anders de standaard uit de planning, anders het einde van de fase */
@@ -638,7 +693,7 @@ function effDue(p,a){
   if(a.due)return a.due;
   const d=DUE_DAYS[(a.title||"").toLowerCase()];
   if(d!=null&&a.phase===0)return workday(addDays(intakeStart(p),d));
-  if(d!=null&&(a.phase===1||a.phase===2))return workday(addDays(akkoordDate(p),d));
+  if(d!=null&&a.phase===1)return workday(addDays(akkoordDate(p),d));
   return workday(phaseTarget(p,a.phase));
 }
 const isStdDue=a=>!a.due;
@@ -651,7 +706,7 @@ const actsOf=(p,ph)=>(p.acts||[]).filter(a=>a.phase===ph);
 const isClosed=a=>a.status==="afgerond"||a.status==="nvt";
 function phaseProg(p,ph){const a=actsOf(p,ph);return{done:a.filter(isClosed).length,total:a.length}}
 const nextAct=p=>actsOf(p,p.phase).find(a=>!isClosed(a));
-function norm(x){return{...x,phase:Math.min(5,Math.max(0,+x.phase||0)),status:STATUSES[x.status]?x.status:"ok",acts:Array.isArray(x.acts)?x.acts:[]}}
+function norm(x){return{...x,phase:Math.min(LAST,Math.max(0,+x.phase||0)),status:STATUSES[x.status]?x.status:"ok",acts:Array.isArray(x.acts)?x.acts:[]}}
 
 /* ---------- inloggen: eigen account (naam uit de teamlijst, e-mail, wachtwoord) ---------- */
 const AUTH_ERR={bad_login:"E-mail of wachtwoord klopt niet.",locked:"Te veel foute pogingen. Probeer het over 15 minuten opnieuw.",email:"Vul een geldig e-mailadres in.",
@@ -741,7 +796,7 @@ function personas(){
     S.team.members.forEach(m=>{const rs=Array.isArray(m.roles)&&m.roles.length?m.roles:[m.title||"Overig"];rs.forEach(r=>list.push([m.name,r]))});
   }
   const has=(n,r)=>list.some(([a,b])=>a.toLowerCase()===n.toLowerCase()&&b===r);
-  S.projects.forEach(p=>[["owner","Projectleider"],["engineer","Sales engineer"],["detail","Detailengineer"],["drafter","Tekenaar"],["contractor","Aannemer"]]
+  S.projects.forEach(p=>[["owner","Projectleider"],["engineer","Engineer"],["detail","EMS engineer"],["drafter","Tekenaar"],["contractor","Aannemer"],["wvb","Werkvoorbereider"],["uitv","Werkverantwoordelijke"]]
     .forEach(([k,r])=>{if(p[k]&&!has(p[k],r))list.push([p[k],r])}));
   const order=ROLES.concat(["Aannemer"]),idx=r=>{const i=order.indexOf(r);return i<0?99:i};
   return list.sort((a,b)=>idx(a[1])-idx(b[1])||a[1].localeCompare(b[1],"nl")||a[0].localeCompare(b[0],"nl"));
@@ -781,7 +836,7 @@ function headerHTML(){
 /* ---------- wie doet wat ---------- */
 /* klanttaken (bv. offerte getekend) volgt de accountmanager op */
 const roleMatch=a=>a.role===S.role||(a.role==="Klant"&&S.role==="Accountmanager");
-const TEAM_FIELD={"Projectleider":"owner","Sales engineer":"engineer","Detailengineer":"detail","Tekenaar":"drafter","Aannemer":"contractor","Accountmanager":"am","Klant":"am","Werkvoorbereider":"wvb","Werkverantwoordelijke":"uitv"};
+const TEAM_FIELD={"Projectleider":"owner","Engineer":"engineer","EMS engineer":"detail","Planner":"planner","Tekenaar":"drafter","Aannemer":"contractor","Accountmanager":"am","Klant":"am","Werkvoorbereider":"wvb","Werkverantwoordelijke":"uitv"};
 function teamDefault(p,a){const f=TEAM_FIELD[a.role];return f&&p?(p[f]||""):""}
 function effOwner(p,a){return a.owner||teamDefault(p,a)}
 /* van wie is deze taak: van de behandelaar, of zolang niemand is toegewezen van iedereen met die functie */
@@ -790,9 +845,9 @@ function isMine(a,p){if(isAdmin())return true;const o=effOwner(p,a);if(o)return 
 const canDo=(p,a)=>isMine(a,p)&&(isAdmin()||!(a.all&&waitsOn(p,a)));
 function myTasks(p){return actsOf(p,p.phase).filter(a=>!isClosed(a)&&isMine(a,p))}
 function involved(p){if(isAdmin())return true;const me=S.me.toLowerCase();
-  return [p.owner,p.engineer,p.detail,p.drafter,p.contractor,p.am,p.wvb,p.uitv].some(x=>x&&x.toLowerCase()===me)||(p.acts||[]).some(a=>isMine(a,p))}
+  return [p.owner,p.engineer,p.detail,p.drafter,p.contractor,p.am,p.wvb,p.uitv,p.planner].some(x=>x&&x.toLowerCase()===me)||(p.acts||[]).some(a=>isMine(a,p))}
 function inboxRows(){
-  const rows=[];S.projects.filter(p=>p.phase<5||isAdmin()).forEach(p=>myTasks(p).forEach(a=>{const w=waitsOn(p,a);if(a.trans&&w)return;rows.push({p,a,w})}));
+  const rows=[];S.projects.filter(p=>p.phase<LAST||isAdmin()).forEach(p=>myTasks(p).forEach(a=>{const w=waitsOn(p,a);if(a.trans&&w)return;rows.push({p,a,w})}));
   rows.sort((x,y)=>(!!x.w-!!y.w)||(effDue(x.p,x.a)||"9999").localeCompare(effDue(y.p,y.a)||"9999"));
   return rows;
 }
@@ -829,7 +884,7 @@ function inboxHTML(){
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
         <span class="tr-title">${esc(a.title)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")}
-        <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<5?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
+        <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
       </div>`}).join("")}
   </div>`;
@@ -847,7 +902,7 @@ function taskModalHTML(p){
 function overviewHTML(onlyMine){
   const ppl=people();
   const pb=PHASES.map(ph=>{const l=S.projects.filter(p=>p.phase===ph.id);const bad=l.filter(p=>p.status==="bad"||isLate(p)).length;
-    return `<button type="button" data-phasef="${ph.id}" aria-pressed="${S.phaseFilter===ph.id}"><span class="n">${l.length}</span><span class="l">${esc(ph.label)}</span><span class="alert">${ph.id<5&&bad?bad+" vertraagd":""}</span></button>`}).join("");
+    return `<button type="button" data-phasef="${ph.id}" aria-pressed="${S.phaseFilter===ph.id}"><span class="n">${l.length}</span><span class="l">${esc(ph.label)}</span><span class="alert">${ph.id<LAST&&bad?bad+" vertraagd":""}</span></button>`}).join("");
   return `<div class="sectionhead"><h2>${S.section==="mine"?"Projectenoverzicht":"Alle projecten"}</h2><span class="small">${S.section==="mine"?(isAdmin()?"Als beheerder zie je alle projecten":"Projecten waar jij bij betrokken bent"):""}</span></div>
   <nav class="phasebar" aria-label="Fases">${pb}</nav>
   <div class="tools">
@@ -911,7 +966,7 @@ function actsHTML(list){
 /* ---------- project dashboard ---------- */
 const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
-  ["owner","Projectleider","person"],["engineer","Sales engineer","person"],["detail","Detailengineer","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","person"],["am","Accountmanager","person"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
+  ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","person"],["am","Accountmanager","person"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
   ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"]
 ];
@@ -948,10 +1003,9 @@ function planHTML(p){
 }
 function phaseDate(p,ph){
   if(ph===0)return {d:intakeEnd(p),lbl:"gereed"};
-  if(ph===1)return {d:workday(addDays(akkoordDate(p),35)),lbl:"gereed"};
-  if(ph===2)return {d:prepEnd(p),lbl:"gereed"};
-  if(ph===3)return {d:prepEnd(p),lbl:"start ≥"};
-  if(ph===4)return {d:expectedEnd(p)||p.due||"",lbl:"verwacht"};
+  if(ph===1)return {d:prepEnd(p),lbl:"gereed"};
+  if(ph===2)return {d:prepEnd(p),lbl:"start ≥"};
+  if(ph===3)return {d:expectedEnd(p)||p.due||"",lbl:"verwacht"};
   return {d:"",lbl:""};
 }
 function actBadges(a){const c=effChk(a),b=[];
@@ -960,7 +1014,7 @@ function actBadges(a){const c=effChk(a),b=[];
   if((a.comments||[]).length)b.push(`<span class="abadge" title="Opmerkingen">✎ ${a.comments.length}</span>`);
   return b.length?`<span class="abadges">${b.join("")}</span>`:"";}
 const DEFAULT_TOOLS={
-  "projectplan opstellen":{label:"Projectplan maken",url:"/projectplan/"}
+  "0.6 projectplan opstellen":{label:"Projectplan maken",url:"/projectplan/"}
 };
 /* interne hulpmiddelen krijgen het project mee, zodat de gegevens daar klaarstaan */
 function toolUrl(p,t){return t.url.startsWith("/")?t.url+"#p-"+p.id:t.url}
@@ -968,7 +1022,7 @@ const toolRel=t=>t.url.startsWith("/")?"":'rel="noopener"';
 function toolFor(a){const k=(a.title||"").toLowerCase(),t=S.team&&S.team.tools&&S.team.tools[k];return t&&t.url?t:(t&&t.off?null:DEFAULT_TOOLS[k]||null)}
 function projectInfoText(p){
   const L=[["Projectnummer",p.nr],["Projectnaam",p.name],["Klant",p.client],["Contactpersoon",p.contact],["Locatie",p.loc],["EAN-code",p.ean],
-    ["Batterij",p.power],["Aantal AIO's",p.units],["Projectleider",p.owner],["Sales engineer",p.engineer],["Detailengineer",p.detail],["Tekenaar",p.drafter],
+    ["Batterij",p.power],["Aantal AIO's",p.units],["Projectleider",p.owner],["Engineer",p.engineer],["EMS engineer",p.detail],["Tekenaar",p.drafter],
     ["Werkvoorbereider",p.wvb],["Aannemer",p.contractor],["Akkoord klant",fmtDate(p.akkoord)],["Gewenste oplevering",fmtDate(p.due)]];
   return L.filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
 }
@@ -1009,12 +1063,12 @@ function dashHTML(p){
   const sel=S.selPhase??p.phase,st=STATUSES[p.status],ed=S.editHead,t=todayStr();
   const ie=intakeEnd(p),pe=prepEnd(p),intakeLate=p.phase===0&&ie&&ie<t,tooEarly=p.due&&pe&&p.due<pe;
   /* fasebalk: fase, voortgang en streefdatum in één */
-  const track=PHASES.map(ph=>{const pr=phaseProg(p,ph.id),pd=phaseDate(p,ph.id),late=pd.d&&pd.d<t&&ph.id>=p.phase&&ph.id<5,bad=ph.id===4&&tooEarly;
+  const track=PHASES.map(ph=>{const pr=phaseProg(p,ph.id),pd=phaseDate(p,ph.id),late=pd.d&&pd.d<t&&ph.id>=p.phase&&ph.id<LAST,bad=ph.id===3&&tooEarly;
     return `<button type="button" data-selphase="${ph.id}" class="seg ${ph.id<p.phase?"done":""} ${ph.id===p.phase?"cur":""} ${ph.id===sel?"sel":""}">
       <span class="t">${esc(ph.label)}</span>
       <span class="c">${ph.id<p.phase?"✓ klaar":pr.total?pr.done+"/"+pr.total:""}</span>
       <span class="d ${late||bad?"late":""}">${pd.d?esc(pd.lbl)+" "+fmtDate(pd.d).slice(0,5):"&nbsp;"}</span></button>`}).join("");
-  const team=[["PL","owner"],["SE","engineer"],["DE","detail"],["TK","drafter"],["WVB","wvb"],["AN","contractor"]].filter(([,k])=>p[k]).map(([a,k])=>`<span title="${esc(HEAD.find(h=>h[0]===k)[1])}"><b>${a}</b> ${esc(p[k])}</span>`).join("");
+  const team=[["PL","owner"],["ENG","engineer"],["EMS","detail"],["WVB","wvb"],["WV","uitv"],["TK","drafter"],["AN","contractor"]].filter(([,k])=>p[k]).map(([a,k])=>`<span title="${esc(HEAD.find(h=>h[0]===k)[1])}"><b>${a}</b> ${esc(p[k])}</span>`).join("");
   const warn=[intakeLate?`Intake loopt langer dan ${INTAKE_WEKEN} weken`:"",expLate(p)&&!tooEarly?`Verwachte oplevering ${fmtDate(expectedEnd(p))} ligt na de gewenste oplevering ${fmtDate(p.due)}`:"",tooEarly?`Gewenste oplevering ${fmtDate(p.due)} ligt vóór de vroegste start van de uitvoering (${fmtDate(pe)})`:""].filter(Boolean);
   let acts=actsOf(p,sel);if(S.actFilter)acts=acts.filter(a=>a.status===S.actFilter);
   const actRows=acts.map(a=>{const w=waitsOn(p,a),edd=effDue(p,a),late=edd&&edd<t&&!isClosed(a),std=!a.due;return `<tr data-aid="${a.id}" class="${a.status==="afgerond"?"is-done":""} ${a.status==="nvt"?"is-nvt":""}">
@@ -1027,7 +1081,7 @@ function dashHTML(p){
       :`<span class="duetxt ${late?"late":""} ${std?"std":""}" title="${std?"Standaarddeadline":""}">${edd?fmtDate(edd):"—"}</span>`}</td>
     <td>${canEditHead()?`<button class="rowbtn" type="button" data-delact title="Activiteit verwijderen" aria-label="Activiteit verwijderen">✕</button>`:""}</td></tr>${S.openAct===a.id?`<tr class="actdetail" data-aid="${a.id}"><td colspan="5">${actDetailHTML(p,a)}</td></tr>`:""}`}).join("");
   const openHere=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
-  const gate=sel===p.phase&&canEditHead()&&p.phase<5?`<div class="gate"><span>${blk?`<b class="late">Gaat pas door na: ${esc(blk.title)}.</b> `:openHere?`<b>${openHere}</b> open in deze fase`:"Alles in deze fase is afgerond."}</span>
+  const gate=sel===p.phase&&canEditHead()&&p.phase<LAST?`<div class="gate"><span>${blk?`<b class="late">Gaat pas door na: ${esc(blk.title)}.</b> `:openHere?`<b>${openHere}</b> open in deze fase`:"Alles in deze fase is afgerond."}</span>
      <span style="display:flex;gap:6px;flex-wrap:wrap">${p.phase>0?`<button class="btn ghost" type="button" data-move="-1">← ${esc(PHASES[p.phase-1].label)}</button>`:""}<button class="btn ${openHere?"":"primary"}" type="button" data-move="1" ${blk?"disabled":""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button></span></div>`:"";
   return `
   <section class="panelbox phead">
@@ -1098,7 +1152,7 @@ async function saveActs(pp,acts,msg){
   const blocked=acts.find(a=>a.status==="afgerond"&&!(pp.acts||[]).find(o=>o.id===a.id&&o.status==="afgerond")&&chkOpen(a)>0);
   if(blocked){toast(`Eerst de checklist afvinken (${chkOpen(blocked)} open)`);render();return false}
   const tr=acts.find(a=>a.trans&&a.phase===pp.phase&&a.status==="afgerond"&&!(pp.acts||[]).find(o=>o.id===a.id&&o.status==="afgerond"));
-  if(tr&&pp.phase<5){
+  if(tr&&pp.phase<LAST){
     const np=pp.phase+1;
     const ok=await save(pp.id,{acts,phase:np,phaseSince:nowISO(),...(pp.phase===0&&!pp.akkoord?{akkoord:todayStr()}:{})},`${pp.name}: door naar ${PHASES[np].label}`);
     if(ok)addLog(pp.id,"notitie",`Fase gewijzigd naar ${PHASES[np].long}.`);
@@ -1107,14 +1161,48 @@ async function saveActs(pp,acts,msg){
   return save(pp.id,{acts},msg);
 }
 /* standaard checklists per taak */
-const DEFAULT_CHK={
-  "opleverdossier aannemer aanleveren (inmeetgegevens en meetrapporten)":["Meetrapporten (NEN 1010 / NEN 3140)","Inmeetgegevens kabeltracé","Revisie-aantekeningen","Foto's van de installatie","Verklaringen en certificaten"],
-  "opleverdossier samenstellen":["Revisietekeningen en SLD","Meetrapporten","Inspectierapport","SAT-rapport","Handleidingen en datasheets"],
-  "v&g-plan en tra":["V&G-plan opgesteld","TRA opgesteld","Besproken met aannemer"],
-  "sat uitvoeren":["SAT uitgevoerd volgens het voorbereide formulier","SAT-rapport getekend"],
-  "sat-formulier voorbereiden":["Testpunten per installatiedeel","Verwachte waarden en grenzen","Rolverdeling tijdens de SAT","Afgestemd met klant en aannemer"],
-  "eerste inspectie nen 1010 / nen 3140":["Visuele inspectie","Metingen uitgevoerd","Inspectierapport aangeleverd"]
-};
+const DEFAULT_CHK={"0.1 aanvraag registreren":["Verkoopkans staat in Salesforce","Duidelijk wat de klant wil","Gewenste doorlooptijd van de klant is bekend","Gevraagd waar de klant het ongeveer wil hebben (schets als die er is)","Projectnummer is aangemaakt en de aanvraag staat bij de planner"],
+  "0.2 toebedelen aan engineer":["Opgeleverd: Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template"],
+  "0.3 bureaustudie en concept (projectschets)":["Opgeleverd: Projectschets met plek en kabeltracés, inclusief aannames"],
+  "0.4 schouw op locatie (indien nodig)":["Opgeleverd: Schouwverslag met foto's in de projectmap"],
+  "0.5 voorlopig ontwerp (vo)":["Opgeleverd: Schemamutatie WAS-WORD [MS]","Opgeleverd: Kabelberekening (op uitgangspunten VO) [LS]","Opgeleverd: Installatieschema (uit Kabelkompas) [LS]","Opgeleverd: Netberekening Vision: model en conclusiedocument [MS]","Opgeleverd: VO EMS [EMS]","Opgeleverd: Projectschets","Opgeleverd: Netcode-check [EOS,PV,GEN]"],
+  "0.6 projectplan opstellen":["Opgeleverd: Projectplan in Word en als PDF in de projectmap"],
+  "0.7 calculatie opstellen":["Opgeleverd: Calculatie (AFAS + PDF)"],
+  "0.8 vier-ogencheck":["Collega-engineer heeft akkoord gegeven","Calculatie staat in AFAS weer bij jou","Opmerkingen zijn verwerkt"],
+  "0.9 doorzetten naar accountmanager":["Beide PDF's staan bij de verkoopkans","Accountmanager is via @-bericht op de hoogte","Calculatietaak in Salesforce staat op Klaar"],
+  "0.10 offerte opstellen":["Offerte is verstuurd naar de klant"],
+  "0.11 offerte getekend door klant":["Getekende offerte staat in Salesforce","Opdracht is gescoord"],
+  "0.12 getekende offerte in projectmap":["Getekende offerte staat in 0. Calculatie","Opdracht ligt bij de teammanagers"],
+  "1.1 projectteam samenstellen":["Project heeft een projectleider","Team is compleet en iedereen weet zijn rol","Engineer weet wanneer hij wat moet opleveren","Werkvoorbereider heeft het team voor AFAS"],
+  "1.2 overdrachtsmoment":["Opgeleverd: Actielijst open punten"],
+  "1.3 kennismaking met klant":["Tijdlijn is afgestemd en de startdatum staat in het projectmanagementsysteem","Klant weet wat hij moet leveren","IV'er van de klant is bekend","Schouw is ingepland"],
+  "1.4 kritisch materiaal bestellen":["Kritisch materiaal is besteld","Specificatie is door de engineer bevestigd"],
+  "1.5 afas invullen":["Opgeleverd: KLIC-oriëntatie","Opgeleverd: BDOK","Opgeleverd: VGM-plan","Opgeleverd: Overdrachtsformulier aannemer"],
+  "1.6 schouw met aannemer en klant":["Opgeleverd: Schouwverslag met foto's","Opgeleverd: Afspraken met de aannemer","Opgeleverd: Afspraken met de klant"],
+  "1.7 wijzigingen bespreken en ontwerp toetsen":["Opgeleverd: Meerwerkopgave (indien van toepassing)","Opgeleverd: Bijgewerkt projectplan"],
+  "1.8 calculatie bijwerken (bij wijzigingen)":["Opgeleverd: Bijgewerkte calculatie in AFAS"],
+  "1.9 pgs 37-1 analyse (concept)":["Opgeleverd: PGS 37-1 gapanalyse"],
+  "1.10 netcode (pgmd/esmd) (concept)":["Opgeleverd: Aangeleverde gegevens aan de klant"],
+  "1.11 definitief ontwerp (do)":["Opgeleverd: Projecttekening [MS,LS]","Opgeleverd: SLD [MS]","Opgeleverd: Schemamutatie WAS-WORD [MS]","Opgeleverd: Netberekening Vision: model en conclusiedocument [MS]","Opgeleverd: Kabelberekening per station [LS]","Opgeleverd: Installatieschema per station [LS]","Opgeleverd: EMS-tekening (OT-IT) [EMS]"],
+  "1.12 beveiligingsinstellingen":["Opgeleverd: Instelbladen"],
+  "1.13 review ontwerp (projectleider)":["Alle opmerkingen verwerkt of beantwoord","Projectleider heeft akkoord gegeven"],
+  "1.14 ontwerp vrijgeven":["Alle stappen van Engineering afgerond","Documenten hebben de status vrijgegeven","Werkvoorbereider weet dat het ontwerp vrij is"],
+  "1.15 sat-formulier voorbereiden (alleen eos)":["Opgeleverd: SAT-formulier"],
+  "1.16 uitvoeringspakket aannemer":["Opgeleverd: Uitvoeringspakket (ZIP) met documentenlijst"],
+  "2.1 startwerkoverleg op locatie":["Opgeleverd: Getekende presentielijst startwerkoverleg"],
+  "2.2 graafmelding en kabels leggen":["Opgeleverd: Ingemeten tracé"],
+  "2.3 levering en plaatsing assets":["Assets staan volgens de projecttekening, inclusief vrije ruimtes"],
+  "2.4 aansluiten ms en ls":["Opgeleverd: Schakelprogramma"],
+  "2.5 voortgang en afwijkingen":["Alle afwijkingen zijn beoordeeld door engineering en vastgelegd"],
+  "2.6 gereed melden voor inspectie":["Aannemer heeft gereedgemeld","Inspectie is ingepland"],
+  "3.1 eerste inspectie en inbedrijfname":["Opgeleverd: Inspectierapport eerste inspectie NEN 1010 [LS]","Opgeleverd: Inspectie-/inbedrijfstellingsrapport MS [MS]"],
+  "3.2 sat uitvoeren (alleen eos) (concept)":["Opgeleverd: Ingevuld SAT-formulier"],
+  "3.3 opleverdossier aannemer":["Opgeleverd: Inmeetgegevens (DXF)","Opgeleverd: Meetrapporten aannemer","Opgeleverd: Foto's in 7. Revisie & Foto's"],
+  "3.4 revisie aannemer controleren":["Revisie van de aannemer is compleet en klopt","Tekenaar kan aan de slag"],
+  "3.5 revisie verwerken":["ArcGIS komt overeen met wat er gebouwd is"],
+  "3.6 verwerkte revisie controleren":["ArcGIS klopt met de werkelijkheid","Projectleider heeft akkoord gegeven"],
+  "3.7 opleverdossier naar de klant":["Opgeleverd: Opleverdossier aan de klant"],
+  "4.1 nacalculatie en evaluatie":["Opgeleverd: Evaluatie"]};
 function effChk(a){return Array.isArray(a.checklist)?a.checklist:(DEFAULT_CHK[(a.title||"").toLowerCase()]||[]).map((t,i)=>({id:"d"+i,text:t,done:false}))}
 const chkOpen=a=>effChk(a).filter(c=>!c.done).length;
 const newId=()=>Math.random().toString(36).slice(2,9);
@@ -1132,8 +1220,8 @@ function myMentions(){
 const REALISATIE_WEKEN=2,OPLEVERING_WEKEN=1;
 function expectedEnd(p){
   if(p.phase>=5)return"";
-  if(p.phase===4)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),OPLEVERING_WEKEN*7));
-  if(p.phase===3)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+  if(p.phase===3)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),OPLEVERING_WEKEN*7));
+  if(p.phase===2)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
   return workday(addDays(prepEnd(p),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
 }
 const expLate=p=>p.due&&expectedEnd(p)&&expectedEnd(p)>p.due;
@@ -1144,9 +1232,9 @@ function downloadCSV(name,rows){
   l.href=u;l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500);
 }
 function exportProjects(list){
-  const rows=[["Projectnr","Projectnaam","Klant","Locatie","Fase","Status","Projectleider","Sales engineer","Detailengineer","Tekenaar","Werkvoorbereider","Aannemer","Akkoord klant","Vroegste start uitvoering","Verwachte oplevering","Gewenste oplevering","Open taken","Te late taken"]];
+  const rows=[["Projectnr","Projectnaam","Klant","Locatie","Fase","Status","Projectleider","Engineer","EMS engineer","Tekenaar","Werkvoorbereider","Aannemer","Akkoord klant","Vroegste start uitvoering","Verwachte oplevering","Gewenste oplevering","Open taken","Te late taken"]];
   list.forEach(p=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans),late=open.filter(a=>{const d=effDue(p,a);return d&&d<todayStr()});
-    rows.push([p.nr,p.name,p.client,p.loc,PHASES[p.phase].label,STATUSES[p.status].label,p.owner,p.engineer,p.detail,p.drafter,p.wvb,p.contractor,fmtDate(p.akkoord),p.phase<3?fmtDate(prepEnd(p)):"",fmtDate(expectedEnd(p)),fmtDate(p.due),open.length,late.length])});
+    rows.push([p.nr,p.name,p.client,p.loc,PHASES[p.phase].label,STATUSES[p.status].label,p.owner,p.engineer,p.detail,p.drafter,p.wvb,p.contractor,fmtDate(p.akkoord),p.phase<2?fmtDate(prepEnd(p)):"",fmtDate(expectedEnd(p)),fmtDate(p.due),open.length,late.length])});
   downloadCSV("projecten-"+todayStr()+".csv",rows);
 }
 function exportTasks(list){
@@ -1158,7 +1246,7 @@ function exportTasks(list){
 const canSeeDash=()=>isAdmin()||S.role==="Projectleider";
 function dashboardHTML(){
   if(!S.loaded)return `<div class="notice"><strong>Laden…</strong></div>`;
-  const t=todayStr(),wk=addDays(t,7),act=S.projects.filter(p=>p.phase<5);
+  const t=todayStr(),wk=addDays(t,7),act=S.projects.filter(p=>p.phase<LAST);
   const open=[];act.forEach(p=>actsOf(p,p.phase).forEach(a=>{if(!isClosed(a)&&!a.trans)open.push({p,a,d:effDue(p,a),w:waitsOn(p,a)})}));
   const lateT=open.filter(x=>x.d&&x.d<t);
   const delayed=act.filter(p=>p.status==="bad"||isLate(p)||expLate(p)||actsOf(p,p.phase).some(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t));
@@ -1169,7 +1257,7 @@ function dashboardHTML(){
   /* doorlooptijd per fase uit de fasehistorie */
   const durs={};S.projects.forEach(p=>{const h=p.phaseHistory||[];h.forEach((e,i)=>{const prev=h.slice(0,i).reverse().find(x=>x.to===e.from);const start=prev?prev.at:(e.from===0?(p.intakeStart||p.createdAt):null);if(start&&e.to===e.from+1){(durs[e.from]=durs[e.from]||[]).push((new Date(e.at)-new Date(start))/864e5)}})});
   const avg=a=>a&&a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
-  const norm={0:INTAKE_WEKEN*7,1:35,2:21,3:REALISATIE_WEKEN*7,4:OPLEVERING_WEKEN*7};
+  const norm={0:INTAKE_WEKEN*7,1:VOORBEREIDING_WEKEN*7,2:REALISATIE_WEKEN*7,3:OPLEVERING_WEKEN*7};
   return `<div class="sectionhead"><h2>Dashboard</h2><span class="small">Werkdruk, vertraging en doorlooptijden van alle lopende projecten</span><span class="spacer"></span>
       <button class="btn" type="button" data-act="expProjects">Exporteer projecten</button><button class="btn" type="button" data-act="expTasks">Exporteer taken</button></div>
     <div class="kpis">${tile(act.length,"lopende projecten")}${tile(delayed.length,"met vertraging",delayed.length?"bad":"")}${tile(open.length,"open taken in huidige fase")}${tile(lateT.length,"taken te laat",lateT.length?"bad":"")}</div>
@@ -1180,7 +1268,7 @@ function dashboardHTML(){
           <td style="width:30%"><div class="bar"><i style="width:${Math.round(r.open/max*100)}%"></i>${r.late?`<i class="late" style="width:${Math.round(r.late/max*100)}%"></i>`:""}</div></td></tr>`).join("")}</tbody></table>`:`<div class="small">Geen open taken.</div>`}
       </section>
       <section class="panelbox"><header><h2>Fases</h2></header>
-        <table class="wl"><thead><tr><th>Fase</th><th>Projecten</th><th>Gem. dagen in fase nu</th><th>Gem. doorlooptijd</th><th>Norm</th></tr></thead><tbody>${PHASES.slice(0,5).map(ph=>{const l=act.filter(p=>p.phase===ph.id),now=avg(l.map(p=>daysSince(p.phaseSince)).filter(x=>x!=null)),d=avg(durs[ph.id]);
+        <table class="wl"><thead><tr><th>Fase</th><th>Projecten</th><th>Gem. dagen in fase nu</th><th>Gem. doorlooptijd</th><th>Norm</th></tr></thead><tbody>${PHASES.slice(0,LAST).map(ph=>{const l=act.filter(p=>p.phase===ph.id),now=avg(l.map(p=>daysSince(p.phaseSince)).filter(x=>x!=null)),d=avg(durs[ph.id]);
           return `<tr><td><b>${esc(ph.label)}</b></td><td class="num">${l.length}</td><td class="num ${now!=null&&now>norm[ph.id]?"late":""}">${now??"–"}</td><td class="num ${d!=null&&d>norm[ph.id]?"late":""}">${d!=null?d+" dg":"–"}</td><td class="num small">${norm[ph.id]} dg</td></tr>`}).join("")}</tbody></table>
         <div class="small">Doorlooptijden worden gemeten vanaf nu; projecten die eerder van fase wisselden tellen nog niet mee.</div>
       </section>
@@ -1319,13 +1407,16 @@ function openNew(){
   m.innerHTML=`<div class="scrim" data-act="closeNew"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="nTitle">
     <h2 id="nTitle">Nieuw project</h2>
     <div class="fields">
-      <label class="field" for="n_nr"><span class="lbl">Projectnummer</span><input id="n_nr" class="mono" placeholder="bv. P-26-0412"></label>
+      <label class="field" for="n_route" style="grid-column:1/-1"><span class="lbl">Hoe komt het binnen?</span><select id="n_route">
+        <option value="calc">Gecalculeerde aanvraag: start bij intake (planner, bij 0.2 toebedelen)</option>
+        <option value="lightning">Lightning (standaardofferte): gescoord, start bij 1.1 (teammanager)</option></select></label>
+      <label class="field" for="n_nr"><span class="lbl">AFAS-projectnummer</span><input id="n_nr" class="mono" placeholder="bv. 114239"></label>
       
       <label class="field" for="n_name" style="grid-column:1/-1"><span class="lbl">Projectnaam</span><input id="n_name" placeholder="bv. BESS 2 MW met nieuw MS-veld"></label>
       <label class="field" for="n_client"><span class="lbl">Klant</span><input id="n_client"></label>
       <label class="field" for="n_loc"><span class="lbl">Locatie</span><input id="n_loc"></label>
       <label class="field" for="n_owner"><span class="lbl">Projectleider</span><select id="n_owner">${personOptions("Projectleider","","Nog niet bekend")}</select></label>
-      <label class="field" for="n_se"><span class="lbl">Sales engineer</span><select id="n_se">${personOptions("Sales engineer","","Nog niet bekend")}</select></label>
+      <label class="field" for="n_se"><span class="lbl">Engineer</span><select id="n_se">${personOptions("Engineer","","Nog niet bekend")}</select></label>
       <label class="field" for="n_due"><span class="lbl">Gewenste opleverdatum</span><input id="n_due" type="date"></label>
     </div>
     <label class="check"><input type="checkbox" id="n_tpl" checked> Standaardactiviteiten per fase toevoegen</label>
@@ -1338,7 +1429,11 @@ function closeNew(){S.newOpen=false;$("#newWrap")?.remove()}
 async function createNew(){
   const name=$("#n_name").value.trim();if(!name){$("#n_name").focus();toast("Vul een projectnaam in");return}
   const now=nowISO(),data={nr:$("#n_nr").value.trim(),name,type:TYPES[0],client:$("#n_client").value.trim(),loc:$("#n_loc").value.trim(),owner:$("#n_owner").value.trim(),engineer:$("#n_se").value.trim(),due:$("#n_due").value,
-    status:"ok",phase:0,phaseSince:now,intakeStart:todayStr(),acts:$("#n_tpl").checked?templateActs():[],createdAt:now};
+    status:"ok",phase:0,phaseSince:now,intakeStart:todayStr(),acts:$("#n_tpl").checked?templateActs():[],createdAt:now,route:$("#n_route").value};
+  /* Lightning: offerte is al gescoord, dus de intake vervalt en het project start in fase 1 */
+  /* gecalculeerd: de planner maakt het project aan bij 0.2, dus 0.1 (verkoopkans en projectnummer) is dan al gedaan */
+  if(data.route==="calc")data.acts=data.acts.map(x=>x.title.startsWith("0.1 ")?{...x,status:"afgerond",doneAt:todayStr()}:x);
+  if(data.route==="lightning")Object.assign(data,{phase:1,akkoord:todayStr(),acts:data.acts.map(a=>a.phase===0?{...a,status:"nvt"}:a),phaseHistory:[{from:0,to:1,at:now,by:S.me||"",note:"Lightning"}]});
   $("#n_go").disabled=true;
   const p=await save(null,data,"Project aangemaakt");
   if(p){closeNew();openProject(p.id)}else $("#n_go").disabled=false;
