@@ -65,7 +65,7 @@
 </div>
 
 <h2>Standaardtabel</h2>
-<p class="sub">Eén omvormer (PCS) op één trafo, uk 6 %, nullastblindvermogen 0,8 %, Q/Pmax 0,33. Het leveren van blindvermogen (overbekrachtigd) is maatgevend: de trafo verbruikt dan zelf ook blindvermogen.</p>
+<p class="sub">Eén omvormer (PCS) op één trafo (Fudura levert maximaal 2500 kVA), uk 6 %, nullastblindvermogen 0,8 %, Q/Pmax 0,33. Het leveren van blindvermogen (overbekrachtigd) is maatgevend: de trafo verbruikt dan zelf ook blindvermogen.</p>
 <table id="std"><thead><tr><th class="num">Omvormer (kVA)</th><th class="num">Trafo (kVA)</th><th class="num">Max. Pmax (kW)</th><th class="num">Pmax / S</th><th>Type</th></tr></thead><tbody></tbody></table>
 <div class="tip">Zit je net boven 1 MW? Door te begrenzen tot onder 1 MW wordt het type A en vervalt het ESMD/PGMD. Doe dat alleen als de klant dat vermogen niet nodig heeft, en leg de begrenzing vast in de PCS/EMS.</div>
 
@@ -76,7 +76,7 @@
     <label>S per omvormer (kVA)<input id="sInv" type="number" min="1" value="1250"></label>
     <label>Max. Q per omvormer (kvar, datasheet; leeg = S)<input id="qInv" type="number" min="0" placeholder="leeg"></label>
     <label>Aantal trafo's<input id="nTr" type="number" min="1" value="1"></label>
-    <label>S per trafo (kVA)<input id="sTr" type="number" min="1" value="1600"></label>
+    <label>S per trafo (kVA, max. 2500)<input id="sTr" type="number" min="1" max="2500" value="1600"></label>
     <label>uk trafo (%)<input id="uk" type="number" step="0.1" value="6"></label>
     <label>Nullastblindvermogen trafo (% van S)<input id="i0" type="number" step="0.1" value="0.8"></label>
     <label>Eis Q/Pmax op aansluitpunt<input id="q" type="number" step="0.01" value="0.33"></label>
@@ -105,14 +105,14 @@ function maxP(o){
   const r=ok(lo)||{S:0,Q:0};return {P:Math.floor(lo),S:r.S,Q:r.Q,Smax,ratio:lo/Smax,trLoad:r.S/(o.nTr*o.sTr)};
 }
 const typ=P=>P<1000?"A (geen ESMD)":P<50000?"B":"C/D";
-const STD=[[250,400],[500,630],[630,800],[1000,1250],[1250,1600],[1500,2000],[2000,2500],[2500,2500],[2500,3150]];
+const STD=[[250,400],[500,630],[630,800],[1000,1250],[1250,1600],[1500,2000],[2000,2500],[2500,2500]];
 $("#std tbody").innerHTML=STD.map(([s,t])=>{const r=maxP({nInv:1,sInv:s,qInv:0,nTr:1,sTr:t,uk:6,i0:0.8,q:0.33});
   return `<tr class="${s===1250&&t===1600?"std":""}"><td class="num">${nl(s)}</td><td class="num">${nl(t)}</td><td class="num">${nl(r.P)}</td><td class="num">${nl(r.ratio*100,1)} %</td><td>${typ(r.P)}</td></tr>`}).join("");
 function reken(){
   const o={nInv:+$("#nInv").value||1,sInv:+$("#sInv").value||0,qInv:+$("#qInv").value||0,nTr:+$("#nTr").value||1,sTr:+$("#sTr").value||1,uk:+$("#uk").value||0,i0:+$("#i0").value||0,q:+$("#q").value||0};
   const r=maxP(o);
   $("#uit").innerHTML=`<div><b>Max. Pmax opgeven</b><span class="groot">${nl(r.P)} kW</span></div><div><b>Per omvormer begrenzen op</b><span class="groot">${nl(r.P/o.nInv)} kW</span></div><div><b>Pmax / S omvormers</b><span class="groot">${nl(r.ratio*100,1)} %</span></div><div><b>Q omvormers bij Pmax</b><span class="groot">${nl(r.Q)} kvar</span></div><div><b>Type</b><span class="groot">${typ(r.P)}</span></div>`;
-  const m=[];if(r.trLoad>1)m.push(["fout",`Trafo overbelast: ${nl(r.trLoad*100)} % bij Pmax. Kies een grotere trafo.`]);
+  const m=[];if(o.sTr>2500)m.push(["fout","Fudura levert geen trafo groter dan 2500 kVA. Verdeel over meer trafo's of kies een kleinere omvormer."]);if(r.trLoad>1)m.push(["fout",`Trafo overbelast: ${nl(r.trLoad*100)} % bij Pmax. Kies een grotere trafo.`]);
   if(r.P>=1000&&r.P<1080)m.push(["let","Net boven 1 MW: met een iets lagere begrenzing wordt het type A en vervalt het ESMD."]);
   if(o.qInv>0&&o.qInv<o.sInv*0.4)m.push(["let","Q van de omvormer is beperkt; controleer of compensatie (condensatorbank) goedkoper is dan begrenzen."]);
   if(!m.length)m.push(["ok","Begrens de omvormers op dit vermogen en vul deze Pmax in het ESMD/PGMD en de BLOS-tool in."]);
