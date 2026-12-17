@@ -152,6 +152,7 @@
   <div class="projbalk">
     <select id="projKeuze" aria-label="Project"></select>
     <button class="knop vol" data-act="nieuw">+ Nieuw project</button>
+    <select id="tplKeuze" aria-label="Nieuw project vanuit standaardopstelling" class="knop" style="width:auto;max-width:330px"><option value="">+ Vanuit standaard…</option></select>
     <button class="knop" data-act="dupliceer">Dupliceer</button>
     <button class="knop" data-act="tekst">Kopieer als tekst</button>
     <button class="knop" data-act="export">Exporteer (.json)</button>
@@ -619,6 +620,33 @@ if (!DB) {
   DB.projecten[id].lf = JSON.parse(JSON.stringify(LFGETEC));
   DB.actief = id; bewaar();
 }
+/* standaardopstellingen EOS: blok = WSTECH APS op een trafo (max. 2500 kVA), Pmax ≈ 93 % kVA, aftakstand −2, omvormer 85–115 % */
+const STD_EOS = [
+  { id:'a',   naam:'EOS < 1 MW (type A) · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'2', pmax:'0,99' },
+  { id:'b1',  naam:'EOS 1,16 MW · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'2', pmax:'1,164' },
+  { id:'b2',  naam:'EOS 2,32 MW · 1× APS2500 / 2500 kVA', n:1, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'2,318' },
+  { id:'b4',  naam:'EOS 4,64 MW · 2× APS2500 / 2500 kVA (onder 5 MW: geen tests op locatie)', n:2, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'4,636' },
+  { id:'b6',  naam:'EOS 6,95 MW · 3× APS2500 / 2500 kVA', n:3, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'6,954' },
+  { id:'b9',  naam:'EOS 9,27 MW · 4× APS2500 / 2500 kVA', n:4, inv:'WSTECH APS2500 · 85–115 %', typ:'APS2500-ES-2-690-5', somv:'2,5', tr:'2,5', pk:'23', p0:'2,5', ls:'4', pmax:'9,272' }
+];
+function projectUitStandaard(t, naam) {
+  const p = nieuwProject(naam, { soort:'opslag', pesm:t.pmax, uc:'10', lijst:'onbekend', park:'setpoints', basis:'ja', hsms:false, trafo2:false });
+  const ok = w => ({ w, s:'ok' }), aan = w => ({ w, s:'aanname' });
+  p.velden.esmd = {
+    tech:ok('Elektrochemisch (LFP)'), pmax:ok(t.pmax), popn:aan(t.pmax), nomv:ok(String(t.n)), somv:ok(t.somv), merk:ok('WSTECH'), type:aan(t.typ),
+    park:ok('n.v.t. (EMS geeft alleen setpoints)'), t1s:ok(t.tr), t1u:aan('10,5 / 0,69'), t1uk:aan('6'), t1pk:aan(t.pk), t1p0:aan(t.p0), t1sg:aan('Dyn5'),
+    t1ton:ok('offline'), t1tst:ok('−2 (−5 %)'), uon:aan('U< 0,85 Unom (tijd volgens Netcode)'), uov:aan('U> 1,15 Unom (tijd volgens Netcode)')
+  };
+  const m = OMVORMERS[t.inv];
+  p.lf = Object.assign(lfStandaard(), { Uc:'10', Plim:t.pmax, ntr:String(t.n), ninv:String(t.n),
+    mstr:{ type:'MS 3×1×240 Al XLPE', L:'100', n:'1', eigen:{ R:'', X:'', C:'' } },
+    tr:{ S:t.tr, U1:'10,5', U2:'0,69', uk:'6', Pk:t.pk, P0:t.p0, step:'2,5', tap:'-2' },
+    ls:{ type:'LS 3×240 Cu (3-fase, IT)', L:'10', n:t.ls, eigen:{ R:'', X:'', C:'' } },
+    inv:{ ...JSON.parse(JSON.stringify(m)), model:t.inv } });
+  delete p.lf.inv.aanname;
+  p.open = ['Kabellengtes (MS en LS) en kortsluitvermogen netbeheerder invullen in tab 4', 'WSTECH laten bevestigen: bedrijf 85–115 % Unom', 'Typecode op NBNL-lijst controleren', 'Trafogegevens (Pk, P0) van de naamplaat overnemen'].map(wat => ({ wat, wie:'Fudura', klaar:false }));
+  return p;
+}
 function nieuwProject(naam, meta) {
   return { naam, meta:Object.assign({ klant:'', netb:'', soort:'opslag', pgen:'', pesm:'', uc:'', energie:'', lijst:'onbekend', park:'geen', basis:'nee', hsms:false, trafo2:false, datum:'', fase:'' }, meta || {}), velden:{ pgmd:{}, esmd:{} }, todo:{}, open:[], gewijzigd:Date.now() };
 }
@@ -654,7 +682,7 @@ function renderProject() {
       <label>Parkregelaar?<small>Regelt iets P/Q op het overdrachtspunt?</small>${sel('park', [['geen', 'Geen'], ['setpoints', 'EMS geeft alleen setpoints (geen regeling op OP)'], ['regelt', 'Ja, regelt P/Q op het overdrachtspunt']], m.park)}</label>
       ${A.opwek || A.opslag ? `<label>Basispark?<small>1 type eenheid, 1 type trafo, radiaal, geen HS/MS-trafo</small>${sel('basis', [['nee', 'Nee'], ['ja', 'Ja (BLOS-tool mogelijk)']], m.basis)}</label>` : ''}
       <label>Gewenste opleverdatum<small>volle capaciteit</small><input type="date" data-m="datum" value="${esc(m.datum)}"></label>
-      <label>Transformatoren<small title="Alleen trafo’s tussen het aansluitpunt en de omvormers van deze module tellen. Een 10/0,4 kV-trafo die alleen het verbruik van de klant voedt, telt niet.">Welke trafo’s naast MS/LS type 1? Alleen trafo’s waar omvormers van deze module achter zitten.</small><select data-trafo>${[['', 'Alleen MS/LS type 1'], ['h', '+ HS/MS (step-up)'], ['2', '+ 2e type MS/LS'], ['h2', '+ HS/MS en 2e type MS/LS']].map(([v, t]) => `<option value="${v}"${v === (m.hsms ? 'h' : '') + (m.trafo2 ? '2' : '') ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Transformatoren<small title="Alleen trafo’s tussen het aansluitpunt en de omvormers van deze module tellen. Een 10/0,4 kV-trafo die alleen het verbruik van de klant voedt, telt niet.">Alleen trafo’s met omvormers van deze module erachter</small><select data-trafo>${[['', 'Alleen MS/LS type 1'], ['h', '+ HS/MS (step-up)'], ['2', '+ 2e type MS/LS'], ['h2', '+ HS/MS en 2e type MS/LS']].map(([v, t]) => `<option value="${v}"${v === (m.hsms ? 'h' : '') + (m.trafo2 ? '2' : '') ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     </div>
   </div>
   <h2>Uitkomst</h2>
@@ -730,6 +758,12 @@ document.querySelector('.tabs').addEventListener('click', e => {
   try { sessionStorage.setItem(SLEUTEL + '-tab', b.dataset.t); } catch (e) {}
 });
 $('#projKeuze').addEventListener('change', e => { DB.actief = e.target.value; bewaar(); renderAlles(); });
+$('#tplKeuze').innerHTML += STD_EOS.map(t => `<option value="${t.id}">${esc(t.naam)}</option>`).join('');
+$('#tplKeuze').addEventListener('change', e => {
+  const t = STD_EOS.find(x => x.id === e.target.value); e.target.value = ''; if (!t) return;
+  const naam = prompt('Naam van het project (klant / locatie)', t.naam.split(' · ')[0]); if (!naam) return;
+  const id = uid(); DB.projecten[id] = projectUitStandaard(t, naam); DB.actief = id; bewaar(); renderAlles(); naarTab('lf'); toast('Project aangemaakt vanuit standaard: vul kabellengtes en Sk″ in');
+});
 
 document.addEventListener('input', e => {
   const t = e.target, p = P(); if (!p) return;
@@ -778,6 +812,7 @@ document.addEventListener('click', e => {
     navigator.clipboard.writeText(r.join('\n')).then(() => toast('BLOS-invoer gekopieerd'), () => toast('Kopiëren lukte niet')); return; }
   if (a === 'lfKopieer') { const b = LF.bereken(nrm(p.lf)); const r = [['#', 'Omschrijving', 'U OP pu', 'U OP kV', 'P doel MW', 'P min MW', 'Q doel Mvar', 'Stand MS/LS', 'Stand HS/MS'].join('\t')]; b.cases.forEach(c => r.push([c.n, 'P ' + Math.round(c.p * 100) + ' % Q ' + c.txt, c.u, (c.u * b.net.Uc).toFixed(2), (c.p * b.Pmax).toFixed(3), ((c.red === 1 ? 0.93 : c.red === 3 ? 0.8 : c.red === 2 ? 0 : c.p) * b.Pmax).toFixed(3), (c.q * b.Pmax).toFixed(3), b.tapTR, b.net.hs ? b.tapHS : ''].join('\t').replace(/\./g, ','))); navigator.clipboard.writeText(r.join('\n')).then(() => toast('Gekopieerd'), () => toast('Kopiëren lukte niet')); return; }
   if (a === 'openplus') { p.open.push({ wat:'', wie:'', klaar:false }); wijzig(); renderOpen(); const ins = document.querySelectorAll('[data-ow]'); ins[ins.length - 1]?.focus(); }
+  if (a === 'nieuw-std') return;
   if (a === 'nieuw') { const naam = prompt('Naam van het project'); if (!naam) return; const id = uid(); DB.projecten[id] = nieuwProject(naam); DB.actief = id; bewaar(); renderAlles(); naarTab('project'); toast('Project aangemaakt'); }
   if (a === 'dupliceer' && p) { const id = uid(); DB.projecten[id] = JSON.parse(JSON.stringify(p)); DB.projecten[id].naam = p.naam + ' (kopie)'; DB.actief = id; bewaar(); renderAlles(); toast('Gedupliceerd'); }
   if (a === 'verwijder' && p) { if (!confirm('Project “' + p.naam + '” verwijderen? Dit kan niet ongedaan worden. Exporteer het eerst als je het wilt bewaren.')) return; delete DB.projecten[DB.actief]; DB.actief = Object.keys(DB.projecten)[0] || null; bewaar(); renderAlles(); toast('Verwijderd'); }
