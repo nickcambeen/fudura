@@ -33,6 +33,15 @@
   .kaart li::marker { color: var(--oranje); }
   .kaart .voet { margin-top: auto; padding-top: 10px; font-weight: 600; color: var(--blauw); font-size: 14px; }
   .kaart.later { opacity: .55; border-style: dashed; }
+  a.puls { display: flex; align-items: center; gap: 22px; margin: 0 0 16px; padding: 20px 24px; border-radius: 14px; color: #fff; text-decoration: none; background: linear-gradient(120deg, #0b2a4a 0%, #123a63 60%, #1b5a8c 100%); box-shadow: 0 8px 24px rgba(11,42,74,.18); transition: transform .15s, box-shadow .15s; }
+  a.puls[hidden] { display: none; }
+  a.puls:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(11,42,74,.25); }
+  a.puls svg { flex: none; }
+  a.puls .pt { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+  a.puls .pt b { font: 600 17px "Barlow Semi Condensed", Arial, sans-serif; letter-spacing: .02em; }
+  a.puls .pt span { color: #a9cfe6; font-size: 14.5px; }
+  a.puls .pgo { flex: none; background: #36b0e2; color: #0b2a4a; font-weight: 700; padding: 9px 16px; border-radius: 999px; font-size: 14px; }
+  @media (max-width: 640px) { a.puls { flex-direction: column; align-items: flex-start; gap: 12px; } }
   .kaart.later .voet { color: var(--muted); }
   svg.ico { width: 34px; height: 34px; color: var(--blauw); }
   .beta-tag { font: 700 13px/1 "Barlow Semi Condensed", Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--oranje); padding: 5px 9px; border-radius: 5px; align-self: center; }
@@ -48,6 +57,12 @@
   <header><img class="logo" src="icon-192.png" alt="Fudura" width="44" height="44"><h1><span>Fudura</span> · Installaties in 3D</h1><span class="beta-tag">Beta</span></header>
   <p class="sub">Kies een categorie.</p>
   <div class="beta" role="note"><span aria-hidden="true">⚠</span><span><b>Beta-versie.</b> De modellen zijn in ontwikkeling en nog niet alles klopt: maten, componenten en kabels zijn deels voorlopig of aangenomen. Gebruik ze als illustratie en controleer altijd tegen de actuele tekeningen, datasheets en berekeningen.</span></div>
+
+  <a class="puls" id="pulsBanner" href="projecten/">
+    <svg viewBox="0 0 132 34" height="44" role="img" aria-label="Puls"><defs><linearGradient id="hpg" x1="0" x2="1"><stop offset="0" stop-color="#36b0e2"/><stop offset="1" stop-color="#2ec4a6"/></linearGradient></defs><path d="M2 19h11l4-10 6 21 5-17 3 6h8" fill="none" stroke="url(#hpg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="19" r="2.6" fill="#2ec4a6"/><text x="50" y="27" fill="#fff" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="27" letter-spacing="3">PULS</text></svg>
+    <span class="pt"><b>Projectmanagement team PER</b><span>Al je projecten per fase, je taken in de activiteitenbak en opmerkingen van collega's op één plek. Volgt de stappen uit de werkinstructie.</span></span>
+    <span class="pgo">Openen →</span>
+  </a>
 
   <div class="grid" id="overzicht">
     <a class="kaart cattegel" href="#installaties">
@@ -215,6 +230,7 @@
     let gevonden = false;
     cats.forEach(c => { const aan = c.id === id; c.hidden = !aan; if (aan) gevonden = true; });
     document.getElementById('overzicht').hidden = gevonden;
+    document.getElementById('pulsBanner').hidden = gevonden;
     document.querySelector('.sub').textContent = gevonden ? '' : 'Kies een categorie.';
     window.scrollTo(0, 0);
   }
