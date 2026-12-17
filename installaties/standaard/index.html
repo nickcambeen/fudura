@@ -2316,12 +2316,43 @@ function tekening2D(){
     <g transform="translate(${pad*0.3},${pad*0.3})">${g}</g>
     <g transform="translate(30,24)"><line x1="0" y1="20" x2="${10*sc}" y2="20" stroke="#1d2830" stroke-width="2"/><line x1="0" y1="14" x2="0" y2="26" stroke="#1d2830"/><line x1="${5*sc}" y1="16" x2="${5*sc}" y2="24" stroke="#1d2830"/><line x1="${10*sc}" y1="14" x2="${10*sc}" y2="26" stroke="#1d2830"/><text x="0" y="10" font-size="9">0</text><text x="${10*sc}" y="10" font-size="9" text-anchor="middle">10 m</text></g>
     ${tb}</svg>`;
-  const naam = 'iwell-containerized-' + VAR.replace('.', ',') + 'MW' + (kastGroup.fuse.visible ? '-fuse' : '') + '.svg';
-  const w = window.open('', '_blank');
-  if(!w){ alert('Pop-up geblokkeerd: sta pop-ups toe voor deze site.'); return; }
-  const blob = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
-  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${naam}</title><style>@page{size:A3;margin:8mm}body{margin:0;font:13px system-ui,sans-serif;background:#e9ecee}.bar{position:sticky;top:0;display:flex;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #ccd}.bar a,.bar button{font:600 13px system-ui;padding:6px 12px;border:1px solid #1b4f8a;border-radius:6px;background:#fff;color:#1b4f8a;text-decoration:none;cursor:pointer}svg{display:block;width:100%;height:auto;max-width:1600px;margin:12px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12)}@media print{.bar{display:none}body{background:#fff}svg{margin:0;box-shadow:none;max-width:none;width:100%}}</style></head><body><div class="bar"><button onclick="print()">Afdrukken / PDF</button><a href="${blob}" download="${naam}">Download SVG</a></div>${svg}</body></html>`);
-  w.document.close();
+  const naam = 'iwell-containerized_' + VAR.replace('.', ',') + 'MW' + (kastGroup.fuse.visible ? '_FUSE' : '') + '_2D';
+  // DXF (R12, maten in mm) uit dezelfde elementen
+  const dxf = () => { const L = ['0','SECTION','2','ENTITIES'], mm = v => (v*1000).toFixed(0);
+    const lijn = (x1, y1, x2, y2, laag) => L.push('0','LINE','8',laag,'10',mm(x1),'20',mm(HT - y1),'30','0','11',mm(x2),'21',mm(HT - y2),'31','0');
+    const box = (o, laag) => { lijn(o.x1,o.y1,o.x2,o.y1,laag); lijn(o.x2,o.y1,o.x2,o.y2,laag); lijn(o.x2,o.y2,o.x1,o.y2,laag); lijn(o.x1,o.y2,o.x1,o.y1,laag); };
+    const tekst = (x, y, t, h, laag) => L.push('0','TEXT','8',laag,'10',mm(x),'20',mm(HT - y),'30','0','40',String(h),'1',t,'72','1','11',mm(x),'21',mm(HT - y),'31','0');
+    box({x1: 0, x2: W, y1: 0, y2: HT}, 'HEK');
+    rows.forEach(r => { const n = r.i + 1;
+      [[r.bcA, 'BC' + n + '.1'], [r.bcB, 'BC' + n + '.2']].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); box(q, 'CONTAINER'); tekst((q.x1 + q.x2)/2, (q.y1 + q.y2)/2, t, 300, 'TEKST'); });
+      const p = flip(r, r.pcs), c = flip(r, r.cs); box(p, 'PCS'); tekst((p.x1 + p.x2)/2, (p.y1 + p.y2)/2, 'PCS ' + n, 250, 'TEKST'); box(c, 'CS'); tekst((c.x1 + c.x2)/2, (c.y1 + c.y2)/2, 'CS EOS ' + n, 250, 'TEKST'); });
+    KASTEN.forEach(k => { if(k.id === 'fuse' && !kastGroup.fuse.visible) return; const p = KAST_POS[k.id]; box(p, 'KAST'); tekst((p.x1 + p.x2)/2, p.y1 - 0.5, k.naam, 120, 'TEKST'); });
+    box({x1: ex.x1 - 4.5, x2: ex.x2 + 4.5, y1: ex.y1 - 4.5, y2: ex.y2 + 4.5}, 'PGS_4,5M');
+    L.push('0','ENDSEC','0','EOF'); return L.join('\n'); };
+  const bestand = (inhoud, nm, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], {type})); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); };
+  let dlg = document.getElementById('t2d');
+  if(!dlg){ dlg = document.createElement('div'); dlg.id = 't2d'; dlg.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:8px';
+    dlg.innerHTML = '<div style="background:#fff;border-radius:10px;width:100%;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e3e6e8;font:13px system-ui,Arial"><b style="margin-right:auto">2D-tekening · bovenaanzicht · maten in m <span style="font-weight:400;color:#5d6b73">· scroll = zoomen, slepen = schuiven, dubbelklik = passend</span></b><button id="t2dIn">+</button><button id="t2dUit">−</button><button id="t2dFit">Passend</button><button id="t2dDxf">Download DXF</button><button id="t2dSvg">Download SVG</button><button id="t2dPdf">Afdrukken / PDF</button><button id="t2dX">Sluiten</button></div><div id="t2dBody" style="flex:1;min-height:0;overflow:hidden"></div></div>';
+    document.body.appendChild(dlg); dlg.addEventListener('click', e => { if(e.target === dlg) dlg.style.display = 'none'; });
+    ['keydown', 'keyup', 'wheel', 'pointerdown'].forEach(ev => dlg.addEventListener(ev, e => e.stopPropagation()));
+    dlg.querySelector('#t2dX').onclick = () => dlg.style.display = 'none'; }
+  dlg.style.display = 'flex';
+  const body = dlg.querySelector('#t2dBody'); body.innerHTML = svg;
+  const sv = body.querySelector('svg'); sv.removeAttribute('width'); sv.removeAttribute('height'); sv.style.cssText = 'width:100%;height:100%;display:block;cursor:grab';
+  const vb0 = sv.getAttribute('viewBox').split(' ').map(Number); let vb = vb0.slice();
+  const zet = () => sv.setAttribute('viewBox', vb.join(' '));
+  const zoom = (f, cx, cy) => { const r = sv.getBoundingClientRect(), k = Math.max(vb[2]/r.width, vb[3]/r.height), ox = (r.width*k - vb[2])/2, oy = (r.height*k - vb[3])/2;
+    const qx = cx === undefined ? vb[0] + vb[2]/2 : vb[0] - ox + (cx - r.left)*k, qy = cy === undefined ? vb[1] + vb[3]/2 : vb[1] - oy + (cy - r.top)*k;
+    vb = [qx - (qx - vb[0])*f, qy - (qy - vb[1])*f, vb[2]*f, vb[3]*f]; zet(); };
+  sv.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1/1.15, e.clientX, e.clientY); }, {passive: false});
+  let sl = null; sv.addEventListener('pointerdown', e => { sl = {x: e.clientX, y: e.clientY, vb: vb.slice()}; sv.setPointerCapture(e.pointerId); sv.style.cursor = 'grabbing'; });
+  sv.addEventListener('pointermove', e => { if(!sl) return; const r = sv.getBoundingClientRect(), k = Math.max(vb[2]/r.width, vb[3]/r.height); vb[0] = sl.vb[0] - (e.clientX - sl.x)*k; vb[1] = sl.vb[1] - (e.clientY - sl.y)*k; zet(); });
+  sv.addEventListener('pointerup', () => { sl = null; sv.style.cursor = 'grab'; });
+  sv.addEventListener('dblclick', () => { vb = vb0.slice(); zet(); });
+  dlg.querySelector('#t2dIn').onclick = () => zoom(1/1.4); dlg.querySelector('#t2dUit').onclick = () => zoom(1.4); dlg.querySelector('#t2dFit').onclick = () => { vb = vb0.slice(); zet(); };
+  dlg.querySelector('#t2dDxf').onclick = () => bestand(dxf(), naam + '.dxf', 'application/dxf');
+  dlg.querySelector('#t2dSvg').onclick = () => bestand(svg, naam + '.svg', 'image/svg+xml');
+  dlg.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam + '</title><style>@page{size:A3 ' + (TW >= TH ? 'landscape' : 'portrait') + ';margin:10mm}html,body{margin:0}svg{width:100%;height:auto;max-height:100vh}</style>' + svg + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
 }
 // ============ PANEEL RECHTS (zoals bij de AIO): aan/uit-schakelaars i.p.v. sneltoetsen ============
 (function(){
@@ -2512,10 +2543,11 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
 
   function toetsen(){
     const T = [], r = rows[0], rL = rows[P.N - 1], dub = P.N > 1;
+    const flip = (q, o) => { if(!q.flip) return o; const cx = 2*(q.x0 + blok/2); return {x1: cx - o.x2, x2: cx - o.x1, y1: 2*yPiv - o.y2, y2: 2*yPiv - o.y1}; };
     const ex1 = dub ? X(2*yPiv - yBC2) : X(yBC1), ex2 = X(yBC2), ez1 = Z(r.x0), ez2 = Z(rL.x0 + blok);
     const nEOS = P.N*NBC, metBewijs = P.gBC < 1, cl = dub ? 2*P.bcL + P.gKoelKop : P.bcL;
     const bBC = (window.DETBC || []).map(bx), hBC = bBC.length ? bBC[0].max.y/10 : 3.20, nodig = Math.max(1.5, hBC);
-    T.push({c: 'Aantal EOS\'en', s: nEOS > 6 ? 'info' : 'let', r: nEOS + ' niet-betreedbare EOS\'en (containers) in de open lucht' + (nEOS > 6 ? ' (> 6): typical 3, groot EOS-park → M52.' : '. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.'), w: nEOS > 6 ? '' : 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
+    T.push({c: 'Aantal EOS\'en', s: nEOS > 6 ? 'info' : 'let', r: nEOS + (nEOS === 1 ? ' niet-betreedbare EOS (container)' : ' niet-betreedbare EOS\'en (containers)') + ' in de open lucht' + (nEOS > 6 ? ' (> 6): typical 3, groot EOS-park → M52.' : '. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.'), w: nEOS > 6 ? '' : 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
     T.push({c: 'M52 · clustergrootte', s: blok <= 35 ? 'ok' : 'nok', r: ND + ' cluster' + (ND > 1 ? 's' : '') + ', per cluster ' + (dub ? '2 rijen (achterkanten op ' + f2(P.gKoelKop) + ' m)' : '1 rij') + ' van ' + NBC + ' container' + (NBC > 1 ? 's' : '') + ': ' + f2(cl) + ' × ' + f2(blok) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, Z(r.x0), Z(r.x0 + blok), 40)});
     if(ND > 1){ const zA = Z(r.x0 + blok), zB = Z(rows[2].x0), g = P.gRij;
       T.push({c: 'M52 · afstand tussen clusters', s: g >= nodig - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(g) + ' m. Eis: ≥ hoogte EOS × 1 (min. 1,5 m) = ' + f2(nodig) + ' m.', b: R2(ex1, ex2, zA, zB, 36), m: [X(yBC2) - 15, zA, X(yBC2) - 15, zB, f2(g) + ' m ≥ ' + f2(nodig) + ' m']}); }
@@ -2534,7 +2566,10 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
     T.push({c: 'M63 · twee tegenover elkaar gelegen toegangen', s: 'ok', r: 'Vluchtdeuren in beide korte zijden (2 × 2)' + (deurZ.length ? ' en in beide lange zijden (' + 2*deurZ.length + ').' : '.'), b: R2(deurX - 8, deurX + 8, -4, 4, 26)});
     T.push({c: 'M56 · bluswatervoorziening', s: 'ok', r: 'Vervalt als de UL 9540A-test (unit level, geen overslag) door de brandweer wordt geaccepteerd (M55). Anders: aansluiting ≥ 1 000 l/min, Storz.', w: 'Per project met de brandweer afstemmen.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 36) : null});
     T.push({c: 'Vluchtruimte · PCS ↔ LS-deuren CS EOS', s: P.gPcsCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(P.gPcsCs) + ' m. Eis: APS 2,0 m / Alfen 1,85 m.', b: R2(X(yCS1), X(yCS2), Z(r.pcs.x2), Z(r.cs.x1), 30), m: [X((yCS1 + yCS2)/2), Z(r.pcs.x2), X((yCS1 + yCS2)/2), Z(r.cs.x1), f2(P.gPcsCs) + ' m']});
-    T.push({c: 'Vluchtruimte · MS-deuren CS EOS → hek', s: (W - r.cs.x2) >= 1.85 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(W - r.cs.x2) + ' m. Eis: Alfen 1,85 m.', b: R2(X(yCS1), X(yCS2), Z(r.cs.x2), ZW, 30), m: [X((yCS1 + yCS2)/2), Z(r.cs.x2), X((yCS1 + yCS2)/2), ZW, f2(W - r.cs.x2) + ' m']});
+    { const csA = rows.filter(q => !q.flip), csB = rows.filter(q => q.flip);
+      const eindA = W - Math.max(...csA.map(q => q.cs.x2)), eindB = csB.length ? Math.min(...csB.map(q => flip(q, q.cs).x1)) : null;   // gespiegelde rij B: MS-deuren wijzen naar het begin
+      const kolGap = P.N > 2 ? pitch - kolom : null, minE = Math.min(eindA, eindB === null ? 1e9 : eindB, kolGap === null ? 1e9 : kolGap);
+      T.push({c: 'Vluchtruimte · MS-deuren CS EOS', s: minE >= 1.85 - 1e-6 ? 'ok' : 'nok', r: 'Laatste CS EOS → hek ' + f2(eindA) + ' m' + (eindB !== null ? ', gespiegelde rij → hek ' + f2(eindB) + ' m' : '') + (kolGap !== null ? ', tussen MS-deuren CS en datadeur volgende PCS ' + f2(kolGap) + ' m' : '') + '. Eis: Alfen 1,85 m (APS 2,0 m bij de PCS).', b: R2(X(yCS1), X(yCS2), Z(rL.cs.x2), ZW, 30)}); }
     T.push({c: 'Explosieontlasting (NFPA 68)', s: 'ok', r: 'TÜV Rheinland CN267M2L 001 (NFPA 68:2023, CFD): 4 dakpanelen 750 × 840 mm, Pstat 0,1 bar. Max. druk in de container 0,269 bar-g ≤ 0,333 bar-g (2/3 van 0,50 bar-g omhullingssterkte). Drukontlasting naar boven; buiten de container < 0,05 bar-g boven het dak.', w: 'Omhullingssterkte (0,50 bar-g) komt uit de eigen berekening van REPT; locatiespecifieke situatie is niet beoordeeld.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 40) : null});
     return T;
   }
