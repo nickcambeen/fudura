@@ -99,6 +99,10 @@
   #docInhoud { margin:0; max-height:calc(100vh - 24px); overflow:auto; background:var(--kaart); padding:18px 22px; border-radius:12px; }
   #docInhoud h4 { padding-right:40px; font-size:18px; }
   dialog#pop::backdrop { background:rgba(15,25,32,.55); backdrop-filter:blur(2px); }
+  /* ingebed vanuit het projectmanagement systeem: alleen de stap-pop-up */
+  html.embed body > .wrap { visibility:hidden; }
+  html.embed body { background:transparent; }
+  html.embed dialog#pop::backdrop { background:transparent; backdrop-filter:none; }
   #popInhoud { max-height:calc(100vh - 24px); overflow:hidden; border-radius:12px; }
   #popInhoud.scroll { overflow:auto; }
   #popInhoud .kolommen { grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); }
@@ -207,6 +211,7 @@
 </style>
 </head>
 <body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")</script>
 <div class="wrap">
   <a class="terug" href="/#werkinstructies">← Werkinstructies</a>
   <header><h1><span>Werkinstructie</span> · Engineeringproces</h1><span class="tag">Concept v0.1</span></header>
@@ -793,7 +798,7 @@ function past() {
 addEventListener("resize", () => { if (document.getElementById("pop").open) past(); });
 const pop = document.getElementById("pop");
 pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
-pop.addEventListener("close", () => history.replaceState(null, "", location.pathname));
+pop.addEventListener("close", () => { history.replaceState(null, "", location.pathname + location.search); if (document.documentElement.classList.contains("embed")) parent.postMessage("wi-sluit", location.origin); });
 document.getElementById("popSluit").addEventListener("click", () => pop.close());
 addEventListener("keydown", e => { if (!pop.open || document.getElementById("docpop").open) return; if (e.key === "ArrowRight") kies(sel + 1); if (e.key === "ArrowLeft") kies(sel - 1); });
 
