@@ -158,6 +158,7 @@
     </ul>
   </details>
 </div>
+<script src="/tools/kader.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
@@ -2639,7 +2640,13 @@ const TEKEN2D = (() => {
     w(0, 'ENDSEC', 0, 'EOF'); return out.join('\r\n'); }
   const bestand = (inhoud, naam, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], {type})); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); };
   const naam = () => (NO_JB ? 'AIO_' : 'AIO-FUSE_') + N_AIO + 'xAIO_2D';
-  function open(){ const E = verzamel(), s = svg(E); let d = document.getElementById('t2d');
+  function open(){ const E = verzamel(), s = FudKader.wrap(svg(E.filter(e => e.laag !== 'TEKST')), {
+      project: (NO_JB ? 'AIO-opstelling (zonder FUSE kast)' : 'AIO + FUSE kast') + ' – ' + N_AIO + ' × Delta DELTerra C 125 kW / 261 kWh',
+      titel: 'Bovenaanzicht met sparingen, kernboringen, deuren en vluchtruimte · maten in mm',
+      status: 'CONCEPT', rev: 'A', blad: '1 / 1', formaat: 'A3', mmPerEenheid: 1,
+      opmerkingen: [NO_JB ? 'Zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit de HVK.' : 'FUSE kast O&K OFK252082, voeding ' + VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ').',
+        'Maten in mm; sparingen en kernboringen: hart t.o.v. 0,0 = hoek stelconrij.', 'Controleren tegen Delta-handleiding en actuele datasheets.']});
+    let d = document.getElementById('t2d');
     if(!d){ d = document.createElement('div'); d.id = 't2d'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:8px';
       d.innerHTML = '<div style="background:#fff;border-radius:10px;width:100%;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e3e6e8;font:13px system-ui,Arial"><b style="margin-right:auto">2D-tekening · bovenaanzicht · maten in mm <span style="font-weight:400;color:#5d6b73">· scroll = zoomen, slepen = schuiven, dubbelklik = passend</span></b><button id="t2dIn">+</button><button id="t2dUit">−</button><button id="t2dFit">Passend</button><button id="t2dDxf">Download DXF</button><button id="t2dSvg">Download SVG</button><button id="t2dPdf">Afdrukken / PDF</button><button id="t2dX">Sluiten</button></div><div id="t2dBody" style="overflow:auto;padding:8px;flex:1"></div></div>';
       document.body.appendChild(d); d.addEventListener('click', e => { if(e.target === d) d.style.display = 'none'; }); ['keydown', 'keyup'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
@@ -2659,7 +2666,7 @@ const TEKEN2D = (() => {
       d.querySelector('#t2dIn').onclick = () => zoom(1/1.4); d.querySelector('#t2dUit').onclick = () => zoom(1.4); d.querySelector('#t2dFit').onclick = () => { vb = vb0.slice(); zet(); }; }
     d.querySelector('#t2dDxf').onclick = () => bestand(dxf(E), naam() + '.dxf', 'application/dxf');
     d.querySelector('#t2dSvg').onclick = () => bestand(s, naam() + '.svg', 'image/svg+xml');
-    d.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam() + '</title><style>@page{size:A3 landscape;margin:10mm}html,body{margin:0}svg{width:100%;height:auto}</style>' + s + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
+    d.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam() + '</title><style>@page{size:A3 landscape;margin:0}html,body{margin:0}svg{width:420mm;height:297mm;display:block}</style>' + s + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
     d.style.display = 'flex'; }
   return {open, verzamel, svg, dxf};
 })();

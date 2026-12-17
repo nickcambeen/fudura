@@ -203,6 +203,7 @@
   </details>
 </div>
 <div id="caption">Slepen = draaien &middot; scroll = zoomen &middot; WASD / pijltjes = schuiven (shift = sneller) &middot; alle opties in het paneel rechts</div>
+<script src="/tools/kader.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
@@ -2301,7 +2302,7 @@ function tekening2D(){
   maat(r0.pcs.x2, yPC1, r0.cs.x1, yPC1, f(r0.cs.x1 - r0.pcs.x2), -8);
   // titelblok
   const c = VARS[VAR], nB = c.N*c.nBC, mw = (c.N*(c.nBC === 1 ? 1.25 : 2.5)).toLocaleString('nl-NL');
-  const TW = Wd + 2*pad, TH = Hd + 2*pad + 90, d = new Date().toLocaleDateString('nl-NL');
+  const TW = Wd + 2*pad, TH = Hd + 2*pad, d = new Date().toLocaleDateString('nl-NL');
   const schaal = (() => { const mmPerM = 420/(TW/sc*1); return '1:' + Math.round(1000/(sc*(400/TW))); })();
   const tb = `<g transform="translate(${TW - 540},${TH - 82})"><rect width="530" height="74" fill="#fff" stroke="#1d2830" stroke-width="1.2"/>
     <line x1="0" y1="26" x2="530" y2="26" stroke="#1d2830"/><line x1="400" y1="26" x2="400" y2="74" stroke="#1d2830"/>
@@ -2310,12 +2311,19 @@ function tekening2D(){
     <text x="10" y="56" font-size="9" fill="#1d2830">EMS-kast iwell (aanname maten) + EMS-kast Fudura · hek 2,50 m · VD = vluchtdeur</text>
     <text x="10" y="68" font-size="8" fill="#5f6d76">Concept. Maten in m. Controleren tegen datasheets en PGS 37-1.</text>
     <text x="410" y="42" font-size="9" fill="#1d2830">Fudura · team PER</text><text x="410" y="56" font-size="9" fill="#1d2830">Bovenaanzicht · A3</text><text x="410" y="68" font-size="9" fill="#1d2830">${d}</text></g>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TW} ${TH}" width="${TW}" height="${TH}" font-family="Arial, sans-serif">
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TW} ${TH}" width="${TW}" height="${TH}" font-family="Arial, sans-serif">
     <defs><marker id="pl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 2 L10 5 L0 8 z" fill="#1b4f8a"/></marker></defs>
-    <rect width="100%" height="100%" fill="#fff"/><rect x="8" y="8" width="${TW - 16}" height="${TH - 16}" fill="none" stroke="#1d2830" stroke-width="1.5"/>
+    
     <g transform="translate(${pad*0.3},${pad*0.3})">${g}</g>
-    <g transform="translate(30,24)"><line x1="0" y1="20" x2="${10*sc}" y2="20" stroke="#1d2830" stroke-width="2"/><line x1="0" y1="14" x2="0" y2="26" stroke="#1d2830"/><line x1="${5*sc}" y1="16" x2="${5*sc}" y2="24" stroke="#1d2830"/><line x1="${10*sc}" y1="14" x2="${10*sc}" y2="26" stroke="#1d2830"/><text x="0" y="10" font-size="9">0</text><text x="${10*sc}" y="10" font-size="9" text-anchor="middle">10 m</text></g>
-    ${tb}</svg>`;
+    <g transform="translate(${pad*0.3},6)"><line x1="0" y1="20" x2="${10*sc}" y2="20" stroke="#1d2830" stroke-width="2"/><line x1="0" y1="14" x2="0" y2="26" stroke="#1d2830"/><line x1="${5*sc}" y1="16" x2="${5*sc}" y2="24" stroke="#1d2830"/><line x1="${10*sc}" y1="14" x2="${10*sc}" y2="26" stroke="#1d2830"/><text x="0" y="10" font-size="9">0</text><text x="${10*sc}" y="10" font-size="9" text-anchor="middle">10 m</text></g>
+    </svg>`;
+  const kale = svg;
+  svg = FudKader.wrap(kale, {project: 'iwell Containerized – standaardopstelling ' + mw + ' MW / ' + 5*nB + ' MWh', titel: 'Bovenaanzicht opstelling met PGS 37-1-zone en vrije ruimtes',
+    status: 'CONCEPT – standaard, per project toetsen', rev: 'A', blad: '1 / 1', formaat: 'A3', mmPerEenheid: 1000/sc,
+    opmerkingen: [c.N + ' × CS EOS (Alfen 40H) + PCS WSTECH ' + c.pcs + ' · ' + nB + ' × REPT 5 MWh (iwell)' + (kastGroup.fuse.visible ? ' · FUSE kast O&K OFK252082' : ''),
+      'EMS-kast iwell (maten aanname) en EMS-kast Fudura KVSP1-413/SVD langs het hek.',
+      'PGS 37-1 M52: ≥ 4,50 m rondom de containers (rood gestreept). Hek 2,50 m, VD = vluchtdeur.',
+      'Maten in m. Controleren tegen actuele datasheets, PGS 37-1 en afspraken met de brandweer.']});
   const naam = 'iwell-containerized_' + VAR.replace('.', ',') + 'MW' + (kastGroup.fuse.visible ? '_FUSE' : '') + '_2D';
   // DXF (R12, maten in mm) uit dezelfde elementen
   const dxf = () => { const L = ['0','SECTION','2','ENTITIES'], mm = v => (v*1000).toFixed(0);
@@ -2352,7 +2360,7 @@ function tekening2D(){
   dlg.querySelector('#t2dIn').onclick = () => zoom(1/1.4); dlg.querySelector('#t2dUit').onclick = () => zoom(1.4); dlg.querySelector('#t2dFit').onclick = () => { vb = vb0.slice(); zet(); };
   dlg.querySelector('#t2dDxf').onclick = () => bestand(dxf(), naam + '.dxf', 'application/dxf');
   dlg.querySelector('#t2dSvg').onclick = () => bestand(svg, naam + '.svg', 'image/svg+xml');
-  dlg.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam + '</title><style>@page{size:A3 ' + (TW >= TH ? 'landscape' : 'portrait') + ';margin:10mm}html,body{margin:0}svg{width:100%;height:auto;max-height:100vh}</style>' + svg + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
+  dlg.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam + '</title><style>@page{size:A3 landscape;margin:0}html,body{margin:0}svg{width:420mm;height:297mm;display:block}</style>' + svg + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
 }
 // ============ PANEEL RECHTS (zoals bij de AIO): aan/uit-schakelaars i.p.v. sneltoetsen ============
 (function(){
