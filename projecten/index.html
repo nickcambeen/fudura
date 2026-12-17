@@ -414,6 +414,9 @@ header.top > div:first-child{display:flex;align-items:baseline;gap:10px;flex-wra
 header.top h1{font-size:19px}
 header.top .brand{margin:0;font-size:11px}
 header.top .sub{display:none}
+header.top > div:first-child{align-items:center}
+header.top .logo{display:inline-flex;background:#fff;border-radius:6px;padding:3px;line-height:0}
+header.top .logo img{display:block;width:26px;height:26px}
 .asbar{padding:3px 10px;font-size:12px}
 .asbar .btn{padding:2px 8px;font-size:12px}
 .wrap{gap:8px;padding-block:10px 20px}
@@ -514,6 +517,17 @@ tr.actdetail > td{background:#f8fbfd;padding:10px 12px}
 .mact{display:flex;gap:6px;flex:none}
 .mrow form.reply{margin-top:6px;max-width:560px}
 #newWrap .field.miss input,#newWrap .field.miss select{border-color:var(--bad);background:var(--bad-soft)}
+.ibcols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media (max-width:1100px){.ibcols{grid-template-columns:1fr}}
+.inboxside{position:sticky;top:10px;max-height:calc(100vh - 30px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+.inboxside header{display:flex;align-items:center;gap:6px;border:0!important;padding:0!important}
+.inboxside header .btn{padding:2px 6px;font-size:12px}
+.msg{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:2px}
+.msg.unread{border-left:3px solid var(--sky);padding-left:8px;margin-left:-2px}
+.msg.unread .mh b{font-weight:700}
+.msg:not(.unread){opacity:.75}
+.msg .mf{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.msg .mact .btn{padding:2px 7px;font-size:12px}
 .atpop{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);min-width:220px;max-height:260px;overflow:auto;padding:4px}
 .atpop button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
 .atpop button small{color:var(--muted)}
@@ -721,7 +735,7 @@ const AUTH_ERR={bad_login:"E-mail of wachtwoord klopt niet.",locked:"Te veel fou
 function loginHTML(msg){
   const reg=S.authMode==="reg";
   return `<div class="login"><div class="login-box">
-    <div class="brand">Fudura</div>
+    <div class="brand"><img src="/icon-192.png" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:6px;border-radius:3px">Fudura</div>
     <h1>Projectmanagement systeem</h1>
     <p class="small">${reg?"Maak een account met je naam uit het team, je e-mail en een wachtwoord.":"Log in met je account."}</p>
     <form id="loginForm" autocomplete="on">
@@ -836,7 +850,7 @@ function personOptions(role,cur,emptyLabel){
   return o;
 }
 function headerHTML(){
-  return `<header class="top"><div><div class="brand">Fudura</div><h1>Projectmanagement systeem</h1><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
+  return `<header class="top"><div><a class="logo" href="/" title="Fudura-site"><img src="/icon-192.png" alt="Fudura" width="30" height="30"></a><div class="brand">Fudura</div><h1>Projectmanagement systeem</h1><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${personaSelect()}${viewingAs()?`<span class="aschip" title="Wat je afvinkt of wijzigt wordt echt opgeslagen">${esc(S.role)} · wijzigingen worden echt opgeslagen</span><button class="btn" type="button" data-act="backToAdmin">Terug naar beheerder</button>`:""}${realAdmin()?"":`<span class="small">${esc(S.me)} · ${esc(S.role)}</span>`}<button class="btn" type="button" data-act="logout">Afmelden</button>${isAdmin()?`<button class="btn primary" type="button" data-act="new">+ Nieuw project</button>`:""}</div></header>`;
 }
 /* ---------- wie doet wat ---------- */
@@ -870,13 +884,14 @@ function inboxHTML(){
   groups.sort((a,b)=>(!a.ready-!b.ready)||(a.next||"9999").localeCompare(b.next||"9999"));
   const head=`<div class="sectionhead"><h2>Activiteitenbak</h2><span class="small">${isAdmin()?"Alle open taken in de huidige fase van elk project":"Taken voor "+esc(S.role)+" en taken op jouw naam"}</span>
     ${groups.length?`<span class="spacer"></span><button class="btn ghost" type="button" data-act="${S.inboxOpen.size?"collapseAll":"expandAll"}">${S.inboxOpen.size?"Alles inklappen":"Alles uitklappen"}</button>`:""}</div>`;
-  const ms=myMentions();
+  const ms=[];
   const mhtml=ms.length?`<section class="panelbox mentions"><header><h2>Vermeldingen</h2><span class="badge">${ms.length}</span></header>${ms.map(({p,a,c})=>`<div class="mrow">
       <div><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b> · ${esc(a.title)}<div class="mtext"><b>${esc(c.author||"Collega")}:</b> ${fmtComment(c.text)}</div><span class="small">${fmtDT(c.at)}</span>
       ${S.replyKey===p.id+"|"+a.id+"|"+c.id?`<form class="adform col reply" data-reply="${esc(p.id)}|${a.id}|${c.id}"><textarea name="c" rows="2" aria-label="Reactie">${esc(S.replyDraft??("@"+(c.author||"")+" "))}</textarea><div style="display:flex;gap:6px"><button class="btn primary" type="submit">Plaatsen</button><button class="btn ghost" type="button" data-replyto="">Annuleren</button></div></form>`:""}</div>
       <div class="mact"><button class="btn" type="button" data-replyto="${esc(p.id)}|${a.id}|${c.id}">Reageren</button><button class="btn" type="button" data-gotoact="${esc(p.id)}|${a.id}|${c.id}">Bekijken</button><button class="btn ghost" type="button" data-seen="${esc(p.id)}|${a.id}|${c.id}">Gezien</button></div></div>`).join("")}</section>`:"";
-  if(!groups.length)return head+mhtml+`<div class="notice"><strong>Geen taken</strong><span>Er staat op dit moment niets voor je klaar.</span></div>`;
-  return head+mhtml+`<div class="ibox">
+  const wrap=main=>`${head}<div class="ibcols"><div class="ibmain">${main}</div>${inboxSide()}</div>`;
+  if(!groups.length)return wrap(`<div class="notice"><strong>Geen taken</strong><span>Er staat op dit moment niets voor je klaar.</span></div>`);
+  return wrap(`<div class="ibox">
     <div class="ib-head"><span></span><span>Projectnr.</span><span>Projectnaam</span><span>Deadline</span><span>Taken</span></div>
     ${groups.map(g=>{const p=g.p,open=S.inboxOpen.has(p.id),late=g.next&&g.next<todayStr(),dl=g.next?Math.round((new Date(g.next+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/864e5):null,urg=dl==null?"":dl<=1?"urg-red":dl<=4?"urg-orange":"";
       return `<div class="ib-group ${open?"open":""} ${urg}">
@@ -894,7 +909,7 @@ function inboxHTML(){
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
       </div>`}).join("")}
-  </div>`;
+  </div>`);
 }
 function taskModalHTML(p){
   const mine=actsOf(p,p.phase).filter(a=>isMine(a,p));
@@ -1217,6 +1232,29 @@ async function updAct(pp,aid,fn,msg){return save(pp.id,{acts:(pp.acts||[]).map(a
 /* @vermeldingen: volledige namen uit de personenlijst */
 function mentionsIn(text){const t=(text||"").toLowerCase();return [...new Set(personas().map(x=>x[0]))].filter(n=>t.includes("@"+n.toLowerCase()))}
 function fmtComment(text){let h=esc(text);[...new Set(personas().map(x=>x[0]))].sort((a,b)=>b.length-a.length).forEach(n=>{const e=esc("@"+n);h=h.split(e).join(`<b class="mention">${e}</b>`)});return h}
+/* inbox: opmerkingen waarin je getagd bent of bij activiteiten waar jij behandelaar van bent */
+function myInbox(){
+  const me=(S.me||"").toLowerCase(),out=[];if(!me)return out;
+  S.projects.forEach(p=>(p.acts||[]).forEach(a=>(a.comments||[]).forEach(c=>{
+    if((c.author||"").toLowerCase()===me)return;
+    const tagged=(c.mentions||[]).some(m=>m.toLowerCase()===me),own=(effOwner(p,a)||"").toLowerCase()===me;
+    if(!tagged&&!own)return;
+    out.push({p,a,c,tagged,unread:!(c.seen||[]).some(x=>x.toLowerCase()===me)})})));
+  return out.sort((x,y)=>(y.c.at||"").localeCompare(x.c.at||""));
+}
+function inboxSide(){
+  const all=myInbox(),un=all.filter(x=>x.unread),list=S.inboxAll?all.slice(0,40):un;
+  const row=({p,a,c,tagged,unread})=>{const k=p.id+"|"+a.id+"|"+c.id;return `<div class="msg ${unread?"unread":""}">
+      <div class="mh"><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b></div>
+      <div class="small">${esc(a.title)}${tagged?" · <b>@jij</b>":""}</div>
+      <div class="mtext"><b>${esc(c.author||"Collega")}:</b> ${fmtComment(c.text)}</div>
+      <div class="mf"><span class="small">${fmtDT(c.at)}</span><span class="mact"><button class="btn" type="button" data-replyto="${esc(k)}">Reageren</button><button class="btn ghost" type="button" data-gotoact="${esc(k)}">Bekijken</button>${unread?`<button class="btn ghost" type="button" data-seen="${esc(k)}">Gezien</button>`:""}</span></div>
+      ${S.replyKey===k?`<form class="adform col reply" data-reply="${esc(k)}"><textarea name="c" rows="2" aria-label="Reactie">${esc(S.replyDraft??("@"+(c.author||"")+" "))}</textarea><div style="display:flex;gap:6px"><button class="btn primary" type="submit">Plaatsen</button><button class="btn ghost" type="button" data-replyto="">Annuleren</button></div></form>`:""}
+    </div>`};
+  return `<aside class="panelbox inboxside"><header><h2>Inbox</h2>${un.length?`<span class="badge">${un.length}</span>`:""}<span class="spacer"></span>
+      <button class="btn ghost" type="button" data-act="inboxAll">${S.inboxAll?"Alleen ongelezen":"Ook gelezen"}</button>${un.length?`<button class="btn ghost" type="button" data-act="inboxSeenAll">Alles gezien</button>`:""}</header>
+    ${list.length?list.map(row).join(""):`<div class="small">${S.inboxAll?"Nog geen opmerkingen voor jou.":"Geen nieuwe opmerkingen. Hier komen opmerkingen waarin je getagd bent en opmerkingen bij jouw activiteiten."}</div>`}</aside>`;
+}
 function myMentions(){
   const me=(S.me||"").toLowerCase(),out=[];
   S.projects.forEach(p=>(p.acts||[]).forEach(a=>(a.comments||[]).forEach(c=>{
@@ -1326,6 +1364,11 @@ document.addEventListener("click",async e=>{
     case "back":openProject(null);break;
     case "expProjects":exportProjects(S.section==="dash"?S.projects:filtered());toast("Export gedownload");break;
     case "expTasks":exportTasks(S.section==="dash"?S.projects:filtered());toast("Export gedownload");break;
+    case "inboxAll":S.inboxAll=!S.inboxAll;render();break;
+    case "inboxSeenAll":{const items=myInbox().filter(x=>x.unread),by={};items.forEach(x=>{(by[x.p.id]=by[x.p.id]||new Set()).add(x.c.id)});
+      for(const pid in by){const pp=proj(pid);if(!pp)continue;const ids=by[pid];
+        await save(pid,{acts:(pp.acts||[]).map(a=>a.comments?{...a,comments:a.comments.map(c=>ids.has(c.id)?{...c,seen:[...(c.seen||[]),S.me]}:c)}:a)})}
+      render();toast("Alles op gezien gezet");break}
     case "expandAll":inboxRows().forEach(r=>S.inboxOpen.add(r.p.id));render();break;
     case "collapseAll":S.inboxOpen.clear();render();break;
     case "backToAdmin":setPersona("");break;
