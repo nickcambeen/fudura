@@ -224,3 +224,14 @@ revoke all on function public.pb_register(text, text, text, text), public.pb_log
   public.pb_logout(text, text), public.pb_names(text) from public;
 grant execute on function public.pb_register(text, text, text, text), public.pb_login(text, text, text), public.pb_me(text, text),
   public.pb_logout(text, text), public.pb_names(text) to anon;
+
+-- e-mailadressen van collega's met een account (voor uitnodigingen in Outlook)
+create or replace function public.pb_emails(p_code text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e text := pb_auth(p_code);
+begin
+  if e is not null then return jsonb_build_object('error', e); end if;
+  return jsonb_build_object('emails', coalesce((select jsonb_object_agg(name, email) from pb_users), '{}'::jsonb));
+end $$;
+revoke all on function public.pb_emails(text) from public;
+grant execute on function public.pb_emails(text) to anon;

@@ -1006,7 +1006,8 @@ function signedIn(user,token,remember){
 function logout(){if(S.token)rpc("pb_logout",{p_token:S.token}).catch(()=>{});S.token=null;S.code=null;S.role="";S.realRole="";put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-token",null);put(localStorage,"pb-token",null);clearInterval(S.poll);S.authMode="login";showLogin()}
 
 /* ---------- data ---------- */
-async function loadAll(silent){
+async function loadEmails(){try{S.emails=(await rpc("pb_emails",{})).emails||{}}catch(e){S.emails=S.emails||{}}}
+async function loadAll(silent){if(!S.emails)loadEmails();
   try{const j=await rpc("pb_list",{p_code:S.code});const all=j.projects||[];S.team=all.find(x=>x.kind==="team")||null;S.projects=all.filter(x=>x.kind!=="team").map(norm);S.loaded=true;S.banner="";
     if(!S.editHead&&!S.newOpen&&!isTyping())render()}
   catch(e){if(e.code==="bad"){logout();return}if(!silent){S.loaded=true;S.banner="De projectlijst kon niet laden. Controleer je verbinding en herlaad de pagina.";render()}}
@@ -1344,6 +1345,18 @@ function toolHTML(p,a){
   const t=toolFor(a);
   return t?`<div class="tool"><a class="btn primary" href="${esc(toolUrl(p,t))}" target="_blank" ${toolRel(t)}>${esc(t.label||"Openen")} ↗</a></div>`:"";
 }
+/* overdrachtsmoment: nieuwe vergadering in Outlook met het hele projectteam */
+function teamMembers(p){const r=[];[["owner","Projectleider"],["engineer","Engineer"],["detail","EMS engineer"],["wvb","Werkvoorbereider"],["uitv","Werkverantwoordelijke"],["drafter","Tekenaar"]].forEach(([k,l])=>{if(p[k]&&!r.some(x=>x.n===p[k]))r.push({n:p[k],l})});return r}
+function outlookUrl(p){
+  const em=S.emails||{},mem=teamMembers(p),to=mem.map(m=>em[m.n]).filter(Boolean);
+  let d=new Date();d.setDate(d.getDate()+1);while([0,6].includes(d.getDay()))d.setDate(d.getDate()+1);const day=d.toISOString().slice(0,10);
+  const body=`Overdrachtsmoment ${p.nr||""} ${p.name}\n\nKlant: ${p.client||""}\nLocatie: ${p.loc||""}\nGewenste oplevering: ${p.due?fmtDate(p.due):"-"}\n\nProjectteam:\n${mem.map(m=>"- "+m.l+": "+m.n).join("\n")}\n\nAgenda:\n1. Projectplan en uitgangspunten doorlopen\n2. Wie doet wat (ook LS-detailengineering)\n3. Levertijden kritisch materiaal\n4. Planning en startdatum uitvoering\n\nProject in Puls: ${location.origin}/projecten/#p-${p.id}`;
+  const q=new URLSearchParams({subject:`Overdrachtsmoment ${p.nr||""} ${p.name}`.replace(/\s+/g," ").trim(),body,startdt:day+"T10:00:00",enddt:day+"T11:00:00",to:to.join(";")});
+  return {url:"https://outlook.office.com/calendar/deeplink/compose?"+[...q].map(([k,v])=>k+"="+encodeURIComponent(v)).join("&"),mem,to,missing:mem.filter(m=>!em[m.n])};
+}
+function overdrachtHTML(p){const o=outlookUrl(p);
+  return `<div class="planf"><a class="btn primary" href="${esc(o.url)}" target="_blank" rel="noopener">📅 Overdrachtsmoment inplannen in Outlook</a>
+    <span class="small">${o.to.length?`${o.to.length} van ${o.mem.length} teamleden worden uitgenodigd.`:"Nog geen e-mailadressen bekend."}${o.missing.length?` Nog zonder account (voeg ze zelf toe in Outlook): ${o.missing.map(m=>esc(m.n)).join(", ")}.`:""} Stel het team eerst samen bij 1.1.</span></div>`}
 function actDetailHTML(p,a){
   const chk=effChk(a),can=canDo(p,a)||canEditHead();
   const t0=(a.title||"").split(" ")[0];
@@ -1352,6 +1365,7 @@ function actDetailHTML(p,a){
       ${[["engineer","Engineer"],["detail","EMS engineer"],["wvb","Werkvoorbereider"],["uitv","Werkverantwoordelijke"],["drafter","Tekenaar"]].map(([k,r])=>`<label class="field"><span class="lbl">${r}</span><select name="${k}">${personOptions(r,p[k]||"","Niet nodig / nog niet bekend")}</select></label>`).join("")}
       <label class="field"><span class="lbl">Aannemer</span><select name="contractor">${aannemerOpts(p.contractor||"")}</select></label>
       <div class="teamgo"><button class="btn primary" type="submit">Team opslaan en 1.1 afronden</button><span class="small">De taken van elke rol komen dan automatisch bij deze personen.</span></div></form>`
+    :t0==="1.2"?overdrachtHTML(p)
     :t0==="0.7"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="real" data-aid="${a.id}"><span class="lbl">Verwachte doorlooptijd realisatie</span><input type="number" name="r" min="0.5" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken. Schat dit in met de calculatie (uren aannemer); bij 1.3 en 1.6 stel je het bij met de aannemer.</span><button class="btn" type="submit">Opslaan</button></form>`
     :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button><span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
   return `${toolHTML(p,a)}${plan}<div class="ad">
