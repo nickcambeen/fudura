@@ -739,6 +739,38 @@ header.top > div:first-child{gap:12px}
 .tlink{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .tlink:hover{color:var(--accent);text-decoration:underline}
 div.taskrow{cursor:default}
+/* ---------- planning (gantt) ---------- */
+.gantt{padding:12px 14px 16px;gap:8px;overflow-x:auto}
+.glegend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.glegend span{display:flex;align-items:center;gap:6px}
+.glegend .gb{position:static;display:inline-block;width:22px;height:10px;border-radius:3px}
+.gdue-l{display:inline-block;width:3px;height:12px;background:var(--navy);border-radius:2px}
+.gtoday-l{display:inline-block;width:2px;height:12px;background:var(--bad)}
+.ghead,.grow{display:grid;grid-template-columns:260px minmax(560px,1fr);align-items:center}
+.ghead{position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--line)}
+.gaxis{position:relative;height:40px}
+.gmonths span{position:absolute;top:2px;font:600 12px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--navy);padding-left:6px;border-left:1px solid var(--line);height:38px;box-sizing:border-box}
+.gweeks i{position:absolute;top:20px;bottom:0;width:1px;background:#eef3f7}
+.gweeks b{position:absolute;top:22px;font:500 10px var(--f-display);color:var(--muted);transform:translateX(3px)}
+.gbody{position:relative}
+.grow{border-bottom:1px solid #eef3f7;min-height:46px}
+.grow:hover{background:#f7fafc}
+.gname{border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:6px 10px 6px 2px;display:flex;flex-direction:column;min-width:0}
+.gname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gname small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtrack{position:relative;height:46px;border:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/26 - 1px),#f3f6f9 calc(100%/26 - 1px),#f3f6f9 calc(100%/26));cursor:pointer;padding:0}
+.gb{position:absolute;top:13px;height:20px;border-radius:5px;overflow:hidden;box-shadow:0 1px 2px rgba(11,42,74,.15)}
+.gb em{font-style:normal;font-size:11px;font-weight:600;color:#fff;padding:0 6px;line-height:20px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+.gb.ph0{background:#8fd3f0}.gb.ph0 em{color:var(--navy)}.gb.ph1{background:#36b0e2}.gb.ph2{background:#1b5a8c}.gb.ph3{background:#2ec4a6}
+.gb.done{opacity:.45}
+.gb.cur{outline:2px solid var(--navy);outline-offset:1px}
+.gdue{position:absolute;top:8px;width:3px;height:30px;background:var(--navy);border-radius:2px;transform:translateX(-1px)}
+.gdue::after{content:"";position:absolute;top:-1px;left:3px;border:5px solid transparent;border-left:8px solid var(--navy);border-right:0}
+.gdue.bad,.gdue.bad::after{background:var(--bad);border-left-color:var(--bad)}
+.gdue.bad{background:var(--bad)}
+.gtoday{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.7;pointer-events:none}
+.inact{padding:10px 14px 14px 44px;background:#f4f8fb;border-bottom:1px solid #e6eef4}
+.inact .ad{gap:12px}
 </style>
 </head>
 <body>
@@ -769,6 +801,8 @@ const LAST=PHASES.length-1;
 const STATUSES={ok:{label:"Op schema",cls:"s-ok"},warn:{label:"Aandacht",cls:"s-warn"},bad:{label:"Vertraagd",cls:"s-bad"},hold:{label:"On hold",cls:"s-hold"}};
 const ACT_ST={open:"Open",bezig:"Bezig",geblokkeerd:"Geblokkeerd",afgerond:"Afgerond",nvt:"N.v.t."};
 const TYPES=["BESS op LS"];
+const AANNEMERS=["Kremer","Batenburg","BO Infra"];
+const aannemerOpts=cur=>`<option value="">Nog niet bekend</option>${AANNEMERS.map(a=>`<option ${a===cur?"selected":""}>${a}</option>`).join("")}${cur&&!AANNEMERS.includes(cur)?`<option selected>${esc(cur)}</option>`:""}`;
 const ROLES=["Projectleider","Engineer","EMS engineer","Planner","Calculator","Werkvoorbereider","Werkverantwoordelijke","Tekenaar","Beveiligingsspecialist","Meetengineer"];
 const TEMPLATE={
   0:[["0.1 Aanvraag registreren","Planner","","accountmanager"],
@@ -1093,9 +1127,9 @@ function inboxRows(){
 }
 function navHTML(){
   const n=inboxRows().filter(r=>!r.w).length+myMentions().length;
-  const IC={inbox:'<path d="M4 13l2.5-7h11L20 13v5H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',mine:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',all:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="14" rx="1.5"/>',dash:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>'};
+  const IC={inbox:'<path d="M4 13l2.5-7h11L20 13v5H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',mine:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',all:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="14" rx="1.5"/>',dash:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',plan:'<path d="M3 6h9M7 12h11M5 18h8"/><path d="M3 3v18"/>'};
   const item=(k,l,c)=>`<button type="button" data-section="${k}" aria-current="${S.section===k&&!S.openId?"page":"false"}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</span>${c!=null?`<span class="badge">${c}</span>`:""}</button>`;
-  return `<nav class="side" aria-label="Menu">${item("inbox","Activiteitenbak",n)}${item("mine","Projectenoverzicht",S.projects.filter(involved).length)}${item("all","Alle projecten",S.projects.length)}${canSeeDash()?item("dash","Dashboard",null):""}</nav>`;
+  return `<nav class="side" aria-label="Menu">${item("inbox","Activiteitenbak",n)}${item("mine","Projectenoverzicht",S.projects.filter(involved).length)}${item("all","Alle projecten",S.projects.length)}${canSeeDash()?item("dash","Dashboard",null)+item("plan","Planning",null):""}</nav>`;
 }
 function inboxHTML(){
   if(!S.loaded)return `<div class="notice"><strong>Taken laden…</strong></div>`;
@@ -1126,7 +1160,7 @@ function inboxHTML(){
       ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)&&!extWait(p,a)&&!(a.trans&&waitsOn(p,a))).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<div class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
         <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
-        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>`}).join("")}
+        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>${S.inAct===a.id?`<div class="inact" data-pid="${esc(p.id)}">${actDetailHTML(p,a)}</div>`:""}`}).join("")}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
       </div>`}).join("")}
@@ -1209,7 +1243,7 @@ function mineHTML(list){
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
         <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
         <span class="tr-who small">${esc(who)}</span>
-        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
+        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>${S.inAct===a.id?`<div class="inact" data-pid="${esc(p.id)}">${actDetailHTML(p,a)}</div>`:""}`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button></div></div>`:""}
       </div>`}).join("")}
   </div>`;
@@ -1236,7 +1270,7 @@ function actsHTML(list){
 /* ---------- project dashboard ---------- */
 const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
-  ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer (bedrijf)","text"],["am","Accountmanager","text"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
+  ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","aannemer"],["am","Accountmanager","text"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
   ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"],["startUitv","Startdatum uitvoering (vastgelegd bij 1.3)","date"],["realWeken","Doorlooptijd realisatie (weken)","text"]
 ];
@@ -1254,6 +1288,7 @@ function fieldEdit(p,[k,l,t]){
   else if(t==="status")inp=`<select id="${id}" data-h="${k}">${Object.entries(STATUSES).map(([a,b])=>`<option value="${a}" ${v===a?"selected":""}>${b.label}</option>`).join("")}</select>`;
   else if(t==="date")inp=`<input type="date" id="${id}" data-h="${k}" value="${esc(v)}">`;
   else if(t==="person")inp=`<select id="${id}" data-h="${k}">${personOptions(l,v,"Niet toegewezen")}</select>`;
+  else if(t==="aannemer")inp=`<select id="${id}" data-h="${k}">${aannemerOpts(v)}</select>`;
   else inp=`<input id="${id}" data-h="${k}" value="${esc(v)}" ${k==="nr"?'class="mono"':""}>`;
   return `<label class="field" for="${id}"><span class="lbl">${esc(l)}</span>${inp}</label>`;
 }
@@ -1315,7 +1350,7 @@ function actDetailHTML(p,a){
   const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><span class="lbl">Realisatie</span><input type="number" name="r" min="1" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken</span><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>`
     :t0==="1.1"&&canEditHead()?`<form class="adform planf teamf" data-form="team" data-aid="${a.id}"><span class="lbl" style="grid-column:1/-1">Projectteam samenstellen</span>
       ${[["engineer","Engineer"],["detail","EMS engineer"],["wvb","Werkvoorbereider"],["uitv","Werkverantwoordelijke"],["drafter","Tekenaar"]].map(([k,r])=>`<label class="field"><span class="lbl">${r}</span><select name="${k}">${personOptions(r,p[k]||"","Niet nodig / nog niet bekend")}</select></label>`).join("")}
-      <label class="field"><span class="lbl">Aannemer (bedrijf)</span><input name="contractor" value="${esc(p.contractor||"")}" placeholder="bv. Batenburg"></label>
+      <label class="field"><span class="lbl">Aannemer</span><select name="contractor">${aannemerOpts(p.contractor||"")}</select></label>
       <div class="teamgo"><button class="btn primary" type="submit">Team opslaan en 1.1 afronden</button><span class="small">De taken van elke rol komen dan automatisch bij deze personen.</span></div></form>`
     :t0==="0.7"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="real" data-aid="${a.id}"><span class="lbl">Verwachte doorlooptijd realisatie</span><input type="number" name="r" min="0.5" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken. Schat dit in met de calculatie (uren aannemer); bij 1.3 en 1.6 stel je het bij met de aannemer.</span><button class="btn" type="submit">Opslaan</button></form>`
     :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button><span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
@@ -1410,7 +1445,7 @@ function logListHTML(){
 function render(){
   if(!S.code)return;
   const app=$("#app"),ae=document.activeElement,focusId=ae?.id,selStart=ae?.selectionStart;
-  const main=S.openId?dashHTML(proj(S.openId)):S.section==="inbox"?inboxHTML():S.section==="dash"&&canSeeDash()?dashboardHTML():overviewHTML();
+  const main=S.openId?dashHTML(proj(S.openId)):S.section==="inbox"?inboxHTML():S.section==="dash"&&canSeeDash()?dashboardHTML():S.section==="plan"&&canSeeDash()?ganttHTML():overviewHTML();
   app.innerHTML=`${headerHTML()}${banner()}<div class="layout">${navHTML()}<main class="main">${main}</main></div>`;
   const tm=$("#taskWrap");if(S.taskProj){const tp=proj(S.taskProj);if(tp){if(tm)tm.innerHTML=taskModalHTML(tp);else{const m=document.createElement("div");m.id="taskWrap";m.innerHTML=taskModalHTML(tp);document.body.appendChild(m)}}}
   if(focusId){const el=document.getElementById(focusId);if(el&&el.tagName!=="BUTTON"){el.focus();try{if(selStart!=null)el.setSelectionRange(selStart,selStart)}catch(e){}}}
@@ -1544,6 +1579,39 @@ function exportTasks(list){
 }
 /* ---------- dashboard ---------- */
 const canSeeDash=()=>isAdmin()||S.role==="Projectleider";
+/* ---------- planning: balken per project en fase ---------- */
+function phaseSpans(p){
+  const iS=intakeStart(p)||todayStr(),ak=akkoordDate(p)||iS,st=startUitv(p)||ak;
+  const hist=p.phaseHistory||[],at=n=>{const h=[...hist].reverse().find(e=>e.to===n);return h?h.at.slice(0,10):""};
+  const real=p.phase>=2?(at(2)||st):st,oplS=p.phase>=3?(at(3)||addDays(real,Math.round(realW(p)*7))):addDays(real,Math.round(realW(p)*7)),oplE=p.phase>=4?(at(4)||addDays(oplS,OPLEVERING_WEKEN*7)):addDays(oplS,OPLEVERING_WEKEN*7);
+  const iE=p.phase>=1?(at(1)||ak):ak;
+  return [[0,p.route==="lightning"?iE:iS,iE],[1,iE,real],[2,real,oplS],[3,oplS,oplE]];
+}
+function ganttHTML(){
+  if(!S.loaded)return `<div class="notice"><strong>Laden…</strong></div>`;
+  const t=todayStr(),months=S.gZoom||6;
+  const d0=new Date(t+"T12:00:00");d0.setDate(1);d0.setMonth(d0.getMonth()-1);const start=d0.toISOString().slice(0,10);
+  const d1=new Date(d0);d1.setMonth(d1.getMonth()+months+1);const end=d1.toISOString().slice(0,10);
+  const span=(new Date(end)-new Date(start))/864e5,x=d=>Math.max(0,Math.min(100,((new Date(d+"T12:00:00")-new Date(start+"T12:00:00"))/864e5)/span*100));
+  const list=S.projects.filter(p=>p.phase<LAST||S.showDone).sort((a,b)=>(startUitv(a)||"").localeCompare(startUitv(b)||""));
+  /* maanden en weken op de tijdas */
+  let mh="",wk="";for(let m=new Date(d0);m<d1;m.setMonth(m.getMonth()+1)){const a=m.toISOString().slice(0,10),n=new Date(m);n.setMonth(n.getMonth()+1);const b=n.toISOString().slice(0,10);
+    mh+=`<span style="left:${x(a)}%;width:${x(b)-x(a)}%">${m.toLocaleDateString("nl-NL",{month:"short",year:months>6?"2-digit":undefined})}</span>`}
+  const w=new Date(start+"T12:00:00");w.setDate(w.getDate()+((8-w.getDay())%7));for(;w<d1;w.setDate(w.getDate()+7)){const a=w.toISOString().slice(0,10);wk+=`<i style="left:${x(a)}%"></i>${months<=6?`<b style="left:${x(a)}%">${isoWeek(a)}</b>`:""}`}
+  const rows=list.map(p=>{const tg=tight(p),late=expLate(p)||isLate(p);
+    const bars=phaseSpans(p).map(([ph,a,b])=>{if(!a||!b||b<=a||b<start||a>end)return"";const done=ph<p.phase,cur=ph===p.phase;
+      return `<span class="gb ph${ph} ${done?"done":""} ${cur?"cur":""}" style="left:${x(a)}%;width:${Math.max(.6,x(b)-x(a))}%" title="${esc(PHASES[ph].label)}: ${fmtDate(a)} t/m ${fmtDate(b)}"><em>${esc(PHASES[ph].label)}</em></span>`}).join("");
+    const due=p.due&&p.due>=start&&p.due<=end?`<span class="gdue ${late||tg?"bad":""}" style="left:${x(p.due)}%" title="Gewenste oplevering ${fmtDate(p.due)}"></span>`:"";
+    return `<div class="grow"><button type="button" class="gname" data-open="${esc(p.id)}"><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b><small>${esc(PHASES[p.phase].label)}${p.owner?" · "+esc(p.owner):""}${tg?' · <span class="late">planning te krap</span>':late?' · <span class="late">loopt uit</span>':""}</small></button>
+      <button type="button" class="gtrack" data-open="${esc(p.id)}">${bars}${due}</button></div>`}).join("");
+  return `<div class="sectionhead"><h2>Planning</h2><span class="small">Projecten en fases in de tijd, teruggerekend vanaf de gewenste oplevering</span><span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Zoom">${[3,6,12].map(m=>`<button type="button" data-gzoom="${m}" aria-pressed="${months===m}">${m} mnd</button>`).join("")}</div></div>
+    <div class="gantt panelbox">
+      <div class="glegend">${PHASES.slice(0,LAST).map(ph=>`<span><i class="gb ph${ph.id}"></i>${esc(ph.label)}</span>`).join("")}<span><i class="gdue-l"></i>gewenste oplevering</span><span><i class="gtoday-l"></i>vandaag</span></div>
+      <div class="ghead"><div></div><div class="gaxis"><div class="gmonths">${mh}</div><div class="gweeks">${wk}</div></div></div>
+      <div class="gbody">${rows||`<div class="empty">Nog geen lopende projecten.</div>`}<div class="gtoday" style="left:calc(260px + (100% - 260px) * ${x(t)/100})"></div></div>
+    </div>`;
+}
 function dashboardHTML(){
   if(!S.loaded)return `<div class="notice"><strong>Laden…</strong></div>`;
   const t=todayStr(),wk=addDays(t,7),tw=addDays(t,14),act=S.projects.filter(p=>p.phase<LAST);
@@ -1608,8 +1676,9 @@ function dashboardHTML(){
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-open],[data-task],[data-act],[data-toggle]");if(t&&t.tagName==="A")return;if(!t||!S.code)return;
+  if(t.dataset.gzoom){S.gZoom=+t.dataset.gzoom;render();return}
   if(t.dataset.dashphase!==undefined){S.section="all";S.phaseFilter=+t.dataset.dashphase;render();return}
-  if(t.dataset.gotask){const [pid,aid]=t.dataset.gotask.split("|"),pp=proj(pid),aa=pp&&(pp.acts||[]).find(x=>x.id===aid);if(!pp)return;openProject(pid);if(aa){S.selPhase=aa.phase;S.openAct=aid;render()}return}
+  if(t.dataset.gotask){const [,aid]=t.dataset.gotask.split("|");S.inAct=S.inAct===aid?null:aid;render();return}
   if(t.dataset.info){e.preventDefault();e.stopPropagation();openInfo(+t.dataset.info);return}
   if(t.dataset.phasef!==undefined){const v=+t.dataset.phasef;S.phaseFilter=S.phaseFilter===v?null:v;render();return}
   if(t.dataset.view){S.view=t.dataset.view;put(localStorage,"pb-view",S.view);render();return}
@@ -1621,7 +1690,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.copyinfo){const pp=proj(t.dataset.copyinfo);if(pp)copyText(projectInfoText(pp));return}
   if(t.dataset.edittool){S.editTool=t.dataset.edittool;render();return}
   if(t.dataset.openact){S.openAct=S.openAct===t.dataset.openact?null:t.dataset.openact;render();return}
-  if(t.dataset.dellink||t.dataset.delchk){const [aid,xid]=(t.dataset.dellink||t.dataset.delchk).split("|"),pp=proj(S.openId);if(!pp)return;
+  if(t.dataset.dellink||t.dataset.delchk){const [aid,xid]=(t.dataset.dellink||t.dataset.delchk).split("|"),pp=proj(t.closest("[data-pid]")?.dataset.pid||S.openId);if(!pp)return;
     if(t.dataset.dellink)await updAct(pp,aid,a=>({...a,links:(a.links||[]).filter(l=>l.id!==xid)}),"Document verwijderd");
     else await updAct(pp,aid,a=>({...a,checklist:effChk(a).filter(c=>c.id!==xid)}),"Punt verwijderd");
     render();return}
@@ -1634,7 +1703,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.logtab){S.logTab=t.dataset.logtab;render();return}
   const p=proj(S.openId);
   if(t.dataset.movefrom){const mp=proj(t.dataset.movefrom);if(!mp)return;if(gateOpen(mp)){toast("Eerst afronden: "+gateOpen(mp).title);return}
-    const np=Math.min(5,mp.phase+1);t.disabled=true;
+    const np=Math.min(LAST,mp.phase+1);t.disabled=true;
     if(await save(mp.id,{acts:(mp.acts||[]).map(a=>a.trans&&a.phase===mp.phase&&!isClosed(a)?{...a,status:"afgerond",doneAt:todayStr()}:a),phase:np,phaseSince:nowISO(),...(mp.phase===0&&!mp.akkoord?{akkoord:todayStr()}:{})},`${mp.name}: fase ${PHASES[np].label} toegewezen`)){render();addLog(mp.id,"notitie",`Fase gewijzigd naar ${PHASES[np].long}.`)}else t.disabled=false;
     return}
   if(t.dataset.move&&p){
@@ -1693,12 +1762,12 @@ document.addEventListener("change",async e=>{
   if(t.dataset.done&&(t.dataset.proj||S.taskProj)){const tp=proj(t.dataset.proj||S.taskProj);if(!tp)return;
     const ta=(tp.acts||[]).find(x=>x.id===t.dataset.done);
     /* stappen met een eigen invulscherm (1.1 team) open je, in plaats van ze direct af te vinken */
-    if(t.checked&&ta&&/^1\.1 /.test(ta.title)&&!tp.teamSet){t.checked=false;$("#taskWrap")?.remove();S.taskProj=null;openProject(tp.id);S.selPhase=ta.phase;S.openAct=ta.id;render();toast("Kies het team en sla op, dan wordt 1.1 afgerond");return}
+    if(t.checked&&ta&&/^1\.1 /.test(ta.title)&&!tp.teamSet){t.checked=false;$("#taskWrap")?.remove();S.taskProj=null;if(S.openId){S.selPhase=ta.phase;S.openAct=ta.id}else S.inAct=ta.id;render();toast("Kies het team en sla op, dan wordt 1.1 afgerond");return}
     t.disabled=true;
     const st=t.checked?"afgerond":"open";
     if(await saveActs(tp,(tp.acts||[]).map(a=>a.id===t.dataset.done?{...a,status:st,doneAt:st==="afgerond"?todayStr():""}:a),t.checked?"Taak afgerond":"Taak heropend")){S.selPhase=null;render()}else t.disabled=false;
     return}
-  if(t.dataset.chk){const [aid,cid]=t.dataset.chk.split("|"),pp=proj(S.openId);if(!pp)return;
+  if(t.dataset.chk){const [aid,cid]=t.dataset.chk.split("|"),pp=proj(t.closest("[data-pid]")?.dataset.pid||S.openId);if(!pp)return;
     await updAct(pp,aid,a=>({...a,checklist:effChk(a).map(c=>c.id===cid?{...c,done:t.checked,by:S.me,at:nowISO()}:c)}));render();return}
   const p=proj(S.openId);
   if(t.dataset.af&&p){
@@ -1724,13 +1793,13 @@ document.addEventListener("submit",async e=>{
   if(e.target.dataset.reply){const [pid,aid,cid]=e.target.dataset.reply.split("|"),pp=proj(pid),v=e.target.elements.namedItem("c").value.trim();if(!pp||!v)return;const m=mentionsIn(v);
     await updAct(pp,aid,a=>({...a,comments:[...(a.comments||[]).map(c=>c.id===cid?{...c,seen:[...(c.seen||[]),S.me]}:c),{id:newId(),author:S.me,text:v,at:nowISO(),mentions:m,seen:[]}]}),m.length?"Reactie geplaatst, "+m.join(", ")+" krijgt een melding":"Reactie geplaatst");
     S.replyKey=null;S.replyDraft=null;render();return}
-  const p=proj(S.openId);if(!p)return;
+  const p=proj(e.target.closest("[data-pid]")?.dataset.pid||S.openId);if(!p)return;
   if(e.target.dataset.form){const fm=e.target,f={t:fm.elements.namedItem("t"),l:fm.elements.namedItem("l"),u:fm.elements.namedItem("u"),c:fm.elements.namedItem("c")},aid=fm.dataset.aid,kind=fm.dataset.form;
     if(kind==="start"){await save(p.id,{startUitv:fm.elements.namedItem("d").value,realWeken:fm.elements.namedItem("r").value},"Planning uitvoering vastgelegd");render();return}
     if(kind==="team"){const f={};["engineer","detail","wvb","uitv","drafter","contractor"].forEach(k=>f[k]=(fm.elements.namedItem(k).value||"").trim());
       const a=(p.acts||[]).find(x=>x.id===aid);
       await save(p.id,{...f,teamSet:true,acts:(p.acts||[]).map(x=>x.id===aid?{...x,status:"afgerond",doneAt:todayStr(),checklist:effChk(x).map(c=>({...c,done:true}))}:x)},"Projectteam opgeslagen, 1.1 afgerond");
-      S.openAct=null;render();return}
+      S.openAct=null;S.inAct=null;render();return}
     if(kind==="real"){await save(p.id,{realWeken:fm.elements.namedItem("r").value},"Doorlooptijd realisatie opgeslagen");render();return}
     if(kind==="lev"){const w=+fm.elements.namedItem("w").value||0;await updAct(p,aid,a=>({...a,levertijd:w}),"Levertijd opgeslagen");render();return}
     if(kind==="tool"){const a=(p.acts||[]).find(x=>x.id===aid);if(!a)return;let u=fm.elements.namedItem("tu").value.trim();const l=fm.elements.namedItem("tl").value.trim();
