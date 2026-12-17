@@ -625,6 +625,100 @@ table.wl td.num{text-align:right}
 a.btn{text-decoration:none;display:inline-block}
 .toollink{font-size:11.5px;color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
 .toollink:hover{text-decoration:underline}
+/* ================= uitstraling v2 (één stijl voor het hele systeem) ================= */
+:root{--bg:#f2f5f8;--line:#dde5ec;--sunk:#edf2f6;--radius:12px;--shadow:0 1px 2px rgba(11,42,74,.05),0 6px 20px rgba(11,42,74,.06);--warn:#c27a00;--warn-soft:#fff3dd}
+html{background:var(--bg)}
+body{min-height:100vh;background:radial-gradient(1200px 300px at 50% -120px,#dbe9f4 0%,rgba(219,233,244,0) 70%) no-repeat,var(--bg)}
+.login-box a{color:var(--accent);font-weight:600}
+.wrap{max-width:1500px}
+/* kopbalk */
+header.top{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 65%,#1b5a8c 100%);border:0;border-radius:14px;padding:10px 16px;box-shadow:0 8px 24px rgba(11,42,74,.18)}
+header.top h1{font:600 20px var(--f-display);letter-spacing:.01em}
+header.top .brand{color:#8fd3f0}
+header.top .btn{border-radius:999px;padding:6px 14px}
+header.top .asWho{color:#a9cfe6}
+header.top .asWho select{border-radius:999px;background:rgba(255,255,255,.08);color:#fff;padding:5px 10px}
+header.top .asWho select option{color:var(--fg)}
+.aschip{border-radius:999px}
+/* menu */
+.layout{grid-template-columns:220px minmax(0,1fr);gap:16px}
+.side{border:0;border-radius:14px;padding:10px;gap:2px}
+.side button{padding:10px 12px;border-radius:10px;border-left:0;color:var(--fg);gap:10px}
+.side button > span:first-child{display:flex;align-items:center;gap:10px}
+.side svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side button:hover{background:var(--sunk)}
+.side button[aria-current="page"]{background:var(--navy);color:#fff;font-weight:600}
+.side button[aria-current="page"] svg{stroke:#8fd3f0}
+.side button[aria-current="page"] .badge{background:var(--sky);color:var(--navy)}
+.badge{border-radius:999px;min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+/* koppen en knoppen */
+.sectionhead h2{font:600 24px var(--f-display);letter-spacing:.005em}
+.btn{border-radius:9px;padding:6px 12px;font-weight:500;background:var(--surface)}
+.btn.primary{box-shadow:0 2px 6px rgba(11,42,74,.2)}
+.btn.ghost{background:transparent}
+input,select,textarea{border-radius:9px!important}
+.tools input[type=search],.tools select{height:36px;border:1px solid var(--line);background:var(--surface);padding:0 12px;box-shadow:0 1px 2px rgba(11,42,74,.04)}
+.seg{border-radius:10px;padding:3px;background:var(--sunk);border:0;gap:2px}
+.seg button{border-radius:8px;background:transparent;padding:5px 12px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--navy);box-shadow:0 1px 3px rgba(11,42,74,.15)}
+.panelbox{border:0;border-radius:14px;padding:14px 16px}
+.pill{border-radius:999px;font-weight:600;letter-spacing:.04em}
+/* fasetegels boven alle projecten */
+.phasebar{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.phasebar button{border:0;border-radius:12px;border-left:4px solid var(--line);padding:10px 14px;box-shadow:var(--shadow)}
+.phasebar button:nth-child(1){border-left-color:#8fd3f0}.phasebar button:nth-child(2){border-left-color:#36b0e2}.phasebar button:nth-child(3){border-left-color:#1590c9}.phasebar button:nth-child(4){border-left-color:#1b5a8c}.phasebar button:nth-child(5){border-left-color:var(--navy)}
+.phasebar button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy)}
+.phasebar button[aria-pressed="true"] .n,.phasebar button[aria-pressed="true"] .l{color:#fff}
+.phasebar .n{font-size:24px}
+/* bord */
+.board{gap:12px;grid-template-columns:repeat(var(--cols,5),minmax(180px,1fr))}
+.col{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;padding:10px}
+.card{border:0;border-left:4px solid var(--st,var(--line));border-radius:10px;box-shadow:0 1px 2px rgba(11,42,74,.06),0 3px 10px rgba(11,42,74,.05);padding:10px 12px}
+.card:hover{box-shadow:0 4px 16px rgba(11,42,74,.12);transform:translateY(-1px)}
+/* tabellen */
+.tablewrap,.ibox,.acts-wrap{border:0!important;border-radius:14px!important;box-shadow:var(--shadow);overflow:hidden;background:var(--surface)}
+th,.ib-head{background:#f6f9fb!important;color:var(--muted);font-size:11px;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid #edf2f6}
+tbody tr.click:hover td{background:#f6fafd}
+td.num,.tr-due,.acts td:nth-child(4){white-space:nowrap}
+/* activiteitenbak en projectenoverzicht: rustige rijen met een kleurstreep en een datumlabel */
+.ib-group+.ib-group{border-top:1px solid #edf2f6}
+.ib-head,.ib-row{padding:10px 14px}
+.ib-group .ib-row,.ib-group.urg-red .ib-row,.ib-group.urg-orange .ib-row,.ib-group:not(.urg-red):not(.urg-orange) .ib-row{background:var(--surface);border-left:4px solid transparent}
+.ib-group.urg-red .ib-row{border-left-color:var(--bad)}
+.ib-group.urg-orange .ib-row{border-left-color:var(--warn)}
+.ib-group .ib-row:hover,.ib-group.urg-red .ib-row:hover,.ib-group.urg-orange .ib-row:hover{background:#f6fafd}
+.ib-group.open .ib-row,.ib-group.urg-red.open .ib-row,.ib-group.urg-orange.open .ib-row{background:#f1f7fb}
+.ib-row .dl{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px}
+.urg-red .ib-row .dl{background:var(--bad-soft);color:var(--bad)}
+.urg-orange .ib-row .dl{background:var(--warn-soft);color:#9a5d00}
+.ib-body{background:#fafcfd}
+.taskrow{border-bottom:1px solid #eef3f7}
+.taskrow:hover{background:#f3f8fc}
+.chev{color:var(--sky)}
+/* projectpagina */
+.ptrack{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.ptrack .seg{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);margin-right:-8px;padding:8px 20px 8px 22px;background:#e6eff6;border-radius:0!important}
+.ptrack .seg:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:14px;border-radius:10px 0 0 10px!important}
+.ptrack .seg.done{background:#cfe7f5}
+.ptrack .seg.cur{background:var(--navy);color:#fff}
+.ptrack .seg.cur .c,.ptrack .seg.cur .d{color:#a9cfe6}
+.ptrack .seg.sel:not(.cur){box-shadow:inset 0 -3px 0 var(--sky)}
+.acts td{vertical-align:middle;padding-top:9px;padding-bottom:9px}
+.acts select{border:1px solid var(--line);background:var(--surface);height:32px}
+.st-sel{border-radius:999px!important;font-weight:600;padding:0 10px}
+.gate{border-radius:10px}
+tr.actdetail > td{background:#f7fafc;padding:14px 16px}
+.ad-col{background:var(--surface);border-radius:10px;padding:12px;box-shadow:0 1px 2px rgba(11,42,74,.05)}
+.ad h3{text-align:left}
+.ad .small{text-align:left}
+.ad .chk{text-align:left;justify-content:flex-start}
+/* inlogscherm */
+.login-box{border:0;border-top:0;border-radius:16px;padding:28px;box-shadow:0 12px 40px rgba(11,42,74,.12);position:relative;overflow:hidden}
+.login-box::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--navy),var(--sky))}
+.login-box .btn.primary{height:40px;border-radius:10px}
+/* modals */
+.modal{border-radius:16px!important;box-shadow:0 20px 60px rgba(11,42,74,.25)!important}
 </style>
 </head>
 <body>
@@ -946,14 +1040,19 @@ const canDo=(p,a)=>isMine(a,p)&&(isAdmin()||!(a.all&&waitsOn(p,a)));
 function myTasks(p){return actsOf(p,p.phase).filter(a=>!isClosed(a)&&isMine(a,p))}
 function involved(p){if(isAdmin())return true;const me=S.me.toLowerCase();
   return [p.owner,p.engineer,p.detail,p.drafter,p.contractor,p.am,p.wvb,p.uitv,p.planner].some(x=>x&&x.toLowerCase()===me)||(p.acts||[]).some(a=>isMine(a,p))}
+/* wacht deze stap (of een eerdere stap) op een externe partij? dan hoort hij niet in de activiteitenbak */
+function extWait(p,a){if(isClosed(a))return false;if(a.ext)return true;if(!a.seq&&!a.all&&!a.trans)return false;const l=actsOf(p,a.phase),i=l.findIndex(x=>x.id===a.id);return l.slice(0,i).some(x=>x.ext&&!isClosed(x))}
 function inboxRows(){
-  const rows=[];S.projects.filter(p=>p.phase<LAST||isAdmin()).forEach(p=>myTasks(p).forEach(a=>{const w=waitsOn(p,a);if(a.trans&&w)return;rows.push({p,a,w})}));
+  /* stappen van een externe partij (accountmanager, klant, aannemer) en alles wat daarop wacht horen niet in de bak:
+     je wacht dan op iemand anders, bv. op de getekende offerte (melding in AFAS) */
+  const rows=[];S.projects.filter(p=>p.phase<LAST||isAdmin()).forEach(p=>myTasks(p).forEach(a=>{const w=waitsOn(p,a);if(a.trans&&w)return;if(extWait(p,a))return;rows.push({p,a,w})}));
   rows.sort((x,y)=>(!!x.w-!!y.w)||(effDue(x.p,x.a)||"9999").localeCompare(effDue(y.p,y.a)||"9999"));
   return rows;
 }
 function navHTML(){
   const n=inboxRows().filter(r=>!r.w).length+myMentions().length;
-  const item=(k,l,c)=>`<button type="button" data-section="${k}" aria-current="${S.section===k&&!S.openId?"page":"false"}"><span>${l}</span>${c!=null?`<span class="badge">${c}</span>`:""}</button>`;
+  const IC={inbox:'<path d="M4 13l2.5-7h11L20 13v5H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',mine:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',all:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="14" rx="1.5"/>',dash:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>'};
+  const item=(k,l,c)=>`<button type="button" data-section="${k}" aria-current="${S.section===k&&!S.openId?"page":"false"}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</span>${c!=null?`<span class="badge">${c}</span>`:""}</button>`;
   return `<nav class="side" aria-label="Menu">${item("inbox","Activiteitenbak",n)}${item("mine","Projectenoverzicht",S.projects.filter(involved).length)}${item("all","Alle projecten",S.projects.length)}${canSeeDash()?item("dash","Dashboard",null):""}</nav>`;
 }
 function inboxHTML(){
@@ -982,7 +1081,7 @@ function inboxHTML(){
         <span class="num ${late?"late":""}">${g.next?fmtDate(g.next):"—"}${dl!=null&&dl<=4?`<span class="dl">${dl<0?Math.abs(dl)+" dg te laat":dl===0?"vandaag":dl===1?"morgen":"nog "+dl+" dg"}</span>`:""}</span>
         <span>${g.ready?`<span class="badge">${g.ready}</span> te doen`:""}${g.rows.length>g.ready?`<span class="small">${g.ready?" · ":""}${g.rows.length-g.ready} wacht</span>`:""}</span>
       </button>
-      ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
+      ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)&&!extWait(p,a)&&!(a.trans&&waitsOn(p,a))).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
         <span class="tr-title">${esc(a.title)}${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")}
@@ -1077,9 +1176,9 @@ function listHTML(list){
   const k=S.sortKey,dir=S.sortDir;
   const val=p=>k==="phase"?p.phase:k==="status"?Object.keys(STATUSES).indexOf(p.status):(p[k]||"￿").toString().toLowerCase();
   list=[...list].sort((a,b)=>{const x=val(a),y=val(b);return(x<y?-1:x>y?1:0)*dir});
-  const cols=[["nr","Nr."],["name","Project"],["client","Klant"],["power","Batterij"],["owner","Projectleider"],["phase","Fase"],["status","Status"],["due","Oplevering"]];
+  const cols=[["nr","Nr."],["name","Project"],["client","Klant"],["loc","Adres"],["owner","Projectleider"],["phase","Fase"],["status","Status"],["due","Oplevering"]];
   return `<div class="tablewrap"><table><thead><tr>${cols.map(([c,l])=>`<th><button type="button" data-sort="${c}">${l}${k===c?(dir>0?" ↑":" ↓"):""}</button></th>`).join("")}</tr></thead><tbody>${list.map(p=>{const st=STATUSES[p.status],pr=phaseProg(p,p.phase);return `<tr class="click" data-open="${esc(p.id)}" tabindex="0">
-    <td class="mono">${esc(p.nr||"—")}</td><td><strong>${esc(p.name)}</strong>${p.loc?`<div class="small">${esc(p.loc)}</div>`:""}</td><td>${esc(p.client)}</td><td>${esc(p.power)}</td><td>${esc(p.owner)}</td>
+    <td class="mono">${esc(p.nr||"—")}</td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.client)}</td><td>${esc(p.loc)}</td><td>${esc(p.owner)}</td>
     <td><div class="phasedots">${PHASES.map(ph=>`<i class="${ph.id<=p.phase?"on":""}"></i>`).join("")}</div><div class="small">${esc(PHASES[p.phase].label)}${pr.total?` · ${pr.done}/${pr.total}`:""}</div></td>
     <td><span class="pill ${st.cls}">${st.label}</span></td><td class="num ${isLate(p)?"late":""}">${fmtDate(p.due)}</td></tr>`}).join("")}</tbody></table></div>`;
 }
@@ -1229,7 +1328,7 @@ function dashHTML(p){
         <header><h2>${esc(PHASES[sel].long)}</h2>${sel!==p.phase?`<span class="tag">${sel<p.phase?"afgeronde fase":"komende fase"}</span>`:""}<span class="spacer"></span>
           <select id="actFilter" aria-label="Filter op status"><option value="">Alle statussen</option>${Object.entries(ACT_ST).map(([k,v])=>`<option value="${k}" ${S.actFilter===k?"selected":""}>${v}</option>`).join("")}</select></header>
         ${gate}
-        <div class="acts-wrap"><table class="acts"><colgroup><col style="width:112px"><col><col style="width:184px"><col style="width:96px"><col style="width:30px"></colgroup><thead><tr><th>Status</th><th>Activiteit</th><th>Behandelaar</th><th>Deadline</th><th></th></tr></thead>
+        <div class="acts-wrap"><table class="acts"><colgroup><col style="width:112px"><col><col style="width:184px"><col style="width:108px"><col style="width:30px"></colgroup><thead><tr><th>Status</th><th>Activiteit</th><th>Behandelaar</th><th>Deadline</th><th></th></tr></thead>
           <tbody>${actRows||`<tr><td colspan="5" class="small">Geen activiteiten${S.actFilter?" met deze status":" in deze fase"}.</td></tr>`}</tbody></table></div>
         ${missingStd(p,sel)&&canEditHead()?`<div class="gate"><span>Deze fase wijkt af van de standaardwerkwijze.</span><button class="btn" type="button" data-act="syncStd">Standaardstappen bijwerken</button></div>`:""}
         <form class="addact" id="addAct" ${canEditHead()?"":"hidden"}><input class="grow" id="naTitle" placeholder="Activiteit toevoegen aan ${esc(PHASES[sel].label)}" aria-label="Nieuwe activiteit"><select id="naRole" aria-label="Rol">${ROLES.map(r=>`<option>${r}</option>`).join("")}</select><button class="btn" type="submit">Toevoegen</button></form>
