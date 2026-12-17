@@ -1,6 +1,6 @@
 -- Database voor het projectmanagement systeem (/projecten/).
 -- Staat nu in het Supabase-project mhvooofmvijbumkokaoe (gedeeld, eigen pb_-tabellen). Opnieuw opbouwen: dit hele bestand in de SQL-editor draaien,
--- daarna SB_URL en SB_KEY in projecten/index.html aanpassen.
+-- daarna SB_URL en SB_KEY in api/pb.js aanpassen.
 -- De site praat via api/pb.js met de database; die stuurt een servercode mee (sha256('pb:'+TEAM_DATA_KEY)).
 -- pb_auth accepteert de hash daarvan, of de hash van de site-toegangscode (zelfde als middleware.js). Tabellen zijn alleen via deze functies bereikbaar.
 
