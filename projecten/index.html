@@ -727,6 +727,8 @@ header.top > div:first-child{gap:12px}
 .planf .lbl{font-weight:600;font-size:13px}
 .planf input{height:32px;border:1px solid var(--line);padding:0 8px}
 .planf input[type=date]{min-width:150px}
+.ptrack .seg .t{white-space:normal;line-height:1.15}
+.phasebar .l{white-space:normal}
 </style>
 </head>
 <body>
@@ -747,7 +749,7 @@ async function rpc(fn,args){
 /* ---------- vaste structuur ---------- */
 const PHASES=[
   {id:0,label:"Intake",long:"Intake & aanvraag"},
-  {id:1,label:"Engineering & wvb",long:"Ontwerp, engineering & werkvoorbereiding"},
+  {id:1,label:"Engineering en werkvoorbereiding",long:"Ontwerp, engineering & werkvoorbereiding"},
   {id:2,label:"Realisatie",long:"Realisatie"},
   {id:3,label:"Oplevering",long:"Oplevering & inbedrijfname"},
   {id:4,label:"Afronding",long:"Afronding & nazorg"}
@@ -771,7 +773,7 @@ const TEMPLATE={
    ["0.10 Offerte opstellen","Engineer","s","accountmanager"],
    ["0.11 Offerte getekend door klant","Engineer","sg","klant"],
    ["0.12 Getekende offerte in projectmap","Engineer","sg"],
-   ["Doorzetten naar Engineering & wvb","Engineer","at"]],
+   ["Doorzetten naar Engineering en werkvoorbereiding","Engineer","at"]],
   1:[["1.1 Projectteam samenstellen","Projectleider",""],
    ["1.2 Overdrachtsmoment","Projectleider","s"],
    ["1.3 Kennismaking met klant","Projectleider","s"],
@@ -817,7 +819,7 @@ const newActId=()=>"a"+Math.random().toString(36).slice(2,10);
 /* s = wacht op vorige stap, g = voorwaarde voor volgende fase, a = wacht op alle vorige stappen van de fase */
 const flagsOf=f=>({seq:(f||"").includes("s"),gate:(f||"").includes("g"),all:(f||"").includes("a"),trans:(f||"").includes("t")});
 function templateActs(){const out=[];for(const ph in TEMPLATE)TEMPLATE[ph].forEach(([t,r,f,x])=>out.push({id:newActId(),phase:+ph,title:t,role:r,ext:x||"",owner:"",status:"open",doneAt:"",...flagsOf(f)}));return out}
-const ALIASES={};
+const ALIASES={"doorzetten naar engineering & wvb":"doorzetten naar engineering en werkvoorbereiding"};
 /* oude standaardstappen die niet meer in de werkwijze zitten: weg bij bijwerken zolang ze onaangeroerd zijn */
 const RETIRED=[];
 const normT=t=>{t=(t||"").toLowerCase();return ALIASES[t]||t};
@@ -895,7 +897,7 @@ const DUE_DAYS={"0.1 aanvraag registreren":1,
   "1.14 ontwerp vrijgeven":47,
   "1.15 sat-formulier voorbereiden (alleen eos)":50,
   "1.16 uitvoeringspakket aannemer":52,
-  "doorzetten naar engineering & wvb":14,
+  "doorzetten naar engineering en werkvoorbereiding":14,
   "doorzetten naar realisatie":56};
 /* valt een standaarddeadline in het weekend, dan wordt het de vrijdag ervoor */
 function workday(d){if(!d)return d;const w=new Date(d+"T12:00:00").getDay();return w===6?addDays(d,-1):w===0?addDays(d,-2):d}
@@ -1252,7 +1254,7 @@ function planHTML(p){
   return `<div class="plan">
     ${step("Intake ("+INTAKE_WEKEN+" wk)",ie?fmtDate(ie):"","gereed vóór",intakeLate?"warn":p.phase>0?"done":"")}
     ${step("Akkoord klant",p.akkoord?fmtDate(p.akkoord):"",p.akkoord?"":"nog niet; prognose "+fmtDate(akkoordDate(p)),p.akkoord?"done":"")}
-    ${step("Engineering & wvb",st?fmtDate(st):"","gereed vóór start uitvoering",tg?"bad":p.phase>1?"done":"")}
+    ${step("Engineering en werkvoorbereiding",st?fmtDate(st):"","gereed vóór start uitvoering",tg?"bad":p.phase>1?"done":"")}
     ${step("Start uitvoering",st?fmtDate(st):"",p.startUitv?"vastgelegd bij 1.3":p.due?"teruggerekend van gewenste oplevering":"standaard "+VOORBEREIDING_WEKEN+" wk na akkoord",tg?"bad":"")}
     ${step("Realisatie",realW(p)+" wk",p.realWeken?"opgegeven":"standaard","")}
     ${step("Gewenste oplevering",p.due?fmtDate(p.due):"",tg?"vroegst haalbaar "+fmtDate(earliestDelivery(p)):"",tg?"bad":"")}
@@ -1329,7 +1331,7 @@ function dashHTML(p){
       <span class="c">${ph.id<p.phase?"✓ klaar":pr.total?pr.done+"/"+pr.total:""}</span>
       <span class="d ${late||bad?"late":""}">${pd.d?esc(pd.lbl)+" "+fmtDate(pd.d).slice(0,5):"&nbsp;"}</span></button>`}).join("");
   const team=[["PL","owner"],["ENG","engineer"],["EMS","detail"],["WVB","wvb"],["WV","uitv"],["TK","drafter"],["AN","contractor"]].filter(([,k])=>p[k]).map(([a,k])=>`<span title="${esc(HEAD.find(h=>h[0]===k)[1])}"><b>${a}</b> ${esc(p[k])}</span>`).join("");
-  const warn=[intakeLate?`Intake loopt langer dan ${INTAKE_WEKEN} weken`:"",expLate(p)&&!tooEarly?`Verwachte oplevering ${fmtDate(expectedEnd(p))} ligt na de gewenste oplevering ${fmtDate(p.due)}`:"",tooEarly?`Planning te krap: minder dan ${MIN_VOORB_WEKEN} weken voor engineering & wvb. Vroegst haalbare oplevering ${fmtDate(earliestDelivery(p))}`:""].filter(Boolean);
+  const warn=[intakeLate?`Intake loopt langer dan ${INTAKE_WEKEN} weken`:"",expLate(p)&&!tooEarly?`Verwachte oplevering ${fmtDate(expectedEnd(p))} ligt na de gewenste oplevering ${fmtDate(p.due)}`:"",tooEarly?`Planning te krap: minder dan ${MIN_VOORB_WEKEN} weken voor engineering en werkvoorbereiding. Vroegst haalbare oplevering ${fmtDate(earliestDelivery(p))}`:""].filter(Boolean);
   let acts=actsOf(p,sel);if(S.actFilter)acts=acts.filter(a=>a.status===S.actFilter);
   const actRows=acts.map(a=>{const w=waitsOn(p,a),edd=effDue(p,a),late=edd&&edd<t&&!isClosed(a),std=!a.due;return `<tr data-aid="${a.id}" class="${a.status==="afgerond"?"is-done":""} ${a.status==="nvt"?"is-nvt":""}">
     <td>${canDo(p,a)?`<select class="st-sel st-${a.status}" data-af="status" aria-label="Status" ${a.doneAt?`title="Afgerond op ${fmtDate(a.doneAt)}"`:""}>${Object.entries(ACT_ST).map(([k,v])=>`<option value="${k}" ${a.status===k?"selected":""}>${v}</option>`).join("")}</select>`
