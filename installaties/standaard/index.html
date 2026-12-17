@@ -142,14 +142,10 @@
   <div id="pKop"><h3><a href="../../" style="color:#1b4f8a;text-decoration:none" title="Hoofdmenu">&lsaquo; menu</a> &nbsp;iwell Containerized</h3><button class="pKnop" id="pDicht" title="Paneel sluiten">&times;</button></div>
   <div class="pSub" id="varSub">Standaardopstelling voor de PGS 37-1-analyse</div>
   <details open><summary>Variant</summary>
-    <div class="knopGrid" id="varKnoppen">
-      <button data-var="1" title="1 CS EOS + PCS + 1 container">1 · 1 container</button>
-      <button data-var="2" title="1 CS EOS + PCS + 2 containers">2 · 2 containers</button>
-      <button disabled title="Volgt">5 MW</button>
-      <button disabled title="Volgt">7,5 MW</button>
-      <button disabled title="Volgt">10 MW</button>
-    </div>
-    <div class="pInfo">Lineage en Bol staan bij de voorbeeldprojecten.</div>
+    <div class="knopGrid" id="varKnoppen"><button data-var="1.25">1,25 MW</button><button data-var="2.5">2,5 MW</button><button data-var="5">5 MW</button><button data-var="7.5">7,5 MW</button><button data-var="10">10 MW</button><button data-var="20">20 MW</button></div>
+    <label title="FUSE kast O&amp;K OFK252082 langs het hek, naast de EMS-kasten">FUSE kast erbij <input type="checkbox" id="tFuse"></label>
+    <button id="t2D" class="pBreed" style="border-color:#1b4f8a;color:#1b4f8a">2D-tekening maken</button>
+    <div class="pInfo">Standaard: EMS-kast iwell en EMS-kast Fudura langs het hek. Lineage en Bol staan bij de voorbeeldprojecten.</div>
   </details>
   <details open><summary>Bekijken</summary>
     <div class="knopGrid"><button data-v="0">overzicht</button><button data-v="b">bovenaanzicht</button><button data-v="c">containers</button><button data-v="1">CS EOS</button><button data-v="j">ladderbaan</button><button data-v="v">DC-kabels</button></div>
@@ -671,17 +667,21 @@ function batContainer(cx, cz, label, mir){
   // deurenwand met 5 panelen aan de andere lange zijde (met sticker en greep, naar foto)
   for(let k = 0; k < 5; k++){
     const dxk = cx - 24 + k*12;
-    mesh(new THREE.BoxGeometry(11.0, 25.0, 0.2), matWhiteDoor, dxk, 14.6, cz - 12.05);
-    // 2 verticale sluitstangen per deur met geleiders en hendel (containerdeur, naar productfoto)
+    // elke deur draait om zijn scharnier (linkerrand), opent naar buiten
+    const hx = dxk - 5.5, hz = cz - 12.05, piv = new THREE.Group(); piv.position.set(hx, 0, hz); cGroup.add(piv);
+    meshTarget = piv;
+    mesh(new THREE.BoxGeometry(11.0, 25.0, 0.2), matWhiteDoor, dxk - hx, 14.6, 0);
     for(const sx of [-3.8, 3.8]){
-      const st = mesh(new THREE.CylinderGeometry(0.17, 0.17, 25.6, 8), matSteel, dxk + sx, 14.6, cz - 12.4);
-      for(const gy of [3.2, 9.5, 19.5, 26.0]) mesh(new THREE.BoxGeometry(0.9, 0.5, 0.35), matSteel, dxk + sx, gy, cz - 12.3);
-      mesh(new THREE.BoxGeometry(0.25, 0.25, 2.2), matSteel, dxk + sx + 0.9*Math.sign(sx), 12.2, cz - 12.55).rotation.y = 0.9*Math.sign(sx);
+      mesh(new THREE.CylinderGeometry(0.17, 0.17, 25.6, 8), matSteel, dxk + sx - hx, 14.6, -0.35);
+      for(const gy of [3.2, 9.5, 19.5, 26.0]) mesh(new THREE.BoxGeometry(0.9, 0.5, 0.35), matSteel, dxk + sx - hx, gy, -0.25);
+      mesh(new THREE.BoxGeometry(0.25, 0.25, 2.2), matSteel, dxk + sx + 0.9*Math.sign(sx) - hx, 12.2, -0.5).rotation.y = 0.9*Math.sign(sx);
     }
-    const lg = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.4), logoRept); lg.position.set(dxk, 22.0, cz - 12.17); lg.rotation.y = Math.PI; if(mir) lg.scale.x = -1; (meshTarget || scene).add(lg);
-    if(k === 0){ mesh(new THREE.BoxGeometry(2.6, 2.6, 0.12), matGrey, dxk - 1.2, 22.4, cz - 12.2); mesh(new THREE.BoxGeometry(2.0, 2.0, 0.14), matLouvre, dxk - 1.2, 22.4, cz - 12.22); }   // luchtuitlaat
-    if(k === 4){ mesh(new THREE.BoxGeometry(3.0, 2.8, 0.12), matGrey, dxk + 0.6, 5.2, cz - 12.2); mesh(new THREE.BoxGeometry(2.4, 2.2, 0.14), matLouvre, dxk + 0.6, 5.2, cz - 12.22); }    // luchtinlaat
-    mesh(new THREE.BoxGeometry(1.1, 1.3, 0.06), matYellow, dxk + 1.8, 17.0, cz - 12.18);
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.4), logoRept); lg.position.set(dxk - hx, 22.0, -0.12); lg.rotation.y = Math.PI; if(mir) lg.scale.x = -1; piv.add(lg);
+    if(k === 0){ mesh(new THREE.BoxGeometry(2.6, 2.6, 0.12), matGrey, dxk - 1.2 - hx, 22.4, -0.15); mesh(new THREE.BoxGeometry(2.0, 2.0, 0.14), matLouvre, dxk - 1.2 - hx, 22.4, -0.17); }
+    if(k === 4){ mesh(new THREE.BoxGeometry(3.0, 2.8, 0.12), matGrey, dxk + 0.6 - hx, 5.2, -0.15); mesh(new THREE.BoxGeometry(2.4, 2.2, 0.14), matLouvre, dxk + 0.6 - hx, 5.2, -0.17); }
+    mesh(new THREE.BoxGeometry(1.1, 1.3, 0.06), matYellow, dxk + 1.8 - hx, 17.0, -0.13);
+    meshTarget = cGroup;
+    registerDoor(piv, 1.75, 0);
     if(k < 4) mesh(new THREE.BoxGeometry(0.14, 25.0, 0.24), matDark, cx - 18 + k*12, 14.6, cz - 12.07);
   }
   for(const ex of [-29.6, 29.6]){
@@ -1040,11 +1040,16 @@ const hekH = 25;
   }
 
 // ============ STANDAARDOPSTELLING iwell Containerized (maten in meters, overgenomen van Getec) ============
-const VARS = {1: {nBC: 1, t: 'Variant 1 · 1 CS EOS + PCS + 1 container', mw: '2,5 MW / 5 MWh'}, 2: {nBC: 2, t: 'Variant 2 · 1 CS EOS + PCS + 2 containers', mw: '2,5 MW / 10 MWh'}};
-const VAR = +(new URLSearchParams(location.search).get('v')) in VARS ? +(new URLSearchParams(location.search).get('v')) : 1;
-const NBC = VARS[VAR].nBC;
+const VARS = {
+  '1.25': {N: 1, nBC: 1, pcs: 'APS1250'}, '2.5': {N: 1, nBC: 2, pcs: 'APS2500'}, '5': {N: 2, nBC: 2, pcs: 'APS2500'},
+  '7.5': {N: 3, nBC: 2, pcs: 'APS2500'}, '10': {N: 4, nBC: 2, pcs: 'APS2500'}, '20': {N: 8, nBC: 2, pcs: 'APS2500'}
+};
+const VAR = (() => { const v = new URLSearchParams(location.search).get('v'); return v in VARS ? v : '2.5'; })();
+const NBC = VARS[VAR].nBC, NRIJ = VARS[VAR].N;
+const VTXT = (() => { const c = VARS[VAR], n = c.N*c.nBC, mw = (c.N*(c.nBC === 1 ? 1.25 : 2.5)).toLocaleString('nl-NL'), mwh = 5*n;
+  return mw + ' MW / ' + mwh + ' MWh · ' + c.N + ' × CS EOS + PCS ' + c.pcs + ' · ' + n + ' × REPT 5 MWh' + (c.N > 1 ? ' · rijen in clusters van 2 (achterkanten tegen elkaar)' : ''); })();
 const P = {
-  N: 1,                    // aantal rijen
+  N: NRIJ,                 // aantal rijen
   bcL: 6.06, bcB: 2.44,    // container
   pcsL: 1.98, pcsB: 1.26,  // PCS (L langs de rij)
   csL: 2.87, csB: 2.34,    // CS EOS Alfen Diabolo 40H (L langs de rij, deuren op de korte zijden)
@@ -1082,7 +1087,8 @@ const yBC1 = staart + P.gKoelKop, yBC2 = yBC1 + P.bcL;
 const yPiv = yBC1 - P.gKoelKop/2;                // spiegelas tussen rij A en rij B
 const yCS1 = yBC2 + P.gBcCs, yCS2 = yCS1 + P.csB;
 const yPC1 = yCS1 + (P.csB - P.pcsB)/2, yPC2 = yPC1 + P.pcsB;
-const HT = yPC2 + P.gPcsHek;
+const KAST_STROOK = 1.0;                         // strook langs het hek voor EMS-kasten (iwell + Fudura) en de FUSE kast
+const HT = yPC2 + P.gPcsHek + KAST_STROOK;
 
 const rows = [];
 for(let i = 0; i < P.N; i++){
@@ -1134,6 +1140,43 @@ for(const r of rows) inRij(r, [scene], () => {
   buildPCS(X((r.pcs.y1+r.pcs.y2)/2), Z((r.pcs.x1+r.pcs.x2)/2));
   placeCS(r.cs, false);
 });
+
+// ============ KASTEN LANGS HET HEK: EMS iwell, EMS Fudura, FUSE kast (optioneel) ============
+// deuren naar binnen (richting PCS), vrije ruimte deelt de 2,0 m servicezijde van de PCS
+const KASTEN = [
+  {id: 'emsI', naam: 'EMS-kast iwell', sub: 'aanname 800 × 2000 × 600', b: 0.80, h: 2.00, d: 0.60, sok: 0.10, kl: 0xd9dad4},
+  {id: 'emsF', naam: 'EMS-kast Fudura', sub: 'KVSP1-413/SVD 785 × 1364 × 472', b: 0.785, h: 1.364, d: 0.472, sok: 0.30, kl: 0xd7d8d1},
+  {id: 'fuse', naam: 'FUSE kast', sub: 'O&K OFK252082 1400 × 1315 × 730', b: 1.40, h: 1.315, d: 0.73, sok: 0.22, kl: 0xd7d8d1}
+];
+const kastGroup = {}; const KAST_POS = {};
+(function(){
+  const matSok = new THREE.MeshStandardMaterial({color: 0x8d9296, roughness: 0.8});
+  const matNaad = new THREE.MeshStandardMaterial({color: 0x6f757a, roughness: 0.6});
+  let x = rows[0].pcs.x1;                              // langs het hek, vanaf de PCS
+  for(const k of KASTEN){
+    const g = new THREE.Group(); scene.add(g); kastGroup[k.id] = g;
+    const y2 = HT - 0.30, y1 = y2 - k.d, xa = x, xb = x + k.b;
+    KAST_POS[k.id] = {x1: xa, x2: xb, y1, y2};
+    const mat = new THREE.MeshStandardMaterial({color: k.kl, roughness: 0.55, metalness: 0.05});
+    const cx = X((y1 + y2)/2), cz = Z((xa + xb)/2);
+    const sok = new THREE.Mesh(new THREE.BoxGeometry(X(k.d) , 10*k.sok, Z(k.b)), matSok); sok.position.set(cx, 5*k.sok, cz); g.add(sok);
+    const kast = new THREE.Mesh(new THREE.BoxGeometry(X(k.d), 10*k.h, Z(k.b)), mat); kast.position.set(cx, 10*k.sok + 5*k.h, cz); g.add(kast);
+    // deur (opent naar buiten, scharnier aan de kant van de lage x), binnenkant donker zodat je ziet dat hij open is
+    const nd = k.id === 'fuse' ? 2 : 1, dw = (Z(k.b) - 0.4)/nd;
+    for(let i = 0; i < nd; i++){
+      const links = i === 0, hz = links ? Z(xa) + 0.2 : Z(xb) - 0.2, sgn = links ? 1 : -1;
+      const piv = new THREE.Group(); piv.position.set(X(y1) - 0.1, 10*k.sok + 5*k.h, hz); g.add(piv);
+      const deur = new THREE.Mesh(new THREE.BoxGeometry(0.2, 10*k.h - 0.4, dw), mat); deur.position.set(0, 0, sgn*dw/2); piv.add(deur);
+      const kruk = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 0.3), matNaad); kruk.position.set(-0.25, 0, sgn*(dw - 0.8)); piv.add(kruk);
+      registerDoor(piv, links ? -1.9 : 1.9, 0);
+    }
+    const binnen = new THREE.Mesh(new THREE.BoxGeometry(0.1, 10*k.h - 0.6, Z(k.b) - 0.6), matNaad); binnen.position.set(X(y1) + 0.05, 10*k.sok + 5*k.h, cz); g.add(binnen);
+    k.tagY = 10*(k.sok + k.h) + 4;
+    x = xb + 0.60;
+  }
+})();
+const fuseAan = new URLSearchParams(location.search).get('fuse') === '1';
+kastGroup.fuse.visible = fuseAan;
 
 // hek rondom met vluchtdeuren (zelfde indeling als de 2D-tekening)
 const hekGroup = new THREE.Group();
@@ -1375,6 +1418,13 @@ for(const r of rows) inRij(r, [annos], () => {
    tagSprite('CS EOS ' + n, X((yCS1+yCS2)/2), H + 31, Z((r.cs.x1+r.cs.x2)/2), 18, '#1b4f8a')].forEach(t => naamTags.push(t));
   if(r.bcB) naamTags.push(tagSprite('BC' + n + '.2', X((yBC1+yBC2)/2), 36, Z((r.bcB.x1+r.bcB.x2)/2), 16, '#1b4f8a'));
 });
+for(const k of KASTEN){
+  const p = KAST_POS[k.id], n0 = annos.children.length;
+  vrij(p.x1, p.x2, p.y1 - 1.0, p.y1, 0x5c6b75, 2, 0.5, k.naam + ' ');
+  const t = tagSprite(k.naam, X((p.y1 + p.y2)/2), k.tagY, Z((p.x1 + p.x2)/2), 14, k.id === 'fuse' ? '#8a4a12' : '#1b4f8a');
+  naamTags.push(t);
+  if(k.id === 'fuse'){ const deel = annos.children.slice(n0); deel.forEach(c => c.visible = fuseAan); kastGroup.fuse.userData.annos = deel; }
+}
 // maatlijn tussen twee punten op maaiveld, met afstand in meters
 const matDim = new THREE.LineBasicMaterial({color: 0x0b57d0, depthTest: false});
 // verticale maatlijn (hoogtes)
@@ -2197,6 +2247,82 @@ function stapFP(){
   camera.position.set(FP.pos.x, FP.oog, FP.pos.z);
   camera.lookAt(FP.pos.x - Math.sin(FP.yaw)*Math.cos(FP.pitch), FP.oog + Math.sin(FP.pitch), FP.pos.z - Math.cos(FP.yaw)*Math.cos(FP.pitch));
 }
+
+// ============ 2D-TEKENING (bovenaanzicht, maatvoering) — opent in een nieuw venster als SVG, af te drukken als PDF ============
+function tekening2D(){
+  const M = 2.0, pad = 70, sc = 1000/Math.max(W + 2*M, HT + 2*M);               // px per m
+  const Wd = (W + 2*M)*sc, Hd = (HT + 2*M)*sc;
+  const px = x => pad + (x + M)*sc, py = y => pad + (y + M)*sc;                // x langs de rijen → rechts, y dwars → omlaag
+  const f = v => (Math.round(v*100)/100).toFixed(2).replace('.', ',');
+  const flip = (r, o) => { if(!r || !r.flip) return o; const cx = 2*(r.x0 + blok/2), cy = 2*yPiv; return {x1: cx - o.x2, x2: cx - o.x1, y1: cy - o.y2, y2: cy - o.y1}; };
+  let g = '';
+  const rect = (o, fill, stroke, lbl, sub, dash, fs) => { g += `<rect x="${px(o.x1)}" y="${py(o.y1)}" width="${(o.x2 - o.x1)*sc}" height="${(o.y2 - o.y1)*sc}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"${dash ? ' stroke-dasharray="6 4"' : ''}/>`;
+    if(lbl){ const cx = px((o.x1 + o.x2)/2), cy = py((o.y1 + o.y2)/2), vert = (o.y2 - o.y1) > (o.x2 - o.x1);
+      g += `<text x="${cx}" y="${cy}" font-size="${fs || Math.min(13, Math.max(8, sc*0.42))}" text-anchor="middle" dominant-baseline="middle" fill="#1d2830" font-weight="600"${vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}>${lbl}</text>`;
+      if(sub) g += `<text x="${cx}" y="${cy + 13}" font-size="8" text-anchor="middle" fill="#5f6d76"${vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}>${sub}</text>`; } };
+  const maat = (x1, y1, x2, y2, txt, off) => {                                    // maatlijn in m-coördinaten, off = verschuiving loodrecht (px)
+    const hor = Math.abs(y2 - y1) < 1e-6, a = [px(x1), py(y1)], b = [px(x2), py(y2)];
+    if(hor){ a[1] += off; b[1] += off; } else { a[0] += off; b[0] += off; }
+    g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#1b4f8a" stroke-width="0.8" marker-start="url(#pl)" marker-end="url(#pl)"/>`;
+    const mx = (a[0] + b[0])/2, my = (a[1] + b[1])/2;
+    g += hor ? `<text x="${mx}" y="${my - 3}" font-size="9" text-anchor="middle" fill="#1b4f8a">${txt}</text>`
+             : `<text x="${mx - 3}" y="${my}" font-size="9" text-anchor="middle" fill="#1b4f8a" transform="rotate(-90 ${mx - 3} ${my})">${txt}</text>`; };
+  // PGS 4,5 m-zone rondom de containers
+  const bcs = []; rows.forEach(r => [r.bcA, r.bcB].filter(Boolean).forEach(o => bcs.push(flip(r, o))));
+  const ex = {x1: Math.min(...bcs.map(o => o.x1)), x2: Math.max(...bcs.map(o => o.x2)), y1: Math.min(...bcs.map(o => o.y1)), y2: Math.max(...bcs.map(o => o.y2))};
+  // hek
+  g += `<rect x="${px(0)}" y="${py(0)}" width="${W*sc}" height="${HT*sc}" fill="#f7f8f6" stroke="#4a5560" stroke-width="2.2" stroke-dasharray="10 3 2 3"/>`;
+  const deurM = []; deurM.push([deurX/10, 0, 'v'], [deurX/10, W, 'v'], [deurX2/10, 0, 'v'], [deurX2/10, W, 'v']); deurZ.forEach(z => { deurM.push([0, z/10, 'h'], [HT, z/10, 'h']); });
+  deurM.forEach(([y, x, o]) => { const hor = (y === 0 || y === HT) && o === 'h', w = 1.2*sc, t = 0.25*sc;
+    const bx = (x === 0 || x === W) && o === 'v' ? [px(x) - t/2, py(y) - w/2, t, w] : [px(x) - w/2, py(y) - t/2, w, t];
+    g += `<rect x="${bx[0]}" y="${bx[1]}" width="${bx[2]}" height="${bx[3]}" fill="#2f9e44"/><text x="${px(x) + (x === 0 ? -8 : x === W ? 8 : 0)}" y="${py(y) + (y === 0 ? -6 : y === HT ? 12 : 3)}" font-size="7.5" text-anchor="middle" fill="#2f9e44" font-weight="700">VD</text>`; });
+  // vrije ruimtes (licht) en componenten
+  rows.forEach(r => {
+    const n = r.i + 1;
+    [[r.bcA, 'BC' + n + '.1'], [r.bcB, 'BC' + n + '.2']].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); rect(q, '#e8eef5', '#1b4f8a', t, 'REPT 5 MWh 6,06 × 2,44'); });
+    rect(flip(r, r.pcs), '#eef3ea', '#3d6b2f', 'PCS ' + n, VARS[VAR].pcs);
+    rect(flip(r, r.cs), '#f5efe3', '#8a6a00', 'CS EOS ' + n, 'Alfen 40H');
+  });
+  KASTEN.forEach(k => { if(k.id === 'fuse' && !kastGroup.fuse.visible) return; const p = KAST_POS[k.id];
+    rect({x1: p.x1, x2: p.x2, y1: p.y1 - 1.0, y2: p.y1}, 'none', '#9aa6ad', '', '', true);
+    rect(p, '#eceee9', '#5c6b75', '', '');
+    const cx = px((p.x1 + p.x2)/2), cy = py(p.y1 - 0.5); g += `<text x="${cx}" y="${cy}" font-size="7.5" text-anchor="middle" dominant-baseline="middle" fill="#1d2830" font-weight="600" transform="rotate(-90 ${cx} ${cy})">${k.naam.replace('EMS-kast ', 'EMS ')}</text>`; });
+  rect({x1: ex.x1 - 4.5, x2: ex.x2 + 4.5, y1: ex.y1 - 4.5, y2: ex.y2 + 4.5}, 'none', '#d8322a', '', '', true);
+  g += `<text x="${px(ex.x1 - 4.5) + 4}" y="${py(ex.y1 - 4.5) - 4}" font-size="9" fill="#d8322a">PGS 37-1 M52: ≥ 4,50 m rondom de containers</text>`;
+  // hoofdmaten
+  maat(0, HT, W, HT, f(W) + ' m', 38); maat(W, 0, W, HT, f(HT) + ' m', 38);
+  const r0 = rows[0], rL = rows[P.N - 1];
+  maat(0, 0, r0.x0, 0, f(r0.x0), -14); maat(rL.x0 + blok, 0, W, 0, f(W - rL.x0 - blok), -14);
+  if(r0.bcB) maat(r0.bcA.x2, 0, r0.bcB.x1, 0, f(P.gBC), -14);
+  if(ND > 1) maat(r0.x0 + blok, 0, rows[2].x0, 0, f(P.gRij), -14);
+  const xm = px(0) - 14;
+  maat(0, 0, 0, ex.y1, f(ex.y1), -14); maat(0, yBC2, 0, yCS1, f(P.gBcCs), -14); maat(0, yCS2, 0, HT, f(HT - yCS2), -14);
+  if(P.N > 1) maat(0, yBC1 - P.gKoelKop, 0, yBC1, f(P.gKoelKop), -30);
+  maat(r0.pcs.x2, yPC1, r0.cs.x1, yPC1, f(r0.cs.x1 - r0.pcs.x2), -8);
+  // titelblok
+  const c = VARS[VAR], nB = c.N*c.nBC, mw = (c.N*(c.nBC === 1 ? 1.25 : 2.5)).toLocaleString('nl-NL');
+  const TW = Wd + 2*pad, TH = Hd + 2*pad + 90, d = new Date().toLocaleDateString('nl-NL');
+  const schaal = (() => { const mmPerM = 420/(TW/sc*1); return '1:' + Math.round(1000/(sc*(400/TW))); })();
+  const tb = `<g transform="translate(${TW - 540},${TH - 82})"><rect width="530" height="74" fill="#fff" stroke="#1d2830" stroke-width="1.2"/>
+    <line x1="0" y1="26" x2="530" y2="26" stroke="#1d2830"/><line x1="400" y1="26" x2="400" y2="74" stroke="#1d2830"/>
+    <text x="10" y="18" font-size="13" font-weight="700" fill="#1d2830">iwell Containerized · ${mw} MW / ${5*nB} MWh</text>
+    <text x="10" y="42" font-size="9" fill="#1d2830">${c.N} × CS EOS + PCS ${c.pcs} · ${nB} × REPT 5 MWh${kastGroup.fuse.visible ? ' · FUSE kast' : ''}</text>
+    <text x="10" y="56" font-size="9" fill="#1d2830">EMS-kast iwell (aanname maten) + EMS-kast Fudura · hek 2,50 m · VD = vluchtdeur</text>
+    <text x="10" y="68" font-size="8" fill="#5f6d76">Concept. Maten in m. Controleren tegen datasheets en PGS 37-1.</text>
+    <text x="410" y="42" font-size="9" fill="#1d2830">Fudura · team PER</text><text x="410" y="56" font-size="9" fill="#1d2830">Bovenaanzicht · A3</text><text x="410" y="68" font-size="9" fill="#1d2830">${d}</text></g>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TW} ${TH}" width="${TW}" height="${TH}" font-family="Arial, sans-serif">
+    <defs><marker id="pl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 2 L10 5 L0 8 z" fill="#1b4f8a"/></marker></defs>
+    <rect width="100%" height="100%" fill="#fff"/><rect x="8" y="8" width="${TW - 16}" height="${TH - 16}" fill="none" stroke="#1d2830" stroke-width="1.5"/>
+    <g transform="translate(${pad*0.3},${pad*0.3})">${g}</g>
+    <g transform="translate(30,24)"><line x1="0" y1="20" x2="${10*sc}" y2="20" stroke="#1d2830" stroke-width="2"/><line x1="0" y1="14" x2="0" y2="26" stroke="#1d2830"/><line x1="${5*sc}" y1="16" x2="${5*sc}" y2="24" stroke="#1d2830"/><line x1="${10*sc}" y1="14" x2="${10*sc}" y2="26" stroke="#1d2830"/><text x="0" y="10" font-size="9">0</text><text x="${10*sc}" y="10" font-size="9" text-anchor="middle">10 m</text></g>
+    ${tb}</svg>`;
+  const naam = 'iwell-containerized-' + VAR.replace('.', ',') + 'MW' + (kastGroup.fuse.visible ? '-fuse' : '') + '.svg';
+  const w = window.open('', '_blank');
+  if(!w){ alert('Pop-up geblokkeerd: sta pop-ups toe voor deze site.'); return; }
+  const blob = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+  w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${naam}</title><style>@page{size:A3;margin:8mm}body{margin:0;font:13px system-ui,sans-serif;background:#e9ecee}.bar{position:sticky;top:0;display:flex;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid #ccd}.bar a,.bar button{font:600 13px system-ui;padding:6px 12px;border:1px solid #1b4f8a;border-radius:6px;background:#fff;color:#1b4f8a;text-decoration:none;cursor:pointer}svg{display:block;width:100%;height:auto;max-width:1600px;margin:12px auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12)}@media print{.bar{display:none}body{background:#fff}svg{margin:0;box-shadow:none;max-width:none;width:100%}}</style></head><body><div class="bar"><button onclick="print()">Afdrukken / PDF</button><a href="${blob}" download="${naam}">Download SVG</a></div>${svg}</body></html>`);
+  w.document.close();
+}
 // ============ PANEEL RECHTS (zoals bij de AIO): aan/uit-schakelaars i.p.v. sneltoetsen ============
 (function(){
   const $ = id => document.getElementById(id), paneel = $('paneel');
@@ -2213,9 +2339,15 @@ function stapFP(){
   // weergave: schakelaar volgt de werkelijke toestand
   const koppel = (id, staat, zet) => { const c = $(id); if(!c) return; c.checked = staat(); c.onchange = () => { if(c.checked !== staat()) zet(c.checked); }; };
   zetMsStation(false);
-  document.querySelectorAll('#varKnoppen [data-var]').forEach(b => { b.classList.toggle('aan', +b.dataset.var === VAR); b.onclick = () => { location.search = '?v=' + b.dataset.var; }; });
-  $('varSub').textContent = VARS[VAR].t + ' · ' + VARS[VAR].mw + ' · REPT 5 MWh (iwell)';
-  document.title = 'iwell Containerized · variant ' + VAR;
+  $('t2D').onclick = tekening2D;
+  $('tFuse').checked = fuseAan;
+  $('tFuse').onchange = e => { const v = e.target.checked; kastGroup.fuse.visible = v; (kastGroup.fuse.userData.annos || []).forEach(c => c.visible = v);
+    const u = new URL(location.href); if(v) u.searchParams.set('fuse', '1'); else u.searchParams.delete('fuse'); history.replaceState(null, '', u); };
+  document.querySelectorAll('#varKnoppen [data-var]').forEach(b => b.onclick = () => { const u = new URL(location.href); u.searchParams.set('v', b.dataset.var); location.href = u; });
+  if(annos.visible) toggleMaat();
+  document.querySelectorAll('#varKnoppen [data-var]').forEach(b => b.classList.toggle('aan', b.dataset.var === VAR));
+  $('varSub').textContent = VTXT;
+  document.title = 'iwell Containerized · ' + VAR.replace('.', ',') + ' MW';
   koppel('tHek', () => hekGroup.visible, () => toggleHek());
   koppel('tKabel', () => kabelGroup.visible, () => toggleKabels());
   koppel('tMaat', () => annos.visible, () => toggleMaat());
@@ -2379,15 +2511,17 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
   });
 
   function toetsen(){
-    const T = [], r = rows[0];
-    const ex1 = X(yBC1), ex2 = X(yBC2), ez1 = Z(r.x0), ez2 = Z(r.x0 + blok);
-    const nEOS = NBC, metBewijs = P.gBC < 1;
-    const bBC = (window.DETBC || []).map(bx), hBC = bBC.length ? bBC[0].max.y/10 : 3.20;
-    T.push({c: 'Aantal EOS\'en', s: 'let', r: nEOS + ' niet-betreedbare EOS (container' + (nEOS > 1 ? 's' : '') + ') in de open lucht. De afstanden hieronder volgen M52 (zoals bij Getec) als veilige bovengrens.', w: 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
-    T.push({c: 'M52 · clustergrootte', s: blok <= 35 ? 'ok' : 'nok', r: '1 rij, ' + NBC + ' container' + (NBC > 1 ? 's' : '') + ': ' + f2(P.bcL) + ' × ' + f2(blok) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, ez1, ez2, 40)});
-    if(r.bcB) T.push({c: 'M52 / afb. 15 · tussen de containers', s: 'ok', r: metBewijs ? f2(P.gBC) + ' m tussen de containers mag alleen mét bewijs: IEC 62933-5-2 ✓, IEC 62619 ✓, UL 9540 + UL 9540A ✓, NFPA 68 explosieontlasting ✓ (REPT 5 MWh, zie documenten).' : '2,50 m tussen de EOS\'en (zonder bewijs).', w: metBewijs ? 'Afstemming met de brandweer hoort bij de projectfase.' : '', b: R2(ex1, ex2, Z(r.bcA.x2), Z(r.bcB.x1), 36)});
-    const dAchter = yBC1, dVoor = HT - yBC2, dKop1 = r.bcA.x1, dKop2 = W - (r.x0 + blok), dMin = Math.min(dAchter, dKop1, dKop2), okB = dMin >= 4.5 - 1e-6;
-    T.push({c: 'M52 · ruimte rondom de containers (4,5 m)', s: okB ? 'ok' : 'nok', r: 'Containers → hek: achterkant ' + f2(dAchter) + ' m, kopse kanten ' + f2(dKop1) + ' en ' + f2(dKop2) + ' m, aan de CS/PCS-zijde ' + f2(dVoor) + ' m (daar staan PCS en CS EOS). Eis: ≥ 4,5 m rondom.', w: 'Het hek is geen kavelgrens: opstelplaats brandweer buiten het hek per project afstemmen.', b: R2(0, X(yBC1), ez1, ez2, 30), m: [X(yBC1/2), ez1 - 15, X(yBC1/2), ez1 - 15, '']});
+    const T = [], r = rows[0], rL = rows[P.N - 1], dub = P.N > 1;
+    const ex1 = dub ? X(2*yPiv - yBC2) : X(yBC1), ex2 = X(yBC2), ez1 = Z(r.x0), ez2 = Z(rL.x0 + blok);
+    const nEOS = P.N*NBC, metBewijs = P.gBC < 1, cl = dub ? 2*P.bcL + P.gKoelKop : P.bcL;
+    const bBC = (window.DETBC || []).map(bx), hBC = bBC.length ? bBC[0].max.y/10 : 3.20, nodig = Math.max(1.5, hBC);
+    T.push({c: 'Aantal EOS\'en', s: nEOS > 6 ? 'info' : 'let', r: nEOS + ' niet-betreedbare EOS\'en (containers) in de open lucht' + (nEOS > 6 ? ' (> 6): typical 3, groot EOS-park → M52.' : '. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.'), w: nEOS > 6 ? '' : 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
+    T.push({c: 'M52 · clustergrootte', s: blok <= 35 ? 'ok' : 'nok', r: ND + ' cluster' + (ND > 1 ? 's' : '') + ', per cluster ' + (dub ? '2 rijen (achterkanten op ' + f2(P.gKoelKop) + ' m)' : '1 rij') + ' van ' + NBC + ' container' + (NBC > 1 ? 's' : '') + ': ' + f2(cl) + ' × ' + f2(blok) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, Z(r.x0), Z(r.x0 + blok), 40)});
+    if(ND > 1){ const zA = Z(r.x0 + blok), zB = Z(rows[2].x0), g = P.gRij;
+      T.push({c: 'M52 · afstand tussen clusters', s: g >= nodig - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(g) + ' m. Eis: ≥ hoogte EOS × 1 (min. 1,5 m) = ' + f2(nodig) + ' m.', b: R2(ex1, ex2, zA, zB, 36), m: [X(yBC2) - 15, zA, X(yBC2) - 15, zB, f2(g) + ' m ≥ ' + f2(nodig) + ' m']}); }
+    if(NBC > 1) T.push({c: 'M52 / afb. 15 · binnen een cluster', s: 'ok', r: metBewijs ? f2(P.gBC) + ' m tussen de containers' + (dub ? ' en ' + f2(P.gKoelKop) + ' m tussen de achterkanten' : '') + ' mag alleen mét bewijs: IEC 62933-5-2 ✓, IEC 62619 ✓, UL 9540 + UL 9540A ✓, NFPA 68 explosieontlasting ✓ (REPT 5 MWh, zie documenten).' : '2,50 m tussen de EOS\'en (zonder bewijs).', w: metBewijs ? 'Afstemming met de brandweer hoort bij de projectfase.' : '', b: R2(ex1, ex2, Z(r.bcA.x2), Z(r.bcB.x1), 36)});
+    const dAchter = dub ? Math.min(HT - yBC2, 2*yPiv - yBC2) : yBC1, dKop1 = r.x0, dKop2 = W - (rL.x0 + blok), dMin = Math.min(dAchter, dKop1, dKop2), okB = dMin >= 4.5 - 1e-6;
+    T.push({c: 'M52 · ruimte rondom de clusters (4,5 m)', s: okB ? 'ok' : 'nok', r: 'Containers → hek: ' + (dub ? 'lange zijden (PCS/CS) ' + f2(dAchter) : 'achterkant ' + f2(dAchter)) + ' m, kopse kanten ' + f2(dKop1) + ' en ' + f2(dKop2) + ' m. Eis: ≥ 4,5 m rondom.', w: 'Het hek is geen kavelgrens: opstelplaats brandweer buiten het hek per project afstemmen.', b: R2(0, XH, 0, Z(dKop1), 30)});
     const klem = (v, a, b) => Math.max(a, Math.min(b, v));
     let best = null;
     objs.forEach((o, i) => { const ob = new THREE.Box3(new THREE.Vector3(o.x1, 0, o.z1), new THREE.Vector3(o.x2, 30, o.z2));
@@ -2397,7 +2531,7 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
       T.push({c: 'M50 · afstand tot gebouwen / brandbare objecten', s: e >= 10 ? 'ok' : e >= 5 ? 'let' : 'nok', r: 'Dichtstbijzijnd ' + best.wat + ' op ' + f2(e) + ' m van de containers. ≥ 10 m: geen eis · 5–10 m: 30 min brandwerend · < 5 m: niet zonder maatregelen.', w: e < 10 ? 'Met een geaccepteerde brandpropagatietest (M9) vervalt de brandwerendheidseis.' : '', b: R2(best.p[0], best.q[0], best.p[1], best.q[1], 30), m: [best.q[0], best.q[1], best.p[0], best.p[1], f2(e) + ' m']});
     } else T.push({c: 'M50 · afstand tot gebouwen / brandbare objecten', s: 'let', r: 'Per locatie: ≥ 10 m geen eis · 5–10 m: 30 min brandwerend (tenzij propagatietest) · < 5 m: niet zonder maatregelen. Teken hieronder een gebouw of boom in om de afstand te toetsen.', b: R2(ex1, ex2, ez1, ez2, 30)});
     T.push({c: 'M28 / M29 · hekwerk', s: hekH >= 18 ? 'ok' : 'nok', r: 'Hek ' + f2(hekH/10) + ' m hoog, staal (onbrandbaar). Eis: ≥ 1,8 m, onbrandbaar.', b: R2(0, XH, ZW - 3, ZW, hekH + 4)});
-    T.push({c: 'M63 · twee tegenover elkaar gelegen toegangen', s: 'ok', r: 'Vluchtdeuren in beide korte zijden (2 × 2).', b: R2(deurX - 8, deurX + 8, -4, 4, 26)});
+    T.push({c: 'M63 · twee tegenover elkaar gelegen toegangen', s: 'ok', r: 'Vluchtdeuren in beide korte zijden (2 × 2)' + (deurZ.length ? ' en in beide lange zijden (' + 2*deurZ.length + ').' : '.'), b: R2(deurX - 8, deurX + 8, -4, 4, 26)});
     T.push({c: 'M56 · bluswatervoorziening', s: 'ok', r: 'Vervalt als de UL 9540A-test (unit level, geen overslag) door de brandweer wordt geaccepteerd (M55). Anders: aansluiting ≥ 1 000 l/min, Storz.', w: 'Per project met de brandweer afstemmen.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 36) : null});
     T.push({c: 'Vluchtruimte · PCS ↔ LS-deuren CS EOS', s: P.gPcsCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(P.gPcsCs) + ' m. Eis: APS 2,0 m / Alfen 1,85 m.', b: R2(X(yCS1), X(yCS2), Z(r.pcs.x2), Z(r.cs.x1), 30), m: [X((yCS1 + yCS2)/2), Z(r.pcs.x2), X((yCS1 + yCS2)/2), Z(r.cs.x1), f2(P.gPcsCs) + ' m']});
     T.push({c: 'Vluchtruimte · MS-deuren CS EOS → hek', s: (W - r.cs.x2) >= 1.85 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(W - r.cs.x2) + ' m. Eis: Alfen 1,85 m.', b: R2(X(yCS1), X(yCS2), Z(r.cs.x2), ZW, 30), m: [X((yCS1 + yCS2)/2), Z(r.cs.x2), X((yCS1 + yCS2)/2), ZW, f2(W - r.cs.x2) + ' m']});
