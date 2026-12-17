@@ -380,6 +380,11 @@ const LFGETEC = { Uc:'110', Plim:'', ntr:'8', ninv:'8', hs_aan:true, hs:{ S:'30'
   opms:{ type:'MS 3×1×630 Al XLPE', L:'430', n:'4', eigen:{ R:'', X:'', C:'' } }, mstr:{ type:'MS 3×1×240 Al XLPE', L:'40', n:'1', eigen:{ R:'', X:'', C:'' } },
   tr:{ S:'2,5', U1:'10,75', U2:'0,69', uk:'6', Pk:'18,5', P0:'1,575', step:'2,33', tap:'-1' }, ls:{ type:'LS 3×240 Cu (3-fase, IT)', L:'5', n:'4', eigen:{ R:'', X:'', C:'' } },
   inv:{ S:'2500', P:'2500', Un:'690', Imax:'2100', Q:'2500', Qopn:'-2500', UmaxV:'759', UminV:'621', Ik:'2120', umin:'0,90', umax:'1,10' } };
+/* omvormertypes: kiezen vult de omvormergegevens in de BLOS-invoer */
+const OMVORMERS = {
+  'WSTECH APS2500': { S:'2500', P:'2500', Un:'690', Imax:'2100', Q:'2500', Qopn:'-2500', UmaxV:'759', UminV:'621', Ik:'2120', umin:'0,90', umax:'1,10' },
+  'WSTECH APS1250': { S:'1250', P:'1250', Un:'690', Imax:'1050', Q:'1250', Qopn:'-1250', UmaxV:'759', UminV:'621', Ik:'1060', umin:'0,90', umax:'1,10', aanname:true }
+};
 const getPad = (o, pad) => pad.split('.').reduce((a, k) => a?.[k], o);
 function setPad(o, pad, v) { const ks = pad.split('.'); let a = o; ks.slice(0, -1).forEach(k => a = a[k] ||= {}); a[ks[ks.length - 1]] = v; }
 const nrm = o => JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'string' && /^-?[\d.,]+$/.test(v) ? v.replace(',', '.') : v));
@@ -417,7 +422,7 @@ function renderLf() {
     <div class="blos-in">
       <table class="bin">
         <tr class="titel"><th colspan="3">Invoergegevens</th></tr>
-        ${kop('Omvormers')}${rij('ninv', 'Totaal aantal omvormers', '')}${rij('inv.S', 'Schijnbaar vermogen omvormer Snom', 'kVA')}${rij('inv.P', 'Werkzaam vermogen omvormer Pnom', 'kW')}${rij('inv.Q', 'Max. blindvermogen levering omvormer', 'kvar')}${rij('inv.Qopn', 'Max. blindvermogen opname omvormer', 'kvar')}${rij('inv.Un', 'Nominale spanning Unom', 'V')}${rij('inv.Imax', 'Maximale stroom Imax', 'A')}${rij('inv.UmaxV', 'Maximale spanning Umax', 'V <span class="pct" data-pct="UmaxV"></span>')}${rij('inv.UminV', 'Minimale spanning Umin', 'V <span class="pct" data-pct="UminV"></span>')}${rij('inv.Ik', 'Maximale kortsluitstroom', 'A')}
+        ${kop('Omvormers')}<tr><td>Type omvormer</td><td><select data-lfomv>${['', ...Object.keys(OMVORMERS)].map(k => `<option value="${k}"${(L.inv.model || '') === k ? ' selected' : ''}>${k || 'Eigen invoer'}</option>`).join('')}</select></td><td class="eh">${OMVORMERS[L.inv.model]?.aanname ? '<span title="Afgeleid van de APS2500; controleer met het datasheet">aanname</span>' : ''}</td></tr>${rij('ninv', 'Totaal aantal omvormers', '')}${rij('inv.S', 'Schijnbaar vermogen omvormer Snom', 'kVA')}${rij('inv.P', 'Werkzaam vermogen omvormer Pnom', 'kW')}${rij('inv.Q', 'Max. blindvermogen levering omvormer', 'kvar')}${rij('inv.Qopn', 'Max. blindvermogen opname omvormer', 'kvar')}${rij('inv.Un', 'Nominale spanning Unom', 'V')}${rij('inv.Imax', 'Maximale stroom Imax', 'A')}${rij('inv.UmaxV', 'Maximale spanning Umax', 'V <span class="pct" data-pct="UmaxV"></span>')}${rij('inv.UminV', 'Minimale spanning Umin', 'V <span class="pct" data-pct="UminV"></span>')}${rij('inv.Ik', 'Maximale kortsluitstroom', 'A')}
         ${kop('LS-kabels', 'omvormers naar transformatoren')}${rij('ls.n', 'Aantal (driefasen)kabels parallel per trafo', '')}${rij('ls.L', 'Lengte per kabel', 'km', 1000)}${rijKabel('ls')}
         ${kop('MS-trafo’s', 'transformatoren')}${rij('ntr', 'Aantal transformatoren', '')}${rij('tr.S', 'Schijnbaar vermogen S', 'kVA', 0.001)}${rij('tr.uk', 'Kortsluitspanning uk', '%')}${rij('tr.U1', 'Nominale spanning primair Ums', 'kV')}${rij('tr.U2', 'Nominale spanning secundair Uls', 'kV')}${rij('tr.P0', 'Nullastverlies Pfe', 'kW')}${rij('tr.Pk', 'Kortsluitverlies Pcu', 'kW')}${rijSel('tr.tap', 'Positie aftakschakelaar (0 = nom.)', standen(2), L.tr.tap)}${rij('tr.step', 'Trapgrootte (BLOS: 2,5)', '%')}
         ${kop('MS-TR-kabel', 'transformatoren naar MS-verzamelstation')}${rij('mstr.n', 'Aantal (driefasen)kabels parallel per trafo', '')}${rij('mstr.L', 'Lengte per kabel', 'km', 1000)}${rijKabel('mstr')}
@@ -736,6 +741,7 @@ function renderInvulZacht() { if (!$('#p-invul').classList.contains('aan')) rend
 document.addEventListener('change', e => {
   const t = e.target, p = P(); if (!p) return;
   if (t.matches('[data-m]') && (t.type === 'checkbox' || t.tagName === 'SELECT' || t.type === 'date')) { p.meta[t.dataset.m] = t.type === 'checkbox' ? t.checked : t.value; wijzig(); renderProject(); renderTodo(); renderInvul(); return; }
+  if (t.matches('select[data-lfomv]')) { const m = OMVORMERS[t.value]; p.lf.inv = m ? { ...p.lf.inv, ...JSON.parse(JSON.stringify(m)), model:t.value } : { ...p.lf.inv, model:'' }; delete p.lf.inv.aanname; wijzig(); renderLf(); toast(m ? t.value + ' ingevuld' : 'Eigen invoer'); return; }
   if (t.matches('select[data-lf]')) { setPad(p.lf, t.dataset.lf, t.dataset.lf === 'hs_aan' ? t.value === '1' : t.value); wijzig(); renderLf(); return; }
   if (t.matches('[data-trafo]')) { p.meta.hsms = t.value.includes('h'); p.meta.trafo2 = t.value.includes('2'); wijzig(); renderProject(); renderTodo(); renderInvul(); return; }
   if (t.matches('[data-todo]')) { p.todo[t.dataset.todo] = t.checked; wijzig(); renderTodo(); return; }
