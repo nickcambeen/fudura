@@ -771,6 +771,15 @@ div.taskrow{cursor:default}
 .gtoday{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.7;pointer-events:none}
 .inact{padding:10px 14px 14px 44px;background:#f4f8fb;border-bottom:1px solid #e6eef4}
 .inact .ad{gap:12px}
+#fbBtn{position:fixed;right:18px;bottom:18px;z-index:70;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:10px 16px;background:var(--navy);color:#fff;font:600 14px var(--f-body,inherit);box-shadow:0 6px 20px rgba(11,42,74,.3);cursor:pointer}
+#fbBtn:hover{background:var(--navy-2)}
+#fbBtn svg{width:16px;height:16px;fill:none;stroke:#8fd3f0;stroke-width:2;stroke-linejoin:round}
+.fbmodal{display:flex;flex-direction:column;gap:10px}
+.fbmodal textarea{border:1px solid var(--line);padding:10px;font:inherit;width:100%;box-sizing:border-box}
+.fbsoort{display:flex;gap:6px}
+.fbsoort label{cursor:pointer}.fbsoort input{display:none}
+.fbsoort span{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid var(--line);font-weight:500}
+.fbsoort input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -1003,7 +1012,7 @@ function signedIn(user,token,remember){
   put(sessionStorage,"pb-token",token);put(localStorage,"pb-token",remember?token:null);put(localStorage,"pb-mail",user.email);put(localStorage,"pb-naam",user.name);
   restorePersona();start();
 }
-function logout(){if(S.token)rpc("pb_logout",{p_token:S.token}).catch(()=>{});S.token=null;S.code=null;S.role="";S.realRole="";put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-token",null);put(localStorage,"pb-token",null);clearInterval(S.poll);S.authMode="login";showLogin()}
+function logout(){if(S.token)rpc("pb_logout",{p_token:S.token}).catch(()=>{});S.token=null;S.code=null;S.role="";S.realRole="";put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-token",null);put(localStorage,"pb-token",null);clearInterval(S.poll);$("#fbBtn")?.remove();S.authMode="login";showLogin()}
 
 /* ---------- data ---------- */
 async function loadEmails(){try{S.emails=(await rpc("pb_emails",{})).emails||{}}catch(e){S.emails=S.emails||{}}}
@@ -1907,9 +1916,26 @@ document.addEventListener("keydown",e=>{if(!AT.el||e.target!==AT.ta)return;
   else if(e.key==="Escape"){e.preventDefault();atClose()}},true);
 document.addEventListener("mousedown",e=>{const b=e.target.closest("[data-atk]");if(b){e.preventDefault();atPick(+b.dataset.atk)}else if(AT.el&&!AT.el.contains(e.target))atClose()},true);
 
+/* ---------- feedback: knop rechtsonder, komt in Todoist (Verbeteringen Puls) ---------- */
+function fbButton(){if($("#fbBtn"))return;const b=document.createElement("button");b.id="fbBtn";b.type="button";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Feedback';b.onclick=openFb;document.body.appendChild(b)}
+function openFb(){closeFb();const scherm=S.openId?"Project "+(proj(S.openId)?.name||""):{inbox:"Activiteitenbak",mine:"Projectenoverzicht",all:"Alle projecten",dash:"Dashboard",plan:"Planning"}[S.section]||S.section;
+  const w=document.createElement("div");w.id="fbWrap";w.innerHTML=`<div class="scrim" data-fbclose></div><div class="modal fbmodal" role="dialog" aria-modal="true" aria-labelledby="fbT">
+    <h2 id="fbT">Feedback op Puls</h2><p class="small">Iets wat niet werkt, onhandig is of beter kan? Het komt direct bij Nick in de lijst met verbeteringen.</p>
+    <div class="fbsoort">${["Fout","Idee","Vraag"].map((x,i)=>`<label><input type="radio" name="fbs" value="${x}" ${i===1?"checked":""}><span>${x}</span></label>`).join("")}</div>
+    <textarea id="fbText" rows="5" placeholder="Wat zag je, en wat had je verwacht?"></textarea>
+    <p class="small">Scherm: ${esc(scherm)} · van ${esc(S.me||"")}</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button" data-fbclose>Annuleren</button><button class="btn primary" type="button" id="fbGo">Versturen</button></div></div>`;
+  document.body.appendChild(w);$("#fbText").focus();
+  w.addEventListener("click",async e=>{if(e.target.closest("[data-fbclose]")){closeFb();return}
+    if(e.target.id!=="fbGo")return;const text=$("#fbText").value.trim();if(text.length<3){$("#fbText").focus();return}
+    e.target.disabled=true;
+    try{const r=await fetch("/api/feedback",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,soort:(w.querySelector("input[name=fbs]:checked")||{}).value,naam:S.me,rol:S.role,scherm,project:S.openId?(proj(S.openId)?.nr||"")+" "+(proj(S.openId)?.name||""):""})});
+      if(!r.ok)throw 0;closeFb();toast("Bedankt! Je feedback is verstuurd.")}catch(err){e.target.disabled=false;toast("Versturen lukte niet. Probeer het opnieuw.")}})}
+function closeFb(){$("#fbWrap")?.remove()}
+
 /* ---------- start ---------- */
 async function start(){
-  render();await loadAll();
+  fbButton();render();await loadAll();
   const h=(location.hash||"").slice(1);if(h.startsWith("p-")&&proj(h.slice(2)))openProject(h.slice(2));
   clearInterval(S.poll);S.poll=setInterval(()=>{if(document.visibilityState==="visible")loadAll(true)},20000);
 }

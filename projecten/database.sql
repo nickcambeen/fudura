@@ -235,3 +235,19 @@ begin
 end $$;
 revoke all on function public.pb_emails(text) from public;
 grant execute on function public.pb_emails(text) to anon;
+
+-- feedback uit Puls (gaat ook naar Todoist als TODOIST_TOKEN in Vercel staat)
+create table if not exists public.pb_feedback (id bigserial primary key, data jsonb not null default '{}'::jsonb, created_at timestamptz not null default now());
+alter table public.pb_feedback enable row level security;
+revoke all on public.pb_feedback from anon, authenticated;
+create or replace function public.pb_feedback_add(p_code text, p_data jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare e text := pb_auth(p_code);
+begin
+  if e is not null then return jsonb_build_object('error', e); end if;
+  if length(coalesce(p_data->>'text','')) < 3 then return jsonb_build_object('error','leeg'); end if;
+  insert into pb_feedback(data) values (p_data);
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.pb_feedback_add(text, jsonb) from public;
+grant execute on function public.pb_feedback_add(text, jsonb) to anon;
