@@ -784,9 +784,31 @@ div.taskrow{cursor:default}
 .maplink:hover{text-decoration:underline}
 .ph-desc{margin:2px 0 6px;color:var(--fg);font-size:14px;max-width:900px}
 #n_desc{border:1px solid var(--line);padding:8px;font:inherit;width:100%;box-sizing:border-box}
+#splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#0b2a4a;transition:opacity .45s ease}
+#splash.weg{opacity:0;pointer-events:none}
+#splash svg{width:min(70vw,420px);height:auto;overflow:visible}
+#splash .sp-line{stroke-dasharray:120;stroke-dashoffset:120;animation:spDraw 1.1s ease-in-out forwards}
+#splash .sp-dot{opacity:0;transform-origin:41px 19px;animation:spDot .5s ease-out 1s forwards}
+#splash .sp-txt{opacity:0;animation:spTxt .5s ease-out .9s forwards}
+#splash .sp-glow{stroke-dasharray:14 120;stroke-dashoffset:134;opacity:.9;animation:spRun 1.1s ease-in-out .15s forwards;filter:blur(1.5px)}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spRun{to{stroke-dashoffset:0;opacity:0}}
+@keyframes spDot{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.8)}100%{opacity:1;transform:scale(1)}}
+@keyframes spTxt{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
+.levlist{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1;align-items:center}
+.levchip{border:1px solid var(--line);background:#fff;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer;border-radius:999px}
+.levchip:hover{border-color:var(--accent);color:var(--accent)}
+.planlink{font-size:11.5px;color:var(--accent);text-decoration:none;font-weight:600;white-space:nowrap;margin-left:4px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 132 34"><defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#36b0e2"/><stop offset="1" stop-color="#2ec4a6"/></linearGradient></defs>
+<path class="sp-line" d="M2 19h11l4-10 6 21 5-17 3 6h8" fill="none" stroke="url(#spg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="120"/>
+<path class="sp-glow" d="M2 19h11l4-10 6 21 5-17 3 6h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="120"/>
+<circle class="sp-dot" cx="41" cy="19" r="2.6" fill="#2ec4a6"/>
+<text class="sp-txt" x="50" y="27" fill="#fff" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="27" letter-spacing="3">PULS</text></svg></div>
+<script>setTimeout(()=>{const s=document.getElementById("splash");if(s){s.classList.add("weg");setTimeout(()=>s.remove(),500)}},1700)</script>
 <div class="wrap" id="app"><div class="notice"><strong>Puls laden…</strong></div></div>
 <div id="toast" class="toast" hidden></div>
 <script>
@@ -1173,7 +1195,7 @@ function inboxHTML(){
       </button>
       ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)&&!extWait(p,a)&&!(a.trans&&waitsOn(p,a))).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<div class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
+        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${planLink(p,a,done)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>${S.inAct===a.id?`<div class="inact" data-pid="${esc(p.id)}">${actDetailHTML(p,a)}</div>`:""}`}).join("")}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
@@ -1255,7 +1277,7 @@ function mineHTML(list){
       </button>
       ${open?`<div class="ib-body">${acts.map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<t&&!done,who=effOwner(p,a)||("Iedere "+a.role.toLowerCase());return `<div class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
+        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${planLink(p,a,done)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
         <span class="tr-who small">${esc(who)}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>${S.inAct===a.id?`<div class="inact" data-pid="${esc(p.id)}">${actDetailHTML(p,a)}</div>`:""}`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button></div></div>`:""}
@@ -1288,7 +1310,7 @@ const HEAD=[
   ["loc","Locatie / adres","text"],["desc","Korte omschrijving","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
   ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"],["startUitv","Startdatum uitvoering (vastgelegd bij 1.3)","date"],["realWeken","Doorlooptijd realisatie (weken)","text"]
 ];
-const CLIENT=[["client","Klant","text"],["contact","Contactpersoon","text"],["email","E-mailadres","text"],["phone","Telefoonnummer","text"]];
+const CLIENT=[["client","Klant","text"],["contact","Contactpersoon","text"],["email","E-mailadres","text"],["phone","Telefoonnummer","text"],["iv","IV'er klant","text"]];
 const mapsUrl=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a);
 const mapLink=a=>`<a class="maplink" href="${esc(mapsUrl(a))}" target="_blank" rel="noopener" title="Openen in Google Maps">📍 ${esc(a)}</a>`;
 function fieldView(p,[k,l,t]){
@@ -1366,22 +1388,32 @@ function teamMembers(p){const r=[];[["owner","Projectleider"],["engineer","Engin
 const MEET={overdracht:{t:"Overdrachtsmoment",dur:60,loc:p=>"Teams / kantoor",agenda:"1. Projectplan en uitgangspunten doorlopen\n2. Wie doet wat (ook LS-detailengineering)\n3. Levertijden kritisch materiaal\n4. Planning en startdatum uitvoering"},
   schouw:{t:"Schouw met aannemer en klant",dur:120,loc:p=>p.loc||"",agenda:"1. Locatie en opstelling bekijken (fundatie, vrije ruimtes, bereikbaarheid kraan)\n2. Kabeltracé en doorvoeringen\n3. Aansluitpunten MS/LS en bestaande installatie\n4. Afspraken en eventuele wijzigingen (meerwerk)"}};
 function outlookUrl(p,kind){
-  const m=MEET[kind||"overdracht"],em=S.emails||{},mem=teamMembers(p),to=mem.map(x=>em[x.n]).filter(Boolean);
+  const m=MEET[kind||"overdracht"],em=S.emails||{},mem=teamMembers(p),to=mem.map(x=>em[x.n]).filter(Boolean);if(kind==="schouw"&&p.email&&/@/.test(p.email))to.push(p.email);
   let d=new Date();d.setDate(d.getDate()+1);while([0,6].includes(d.getDay()))d.setDate(d.getDate()+1);const day=d.toISOString().slice(0,10),end=new Date(day+"T10:00:00");end.setMinutes(end.getMinutes()+m.dur);
   const two=n=>String(n).padStart(2,"0"),enddt=`${day}T${two(end.getHours())}:${two(end.getMinutes())}:00`;
-  const extern=kind==="schouw"?`\nExtern (zelf toevoegen): klant ${p.client||""}${p.contractor?", aannemer "+p.contractor:""}\n`:"";
+  const extern=kind==="schouw"?`\nKlant: ${p.client||""}${p.contact?", "+p.contact:""}${p.phone?", tel. "+p.phone:""}${p.email?" (uitgenodigd)":""}${p.contractor?"\nAannemer (zelf toevoegen): "+p.contractor:""}\n`:"";
   const body=`${m.t} ${p.nr||""} ${p.name}\n\nKlant: ${p.client||""}\nAdres: ${p.loc||""}${p.loc?"\nRoute: "+mapsUrl(p.loc):""}\nGewenste oplevering: ${p.due?fmtDate(p.due):"-"}${p.desc?"\n\nOmschrijving: "+p.desc:""}\n\nProjectteam:\n${mem.map(x=>"- "+x.l+": "+x.n).join("\n")}${extern}\nAgenda:\n${m.agenda}\n\nProject in Puls: ${location.origin}/projecten/#p-${p.id}`;
   const q={subject:`${m.t} ${p.nr||""} ${p.name}`.replace(/\s+/g," ").trim(),body,location:m.loc(p),startdt:day+"T10:00:00",enddt,to:to.join(";")};
   return {url:"https://outlook.office.com/calendar/deeplink/compose?"+Object.entries(q).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&"),mem,to,missing:mem.filter(x=>!em[x.n]),t:m.t};
 }
 function meetHTML(p,kind){const o=outlookUrl(p,kind);
   return `<div class="planf"><a class="btn primary" href="${esc(o.url)}" target="_blank" rel="noopener">📅 ${esc(o.t)} inplannen in Outlook</a>
-    <span class="small">${o.to.length?`${o.to.length} van ${o.mem.length} teamleden worden uitgenodigd.`:"Nog geen e-mailadressen bekend."}${o.missing.length?` Nog zonder account (voeg ze zelf toe in Outlook): ${o.missing.map(m=>esc(m.n)).join(", ")}.`:""}${kind==="schouw"?" Klant en aannemer voeg je zelf toe; het adres staat al als locatie.":" Stel het team eerst samen bij 1.1."}</span></div>`}
+    <span class="small">${o.to.length?`${o.to.length} van ${o.mem.length} teamleden worden uitgenodigd.`:"Nog geen e-mailadressen bekend."}${o.missing.length?` Nog zonder account (voeg ze zelf toe in Outlook): ${o.missing.map(m=>esc(m.n)).join(", ")}.`:""}${kind==="schouw"?(p.email?" Klant wordt meegenodigd; aannemer voeg je zelf toe.":" Klant (e-mail bij 1.3 invullen) en aannemer voeg je zelf toe.")+" Het adres staat al als locatie.":" Stel het team eerst samen bij 1.1."}</span></div>`}
 const overdrachtHTML=p=>meetHTML(p,"overdracht");
+/* 1.4: indicatieve levertijden standaard assets (weken); klik = invullen. Altijd bevestigen bij de leverancier. */
+const LEV_STD=[["Transformator ≤2500 kVA",30],["Compactstation",26],["MS-installatie (RMU)",20],["PCS (WSTECH)",16],["Batterij / AIO",16],["Container / skid",14],["MS-beveiligingsrelais",10],["Junctionbox / OVK (O&K)",8],["MS-kabel",8],["LS-kabel",5]];
+const levChips=()=>`<div class="levlist"><span class="small">Indicatief (weken, check bij leverancier):</span>${LEV_STD.map(([n,w])=>`<button type="button" class="levchip" data-levset="${w}" title="Invullen: ${w} weken">${esc(n)} ~${w}</button>`).join("")}</div>`;
+/* 1.3: contactgegevens klant en IV'er vastleggen (komen ook in projectinfo en bij de schouwuitnodiging) */
+const planLink=(p,a,done)=>{const k={"1.2":"overdracht","1.6":"schouw"}[(a.title||"").split(" ")[0]];return k&&!done?` <a class="planlink" href="${esc(outlookUrl(p,k).url)}" target="_blank" rel="noopener" title="Vergadering inplannen in Outlook">📅 Plannen</a>`:""};
+function klantHTML(p,a){
+  const f=[["contact","Contactpersoon klant","text"],["email","E-mail","email"],["phone","Telefoon","tel"],["iv","IV'er klant (naam, tel)","text"]];
+  return `<form class="adform planf teamf" data-form="klant" data-aid="${a.id}"><span class="lbl" style="grid-column:1/-1">Klantgegevens</span>
+    ${f.map(([k,l,t])=>`<label class="field"><span class="lbl">${l}</span><input type="${t}" name="${k}" value="${esc(p[k]||"")}"></label>`).join("")}
+    <div class="teamgo"><button class="btn" type="submit">Klantgegevens opslaan</button><span class="small">Staan daarna bij projectinfo; het e-mailadres gaat mee in de uitnodiging voor de schouw.</span></div></form>`}
 function actDetailHTML(p,a){
   const chk=effChk(a),can=canDo(p,a)||canEditHead();
   const t0=(a.title||"").split(" ")[0];
-  const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><span class="lbl">Realisatie</span><input type="number" name="r" min="1" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken</span><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>`
+  const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><span class="lbl">Realisatie</span><input type="number" name="r" min="1" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken</span><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>${klantHTML(p,a)}`
     :t0==="1.1"&&canEditHead()?`<form class="adform planf teamf" data-form="team" data-aid="${a.id}"><span class="lbl" style="grid-column:1/-1">Projectteam samenstellen</span>
       ${[["engineer","Engineer"],["detail","EMS engineer"],["wvb","Werkvoorbereider"],["uitv","Werkverantwoordelijke"],["drafter","Tekenaar"]].map(([k,r])=>`<label class="field"><span class="lbl">${r}</span><select name="${k}">${personOptions(r,p[k]||"","Niet nodig / nog niet bekend")}</select></label>`).join("")}
       <label class="field"><span class="lbl">Aannemer</span><select name="contractor">${aannemerOpts(p.contractor||"")}</select></label>
@@ -1389,7 +1421,7 @@ function actDetailHTML(p,a){
     :t0==="1.2"?overdrachtHTML(p)
     :t0==="1.6"?meetHTML(p,"schouw")
     :t0==="0.7"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="real" data-aid="${a.id}"><span class="lbl">Verwachte doorlooptijd realisatie</span><input type="number" name="r" min="0.5" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken. Schat dit in met de calculatie (uren aannemer); bij 1.3 en 1.6 stel je het bij met de aannemer.</span><button class="btn" type="submit">Opslaan</button></form>`
-    :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button><span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
+    :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button>${levChips()}<span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
   return `${toolHTML(p,a)}${plan}<div class="ad">
     <div class="ad-col"><h3>Checklist</h3>
       ${chk.length?chk.map(c=>`<label class="chk"><input type="checkbox" data-chk="${a.id}|${c.id}" ${c.done?"checked":""} ${can?"":"disabled"}><span>${esc(c.text)}</span>${canEditHead()?`<button type="button" class="rowbtn" data-delchk="${a.id}|${c.id}" aria-label="Verwijderen">✕</button>`:""}</label>`).join(""):`<div class="small">Geen checklist.</div>`}
@@ -1421,7 +1453,7 @@ function dashHTML(p){
   const actRows=acts.map(a=>{const w=waitsOn(p,a),edd=effDue(p,a),late=edd&&edd<t&&!isClosed(a),std=!a.due;return `<tr data-aid="${a.id}" class="${a.status==="afgerond"?"is-done":""} ${a.status==="nvt"?"is-nvt":""}">
     <td>${canDo(p,a)?`<select class="st-sel st-${a.status}" data-af="status" aria-label="Status" ${a.doneAt?`title="Afgerond op ${fmtDate(a.doneAt)}"`:""}>${Object.entries(ACT_ST).map(([k,v])=>`<option value="${k}" ${a.status===k?"selected":""}>${v}</option>`).join("")}</select>`
       :`<span class="stpill st-${a.status}" title="${a.doneAt?"Afgerond op "+fmtDate(a.doneAt):"Alleen "+esc(effOwner(p,a)||"de "+a.role.toLowerCase())+" kan deze taak afronden"}">${ACT_ST[a.status]}</span>`}</td>
-    <td class="desc"><button type="button" class="actname" data-openact="${a.id}" aria-expanded="${S.openAct===a.id}"><span class="chev">▸</span> ${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${toolFor(a)?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">↗</a>`:""}${w?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht</span>`:""}${actBadges(a)}</td>
+    <td class="desc"><button type="button" class="actname" data-openact="${a.id}" aria-expanded="${S.openAct===a.id}"><span class="chev">▸</span> ${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${planLink(p,a,isClosed(a))}${toolFor(a)?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">↗</a>`:""}${w?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht</span>`:""}${actBadges(a)}</td>
     <td>${canEditHead()?`<select data-af="owner" aria-label="Behandelaar" class="ownersel">${personOptions(a.role,a.owner||"",teamDefault(p,a)?teamDefault(p,a):"Iedere "+(a.role||"collega").toLowerCase())}</select>`:`<span>${esc(effOwner(p,a)||"Iedere "+(a.role||"collega").toLowerCase())}</span>`}</td>
     <td>${S.editDue===a.id?`<input type="date" data-af="due" id="dueEdit" value="${esc(a.due||edd||"")}" aria-label="Deadline">`
       :canEditHead()?`<button type="button" class="duebtn ${late?"late":""} ${std?"std":""}" data-editdue="${a.id}" title="${std?"Standaarddeadline · klik om aan te passen":"Klik om aan te passen"}">${edd?fmtDate(edd):"—"}</button>`
@@ -1715,6 +1747,7 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("a,button,[data-open],[data-task],[data-act],[data-toggle]");if(t&&t.tagName==="A")return;if(!t||!S.code)return;
   if(t.dataset.gzoom){S.gZoom=+t.dataset.gzoom;render();return}
   if(t.dataset.dashphase!==undefined){S.section="all";S.phaseFilter=+t.dataset.dashphase;render();return}
+  if(t.dataset.levset){const i=t.closest("form")?.elements.namedItem("w");if(i){i.value=Math.max(+i.value||0,+t.dataset.levset);i.focus()}return}
   if(t.dataset.gotask){const [,aid]=t.dataset.gotask.split("|");S.inAct=S.inAct===aid?null:aid;render();return}
   if(t.dataset.info){e.preventDefault();e.stopPropagation();openInfo(+t.dataset.info);return}
   if(t.dataset.phasef!==undefined){const v=+t.dataset.phasef;S.phaseFilter=S.phaseFilter===v?null:v;render();return}
@@ -1837,6 +1870,7 @@ document.addEventListener("submit",async e=>{
       const a=(p.acts||[]).find(x=>x.id===aid);
       await save(p.id,{...f,teamSet:true,acts:(p.acts||[]).map(x=>x.id===aid?{...x,status:"afgerond",doneAt:todayStr(),checklist:effChk(x).map(c=>({...c,done:true}))}:x)},"Projectteam opgeslagen, 1.1 afgerond");
       S.openAct=null;S.inAct=null;render();return}
+    if(kind==="klant"){const f={};["contact","email","phone","iv"].forEach(k=>f[k]=(fm.elements.namedItem(k).value||"").trim());await save(p.id,f,"Klantgegevens opgeslagen");render();return}
     if(kind==="real"){await save(p.id,{realWeken:fm.elements.namedItem("r").value},"Doorlooptijd realisatie opgeslagen");render();return}
     if(kind==="lev"){const w=+fm.elements.namedItem("w").value||0;await updAct(p,aid,a=>({...a,levertijd:w}),"Levertijd opgeslagen");render();return}
     if(kind==="tool"){const a=(p.acts||[]).find(x=>x.id===aid);if(!a)return;let u=fm.elements.namedItem("tu").value.trim();const l=fm.elements.namedItem("tl").value.trim();
