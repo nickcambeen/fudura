@@ -649,7 +649,24 @@ function projectUitStandaard(t, naam) {
     ls:{ type:'LS 3×240 Cu (3-fase, IT)', L:'10', n:t.ls, eigen:{ R:'', X:'', C:'' } },
     inv:{ ...JSON.parse(JSON.stringify(m)), model:t.inv } });
   delete p.lf.inv.aanname;
-  p.open = ['Kabellengtes (MS en LS) en kortsluitvermogen netbeheerder invullen in tab 4', 'WSTECH laten bevestigen: bedrijf 85–115 % Unom', 'Typecode op NBNL-lijst controleren', 'Trafogegevens (Pk, P0) van de naamplaat overnemen'].map(wat => ({ wat, wie:'Fudura', klaar:false }));
+  const P = parseFloat(t.pmax.replace(',', '.')), kWb = Math.round(P * 1000 / t.n), typeA = P < 1, tests = P >= 5, ls = t.ls;
+  const todo = [
+    ['Fudura', `Ontwerp: ${t.n}× blok ${t.typ.split('-')[0]} op trafo ${fmtNl(parseFloat(t.tr.replace(',', '.')) * 1000)} kVA 10,5/0,69 kV, uk 6 %, Dyn5. Per blok ${ls}× 3×240 Cu (IT) LS-kabel.`],
+    ['Fudura', `Pmax begrenzen op ${fmtNl(P)} MW (${kWb} kW per omvormer) in PCS/EMS en vastleggen in het DO en het ESMD.${typeA ? ' Onder 1 MW = type A.' : ''}`],
+    ['Aannemer', 'Trafo bij plaatsing op aftakstand −2 (−5 %) zetten, spanningsloos. Stand op de naamplaat/het eenlijnschema noteren.'],
+    ['iwell / WSTECH', 'Spanningsbeveiliging omvormer: V< (UC0270) op 85 % en V> (UC0230) op 115 % Unom, met tijden (UC0280 / UC0240) volgens Netcode en netbeheerder.'],
+    ['iwell / WSTECH', 'Schriftelijk bevestigen: APS-ES 690 V mag continu draaien tussen 85 en 115 % Unom met de PQ-capability uit Additional Technical Data §2.5.'],
+    ['iwell / WSTECH', 'Blindvermogen: ±0,33 × Pmax op het aansluitpunt; Q-regeling (cos φ, Q(U) of Q-setpoint) instellen zoals de netbeheerder voorschrijft; P/Q-prioriteit afstemmen.'],
+    ['Fudura', 'Tab 4: echte kabellengtes (MS en LS), Sk″ of netimpedantie van de netbeheerder invullen en controleren dat alle 15 cases groen blijven.'],
+    ['Fudura', 'Typecode omvormer controleren op de NBNL-lijst (staat hij erop, dan vervalt bijlage 1).'],
+    ['Fudura', 'Trafogegevens Pk en P0 van de naamplaat overnemen (nu aanname).'],
+    ['Klant', 'Energie-inhoud (MWh), EAN, datum inbedrijfname en contactgegevens aanleveren.'],
+  ];
+  if (typeA) todo.splice(2, 0, ['Fudura', 'Type A: geen ESMD; installatie aanmelden bij de netbeheerder en de begrenzing onder 1 MW vastleggen in PCS/EMS.']);
+  else todo.push(['Fudura', 'BLOS-rapport maken (basispark) en met het ESMD aan de klant leveren; de klant dient in bij de netbeheerder.']);
+  if (tests) todo.push(['Fudura', 'Pmax ≥ 5 MW: tests op locatie plannen (LFSM-O/U, blindvermogen, wederinschakelen) en simulaties uitbesteden.']);
+  else if (!typeA) todo.push(['Fudura', 'Pmax < 5 MW: geen tests op locatie nodig.']);
+  p.open = todo.map(([wie, wat]) => ({ wat, wie, klaar:false }));
   return p;
 }
 function nieuwProject(naam, meta) {
@@ -751,7 +768,7 @@ function renderOpen() {
   if (!p) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="balk"><button class="knop vol" data-act="openplus">+ Open punt</button><span class="klein">${p.open.filter(o => !o.klaar).length} open</span></div>
   <div class="tabelwrap"><table><tr><th style="width:40px">Klaar</th><th>Wat</th><th style="width:22%">Van wie</th><th style="width:40px"></th></tr>
-  ${p.open.map((o, i) => `<tr><td><input type="checkbox" data-ok="${i}"${o.klaar ? ' checked' : ''} style="width:20px;height:20px"></td><td><input data-ow="${i}" value="${esc(o.wat)}"></td><td><input data-oi="${i}" value="${esc(o.wie)}"></td><td><button class="knop rood" data-odel="${i}" aria-label="Verwijderen">×</button></td></tr>`).join('')}
+  ${p.open.map((o, i) => `<tr><td><input type="checkbox" data-ok="${i}"${o.klaar ? ' checked' : ''} style="width:20px;height:20px"></td><td><textarea data-ow="${i}" rows="${Math.max(1, Math.ceil(String(o.wat).length / 110))}" style="width:100%;resize:vertical;font:inherit;line-height:1.35">${esc(o.wat)}</textarea></td><td><input data-oi="${i}" value="${esc(o.wie)}"></td><td><button class="knop rood" data-odel="${i}" aria-label="Verwijderen">×</button></td></tr>`).join('')}
   ${p.open.length ? '' : '<tr><td colspan="4" class="klein">Nog geen open punten.</td></tr>'}</table></div>`;
 }
 
