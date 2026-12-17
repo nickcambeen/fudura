@@ -735,17 +735,11 @@ const people=()=>[...new Set(S.projects.flatMap(p=>[p.owner,p.engineer,p.detail,
 function banner(){return S.banner?`<div class="banner">${esc(S.banner)}</div>`:""}
 const isAdmin=()=>S.role==="Beheerder";
 const canEditHead=()=>isAdmin()||S.role==="Projectleider";
-/* fictieve personen per functie, aangevuld met de namen uit de projecten */
-const PERSONAS=[["Mark Jansen","Projectleider"],["Lotte Verbeek","Projectleider"],["Ruben de Wit","Sales engineer"],["Iris Bakker","Sales engineer"],
-  ["Daan Koster","Accountmanager"],["Thomas van Dijk","Detailengineer"],["Sophie Meijer","Detailengineer"],["Bram Visser","Tekenaar"],["Eva Smits","Tekenaar"],
-  ["Nina Willems","Werkvoorbereider"],["Elektro Brabant BV","Aannemer"],["Installatietechniek Zuid BV","Aannemer"]];
 function personas(){
   let list=[];
   if(S.team&&Array.isArray(S.team.members)){
     S.team.members.forEach(m=>{const rs=Array.isArray(m.roles)&&m.roles.length?m.roles:[m.title||"Overig"];rs.forEach(r=>list.push([m.name,r]))});
-    const covered=new Set(list.map(x=>x[1]));
-    PERSONAS.forEach(([n,r])=>{if(!covered.has(r))list.push([n,r])});
-  }else list=PERSONAS.map(x=>x.slice());
+  }
   const has=(n,r)=>list.some(([a,b])=>a.toLowerCase()===n.toLowerCase()&&b===r);
   S.projects.forEach(p=>[["owner","Projectleider"],["engineer","Sales engineer"],["detail","Detailengineer"],["drafter","Tekenaar"],["contractor","Aannemer"]]
     .forEach(([k,r])=>{if(p[k]&&!has(p[k],r))list.push([p[k],r])}));
