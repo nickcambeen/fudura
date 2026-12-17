@@ -513,6 +513,7 @@ tr.actdetail > td{background:#f8fbfd;padding:10px 12px}
 .mtext{font-size:13px;margin:2px 0}
 .mact{display:flex;gap:6px;flex:none}
 .mrow form.reply{margin-top:6px;max-width:560px}
+#newWrap .field.miss input,#newWrap .field.miss select{border-color:var(--bad);background:var(--bad-soft)}
 .atpop{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);min-width:220px;max-height:260px;overflow:auto;padding:4px}
 .atpop button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
 .atpop button small{color:var(--muted)}
@@ -1420,15 +1421,16 @@ function openNew(){
       <label class="field" for="n_route" style="grid-column:1/-1"><span class="lbl">Hoe komt het binnen?</span><select id="n_route">
         <option value="calc">Gecalculeerde aanvraag: start bij intake (planner, bij 0.2 toebedelen)</option>
         <option value="lightning">Lightning (standaardofferte): gescoord, start bij 1.1 (teammanager)</option></select></label>
-      <label class="field" for="n_nr"><span class="lbl">AFAS-projectnummer</span><input id="n_nr" class="mono" placeholder="bv. 114239"></label>
+      <label class="field" for="n_nr"><span class="lbl">AFAS-projectnummer *</span><input id="n_nr" class="mono" placeholder="bv. 114239"></label>
       
-      <label class="field" for="n_name" style="grid-column:1/-1"><span class="lbl">Projectnaam</span><input id="n_name" placeholder="bv. BESS 2 MW met nieuw MS-veld"></label>
-      <label class="field" for="n_client"><span class="lbl">Klant</span><input id="n_client"></label>
-      <label class="field" for="n_loc"><span class="lbl">Locatie</span><input id="n_loc"></label>
+      <label class="field" for="n_name" style="grid-column:1/-1"><span class="lbl">Projectnaam *</span><input id="n_name" placeholder="bv. BESS 2 MW met nieuw MS-veld"></label>
+      <label class="field" for="n_client"><span class="lbl">Klant *</span><input id="n_client"></label>
+      <label class="field" for="n_loc"><span class="lbl">Locatie *</span><input id="n_loc"></label>
       <label class="field" for="n_owner"><span class="lbl">Projectleider</span><select id="n_owner">${personOptions("Projectleider","","Nog niet bekend")}</select></label>
-      <label class="field" for="n_se"><span class="lbl">Engineer</span><select id="n_se">${personOptions("Engineer","","Nog niet bekend")}</select></label>
-      <label class="field" for="n_due"><span class="lbl">Gewenste opleverdatum</span><input id="n_due" type="date"></label>
+      <label class="field" for="n_se"><span class="lbl" id="n_se_lbl">Engineer *</span><select id="n_se">${personOptions("Engineer","","Nog niet bekend")}</select></label>
+      <label class="field" for="n_due"><span class="lbl">Gewenste opleverdatum *</span><input id="n_due" type="date"></label>
     </div>
+    <p class="small" id="n_hint">* verplicht. Projectleider mag leeg blijven.</p>
     <label class="check"><input type="checkbox" id="n_tpl" checked> Standaardactiviteiten per fase toevoegen</label>
     <datalist id="peopleNew">${people().map(o=>`<option value="${esc(o)}">`).join("")}</datalist>
     <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button" data-act="closeNew">Annuleren</button><button class="btn primary" type="button" data-act="createNew" id="n_go">Project aanmaken</button></div>
@@ -1437,7 +1439,12 @@ function openNew(){
 }
 function closeNew(){S.newOpen=false;$("#newWrap")?.remove()}
 async function createNew(){
-  const name=$("#n_name").value.trim();if(!name){$("#n_name").focus();toast("Vul een projectnaam in");return}
+  const name=$("#n_name").value.trim(),route=$("#n_route").value;
+  /* verplicht: alles behalve projectleider; engineer alleen bij een gecalculeerde aanvraag (bij Lightning kiest de projectleider die bij 1.1) */
+  const req=[["n_nr","het AFAS-projectnummer"],["n_name","een projectnaam"],["n_client","de klant"],["n_loc","de locatie"],...(route==="calc"?[["n_se","de engineer"]]:[]),["n_due","de gewenste opleverdatum"]];
+  document.querySelectorAll("#newWrap .field.miss").forEach(x=>x.classList.remove("miss"));
+  const miss=req.filter(([id])=>!$("#"+id).value.trim());
+  if(miss.length){miss.forEach(([id])=>$("#"+id).closest(".field").classList.add("miss"));$("#"+miss[0][0]).focus();toast("Vul nog in: "+miss.map(x=>x[1]).join(", "));return}
   const now=nowISO(),data={nr:$("#n_nr").value.trim(),name,type:TYPES[0],client:$("#n_client").value.trim(),loc:$("#n_loc").value.trim(),owner:$("#n_owner").value.trim(),engineer:$("#n_se").value.trim(),due:$("#n_due").value,
     status:"ok",phase:0,phaseSince:now,intakeStart:todayStr(),acts:$("#n_tpl").checked?templateActs():[],createdAt:now,route:$("#n_route").value};
   /* Lightning: offerte is al gescoord, dus de intake vervalt en het project start in fase 1 */
@@ -1466,6 +1473,8 @@ function atUpdate(ta){
 }
 function atPick(k){const ta=AT.ta,it=AT.list[k];if(!ta||!it)return;const pos=ta.selectionStart,ins="@"+it[0]+" ";
   ta.value=ta.value.slice(0,AT.from)+ins+ta.value.slice(pos);const c=AT.from+ins.length;ta.focus();ta.setSelectionRange(c,c);atClose();if(ta.closest("form.reply"))S.replyDraft=ta.value}
+document.addEventListener("change",e=>{if(e.target.id==="n_route"){const l=$("#n_se_lbl");if(l)l.textContent=e.target.value==="calc"?"Engineer *":"Engineer (kiest de projectleider bij 1.1)";l?.closest(".field").classList.remove("miss")}});
+document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest("#newWrap .field.miss");if(f&&e.target.value.trim())f.classList.remove("miss")});
 document.addEventListener("input",e=>{const ta=e.target;if(ta.tagName==="TEXTAREA"&&ta.name==="c"){if(ta.closest("form.reply"))S.replyDraft=ta.value;AT.i=AT.ta===ta?AT.i:0;atUpdate(ta)}});
 document.addEventListener("keydown",e=>{if(!AT.el||e.target!==AT.ta)return;
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();AT.i=(AT.i+(e.key==="ArrowDown"?1:-1)+AT.list.length)%AT.list.length;atUpdate(AT.ta)}
