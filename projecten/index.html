@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Projectmanagement systeem · Fudura</title>
+<title>Puls · Fudura</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -722,7 +722,7 @@ tr.actdetail > td{background:#f7fafc;padding:14px 16px}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><div class="notice"><strong>Projectmanagement systeem laden…</strong></div></div>
+<div class="wrap" id="app"><div class="notice"><strong>Puls laden…</strong></div></div>
 <div id="toast" class="toast" hidden></div>
 <script>
 /* ---------- backend (Supabase RPC, code wordt server-side gecontroleerd) ---------- */
@@ -910,7 +910,8 @@ function loginHTML(msg){
   const reg=S.authMode==="reg";
   return `<div class="login"><div class="login-box">
     <div class="brand"><img src="/icon-192.png" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:6px;border-radius:3px">Fudura</div>
-    <h1>Projectmanagement systeem</h1>
+    <h1>Puls</h1>
+    <p class="small" style="margin-top:-6px">Projectmanagement team PER</p>
     <p class="small">${reg?"Maak een account met je naam uit het team, je e-mail en een wachtwoord.":"Log in met je account."}</p>
     <form id="loginForm" autocomplete="on">
       ${reg?`<label class="field" for="lgName"><span class="lbl">Je naam</span><select id="lgName"><option value="">Kies je naam…</option>${(S.freeNames||[]).map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>`:""}
@@ -1024,7 +1025,7 @@ function personOptions(role,cur,emptyLabel){
   return o;
 }
 function headerHTML(){
-  return `<header class="top"><div><a class="logo" href="/" title="Fudura-site"><img src="/icon-192.png" alt="Fudura" width="30" height="30"></a><div class="brand">Fudura</div><h1>Projectmanagement systeem</h1><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
+  return `<header class="top"><div><a class="logo" href="/" title="Fudura-site"><img src="/icon-192.png" alt="Fudura" width="30" height="30"></a><div class="brand">Fudura</div><h1>Puls</h1><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${personaSelect()}${viewingAs()?`<span class="aschip" title="Wat je afvinkt of wijzigt wordt echt opgeslagen">${esc(S.role)} · wijzigingen worden echt opgeslagen</span><button class="btn" type="button" data-act="backToAdmin">Terug naar beheerder</button>`:""}${realAdmin()?"":`<span class="small">${esc(S.me)} · ${esc(S.role)}</span>`}<button class="btn" type="button" data-act="logout">Afmelden</button>${isAdmin()?`<button class="btn primary" type="button" data-act="new">+ Nieuw project</button>`:""}</div></header>`;
 }
 /* ---------- wie doet wat ---------- */
