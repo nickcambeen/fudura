@@ -42,6 +42,13 @@
   a.puls .pt > span { color: #a9cfe6; font-size: 14.5px; }
   a.puls .beta-tag { font-size: 11px; padding: 3px 7px; margin-left: 6px; vertical-align: 2px; }
   a.puls .pgo { flex: none; background: #36b0e2; color: #0b2a4a; font-weight: 700; padding: 9px 16px; border-radius: 999px; font-size: 14px; }
+  a.puls.esmd { background: linear-gradient(120deg, #0b3a2c 0%, #0f5a3f 55%, #1f8a5a 100%); box-shadow: 0 8px 24px rgba(15,90,63,.2); }
+  a.puls.esmd .pt > span { color: #b5e6cb; }
+  a.puls.esmd .pgo { background: #4fd18b; color: #0b3a2c; }
+  a.puls.kk { background: linear-gradient(120deg, #2a1a0b 0%, #5a3510 55%, #b8661c 100%); box-shadow: 0 8px 24px rgba(90,53,16,.2); }
+  a.puls.kk .pt > span { color: #f1d2ad; }
+  a.puls.kk .pgo { background: #f2a34a; color: #2a1a0b; }
+  a.puls .bico { flex: none; width: 52px; height: 52px; }
   @media (max-width: 640px) { a.puls { flex-direction: column; align-items: flex-start; gap: 12px; } }
   .kaart.later .voet { color: var(--muted); }
   svg.ico { width: 34px; height: 34px; color: var(--blauw); }
@@ -63,6 +70,16 @@
     <svg viewBox="0 0 132 34" height="44" role="img" aria-label="Puls"><defs><linearGradient id="hpg" x1="0" x2="1"><stop offset="0" stop-color="#36b0e2"/><stop offset="1" stop-color="#2ec4a6"/></linearGradient></defs><path d="M2 19h11l4-10 6 21 5-17 3 6h8" fill="none" stroke="url(#hpg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="19" r="2.6" fill="#2ec4a6"/><text x="50" y="27" fill="#fff" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="27" letter-spacing="3">PULS</text></svg>
     <span class="pt"><b>Projectmanagement team PER <span class="beta-tag">Beta</span></b><span>Al je projecten per fase, je taken in de activiteitenbak en opmerkingen van collega's op één plek. Volgt de stappen uit de werkinstructie.</span></span>
     <span class="pgo">Openen →</span>
+  </a>
+  <a class="puls esmd" href="tools/conformiteit/">
+    <svg class="bico" viewBox="0 0 34 34" fill="none" stroke="#4fd18b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h13l6 6v22H8z"/><path d="M21 3v6h6"/><path d="M12 19l3 3 6-7"/></svg>
+    <span class="pt"><b>PGMD / ESMD-wijzer</b><span>Welk netcode-document per project, wat je moet aanleveren en testen, invulhulp per veld, standaard EOS-templates en loadflowcheck van de aftakstand.</span></span>
+    <span class="pgo">Openen →</span>
+  </a>
+  <a class="puls kk" href="https://kabelkompas.nl" target="_blank" rel="noopener">
+    <svg class="bico" viewBox="0 0 34 34" fill="none" stroke="#f2a34a" stroke-width="2.2" aria-hidden="true"><circle cx="17" cy="17" r="12"/><circle cx="12" cy="14" r="2.5"/><circle cx="22" cy="14" r="2.5"/><circle cx="17" cy="22" r="2.5"/></svg>
+    <span class="pt"><b>Kabelkompas</b><span>Kabels dimensioneren volgens NEN 1010: stroom, spanningsval, kortsluiting en beveiliging.</span></span>
+    <span class="pgo">Openen ↗</span>
   </a>
 
   <div class="grid" id="overzicht">
@@ -231,7 +248,7 @@
     let gevonden = false;
     cats.forEach(c => { const aan = c.id === id; c.hidden = !aan; if (aan) gevonden = true; });
     document.getElementById('overzicht').hidden = gevonden;
-    document.getElementById('pulsBanner').hidden = gevonden;
+    document.querySelectorAll('a.puls').forEach(b => b.hidden = gevonden);
     document.querySelector('.sub').textContent = gevonden ? '' : 'Kies een categorie.';
     window.scrollTo(0, 0);
   }
