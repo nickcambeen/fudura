@@ -470,8 +470,8 @@ const STAPPEN = [
   { f:2, t:"Aansluiten MS en LS", rol:"Aannemer + werkverantwoordelijke",
     doel:"De installatie veilig aansluiten volgens het ontwerp.",
     input:["SLD en installatieschema's","Instelbladen","Afspraken over afschakelmomenten met klant en netbeheerder"],
-    doen:["Werken onder BEI, met de werkverantwoordelijke (WV'er) op locatie","Aannemer plant het schakelmoment met de netbeheerder (en met de klant)","Afschakelen bij klant of netbeheerder volgens afspraak","MS en LS aansluiten volgens SLD en installatieschema's"],
-    uit:[], klaar:["Alles aangesloten volgens ontwerp; klaar voor de eerste inspectie"] },
+    doen:["Werken onder BEI, met de werkverantwoordelijke (WV'er) op locatie","Aannemer maakt het schakelprogramma en plant het schakelmoment met de netbeheerder (en met de klant)","Afschakelen bij klant of netbeheerder volgens het schakelprogramma","MS en LS aansluiten volgens SLD en installatieschema's"],
+    uit:["Schakelprogramma"] },
   { f:2, t:"Voortgang en afwijkingen", rol:"Projectleider",
     doel:"Grip op planning, afwijkingen en meerwerk tijdens de uitvoering.",
     input:["Planning","Meldingen van aannemer en WV'er"],
@@ -483,12 +483,12 @@ const STAPPEN = [
     doen:["Aannemer meldt het werk gereed bij de projectleider","Projectleider plant de eerste inspectie (3.1) en, bij EOS, de SAT (3.2)"],
     uit:[], klaar:["Aannemer heeft gereedgemeld","Inspectie is ingepland"] },
 
-  // ---------- fase 4 ----------
+  // ---------- fase 3 ----------
   { f:3, t:"Eerste inspectie en inbedrijfname", rol:"Projectleider",
     doel:"Aantonen dat de nieuwe installatie veilig is voordat hij in gebruik gaat. Voor LS is een eerste inspectie volgens NEN 1010 verplicht.",
-    input:["Gebouwde installatie","Definitief ontwerp (SLD, installatieschema's, kabelberekeningen)"],
+    input:["Schakelprogramma van de aannemer (2.4)","Gebouwde installatie","Definitief ontwerp (SLD, installatieschema's, kabelberekeningen)"],
     doen:["De projectleider maakt de eerste inspectie (met de template Inspectierapport NEN 1010)","LS: eerste inspectie volgens NEN 1010 (deel 6): visuele inspectie en metingen, o.a. continuïteit beschermingsleidingen, isolatieweerstand, impedantie foutstroomketen (Zs) en werking aardlek/IMD","MS: inbedrijfstelling en inspectie volgens NEN 3840 / NEN-EN-IEC 61936-1","Gebreken herstellen en opnieuw meten","IV'er beoordeelt de rapporten en geeft vrij voor inschakelen. LS: Fudura is nooit IV'er van het LS-deel; de vrijgave van LS ligt bij de IV'er van de klant","Inschakelen volgens schakelprogramma"],
-    uit:["Inspectierapport eerste inspectie NEN 1010 [LS]", "Inspectie-/inbedrijfstellingsrapport MS [MS]", "Schakelprogramma"],
+    uit:["Inspectierapport eerste inspectie NEN 1010 [LS]", "Inspectie-/inbedrijfstellingsrapport MS [MS]"],
     open:[] },
   { f:3, sk:["FAT/SAT","Testen secundair"], t:"SAT uitvoeren", alleen:"EOS", rol:"IV'er", eng:true, concept:true,
     open:["Nog onduidelijk of de SAT nodig is, of dat de eerste inspectie (3.1) voldoet. Vastleggen wat de SAT toevoegt (o.a. functionele test EOS/EMS, beveiligingen) en wanneer hij verplicht is."],
@@ -525,7 +525,7 @@ const STAPPEN = [
     doen:["Bij afwijkingen in lengtes of kabeltypen (lijst met afwijkingen, 3.3) werkt de engineer de kabelberekening bij voordat hij naar de klant gaat","Opleverdossier samenstellen met alle stukken uit de input","Dossier naar de klant sturen en de installatie formeel overdragen","Openstaande punten (bijv. NOK's uit de SAT) met eigenaar en datum aan de klant melden","Project doorzetten naar Afronding"],
     uit:["Opleverdossier aan de klant"] },
 
-  // ---------- fase 5 ----------
+  // ---------- fase 4 ----------
   { f:4, t:"Nacalculatie en evaluatie", rol:"Projectleider + engineer (optioneel)",
     doel:"Leren voor het volgende project: de echte kosten en lessen komen terug in de calculaties en in deze werkinstructie.",
     input:["Calculatie (0.7, eventueel bijgewerkt in 1.8)","Werkelijke kosten in AFAS: uren, materiaal, facturen aannemer","Meerwerk"],
@@ -674,7 +674,7 @@ const DOCS = {
   "Inmeetgegevens (DXF)": { opslaan:"7. Revisie & Foto's", wat:"Inmeetgegevens van wat er gebouwd is, aangeleverd door de aannemer. Ze worden verwerkt in ArcGIS.", eisen:["Kabels, objecten en tracés","Op RD-coördinaten","Geschikt om te verwerken in ArcGIS"], format:"DXF", wie:"Aannemer" },
   "Inmeetgegevens aannemer (DXF)": { zie:"Inmeetgegevens (DXF)" },
   "Meerwerkopgave (indien van toepassing)": { opslaan:"2. Fin. & Planning", wat:"Vastlegging van wat er verandert ten opzichte van de offerte en wat dat kost. Alleen als er meerwerk is.", eisen:["Wat verandert er ten opzichte van de offerte","Waarom (wens van de klant, situatie ter plekke, schouw)","Kosten van het meerwerk","Schriftelijk akkoord van de klant (bijv. per mail)"], format:"PDF", wie:"Projectleider" },
-  "Schakelprogramma": { opslaan:"6. Inbedrijfsstelling", wat:"Programma voor het schakelen bij aansluiten en inbedrijfname.", eisen:["Schakelstappen in de juiste volgorde","Wie schakelt (en wie is werkverantwoordelijke)","Afgesproken moment met de netbeheerder en de klant"], format:"PDF", wie:"Aannemer" },
+  "Schakelprogramma": { opslaan:"6. Inbedrijfsstelling", wat:"Programma voor het schakelen bij aansluiten en inbedrijfname. De aannemer maakt het vóór het aansluiten (2.4); bij de inbedrijfname (3.1) wordt ermee geschakeld.", eisen:["Schakelstappen in de juiste volgorde","Wie schakelt (en wie is werkverantwoordelijke)","Afgesproken moment met de netbeheerder en de klant"], format:"PDF", wie:"Aannemer" },
   "Lijst met wijzigingen en eventueel meerwerk": { zie:"Meerwerkopgave (indien van toepassing)" },
   "Projectmap op de PER-schijf onder AFD-PER - 0. Projecten › letter klant › klantmap, met de vaste mappenstructuur uit 0. Template": { titel:"Projectmap", wat:"Elke projectmap krijgt dezelfde structuur: kopieer de map 0. Template (OneDrive › Fudura B.V › AFD-PER - 0. Projecten › 0. Template).",
     eisen:["0. Calculatie: projectplan (template Projectplan + Maatwerk projectplannen LINKS), calculatie-PDF","1. Alg. & Comm: aanvraag, offerte, correspondentie, actielijst (template A&B lijst)","2. Fin. & Planning: projectkosten (template 10xxxx-Template project kosten-jjjjmmdd), planning, meerwerk","3. Werkvoorbereiding: reservering (bevestigingsformulier), VGM-plan, KLIC, BDOK, uitvoeringspakket","4. Engineering: SLD, kabelberekening, Vision, netberekening, tekeningen, PGS, EMS (template OT-Ontwerp)","5. Realisatie: overdrachtsformulier aannemer (uit AFAS)","6. Inbedrijfsstelling: inspectierapporten, SAT, pre-commissioning checklist (bijv. DELTerra C)","7. Revisie & Foto's: 001_Schouw, 002_Plaatsing, 003_IBS, revisie en inmeetgegevens","8. Diversen"],
