@@ -1107,7 +1107,7 @@ function actDetailHTML(p,a){
   return `${toolHTML(p,a)}<div class="ad">
     <div class="ad-col"><h3>Checklist</h3>
       ${chk.length?chk.map(c=>`<label class="chk"><input type="checkbox" data-chk="${a.id}|${c.id}" ${c.done?"checked":""} ${can?"":"disabled"}><span>${esc(c.text)}</span>${canEditHead()?`<button type="button" class="rowbtn" data-delchk="${a.id}|${c.id}" aria-label="Verwijderen">✕</button>`:""}</label>`).join(""):`<div class="small">Geen checklist.</div>`}
-      ${chk.length?`<div class="small">${chkOpen(a)?`Afronden kan als alles is afgevinkt (${chkOpen(a)} open).`:"Checklist compleet."}</div>`:""}
+      ${chk.length?`<div class="small">${chkOpen(a)?`${chkOpen(a)} open. Rond je de taak af, dan wordt de checklist meteen afgevinkt.`:"Checklist compleet."}</div>`:""}
       ${can?`<form class="adform" data-form="chk" data-aid="${a.id}"><input name="t" placeholder="Punt toevoegen" aria-label="Checklistpunt"><button class="btn" type="submit">+</button></form>`:""}
     </div>
     <div class="ad-col"><h3>Documenten</h3>
@@ -1210,8 +1210,8 @@ function openProject(id){
 
 /* acties wijzigen; wordt een doorzet-taak afgerond, dan gaat het project meteen naar de volgende fase */
 async function saveActs(pp,acts,msg){
-  const blocked=acts.find(a=>a.status==="afgerond"&&!(pp.acts||[]).find(o=>o.id===a.id&&o.status==="afgerond")&&chkOpen(a)>0);
-  if(blocked){toast(`Eerst de checklist afvinken (${chkOpen(blocked)} open)`);render();return false}
+  /* afronden mag altijd: wie de taak afvinkt, bevestigt daarmee ook de checklist */
+  acts=acts.map(a=>a.status==="afgerond"&&!(pp.acts||[]).find(o=>o.id===a.id&&o.status==="afgerond")&&chkOpen(a)>0?{...a,checklist:effChk(a).map(c=>({...c,done:true}))}:a);
   const tr=acts.find(a=>a.trans&&a.phase===pp.phase&&a.status==="afgerond"&&!(pp.acts||[]).find(o=>o.id===a.id&&o.status==="afgerond"));
   if(tr&&pp.phase<LAST){
     const np=pp.phase+1;
