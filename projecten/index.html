@@ -736,6 +736,9 @@ header.top > div:first-child{gap:12px}
 .teamgo{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:900px){.teamf{grid-template-columns:1fr}}
 .pbeta{font:700 11px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#e07b1f;padding:4px 7px;border-radius:5px}
+.tlink{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tlink:hover{color:var(--accent);text-decoration:underline}
+div.taskrow{cursor:default}
 </style>
 </head>
 <body>
@@ -1120,10 +1123,10 @@ function inboxHTML(){
         <span class="num ${late?"late":""}">${g.next?fmtDate(g.next):"—"}${dl!=null&&dl<=4?`<span class="dl">${dl<0?Math.abs(dl)+" dg te laat":dl===0?"vandaag":dl===1?"morgen":"nog "+dl+" dg"}</span>`:""}</span>
         <span>${g.ready?`<span class="badge">${g.ready}</span> te doen`:""}${g.rows.length>g.ready?`<span class="small">${g.ready?" · ":""}${g.rows.length-g.ready} wacht</span>`:""}</span>
       </button>
-      ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)&&!extWait(p,a)&&!(a.trans&&waitsOn(p,a))).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
+      ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)&&!extWait(p,a)&&!(a.trans&&waitsOn(p,a))).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<div class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title">${esc(a.title)}${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
-        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")}
+        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
+        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>`}).join("")}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
       </div>`}).join("")}
@@ -1202,11 +1205,11 @@ function mineHTML(list){
         <span class="num ${next&&next<t?"late":""}">${next?fmtDate(next):"—"}${dl!=null&&dl<=4?`<span class="dl">${dl<0?Math.abs(dl)+" dg te laat":dl===0?"vandaag":dl===1?"morgen":"nog "+dl+" dg"}</span>`:""}</span>
         <span>${pr.total?`<span class="prog sm"><i style="width:${Math.round(pr.done/pr.total*100)}%"></i></span> <span class="small">${pr.done}/${pr.total}</span>`:""}</span>
       </button>
-      ${open?`<div class="ib-body">${acts.map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<t&&!done,who=effOwner(p,a)||("Iedere "+a.role.toLowerCase());return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
+      ${open?`<div class="ib-body">${acts.map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<t&&!done,who=effOwner(p,a)||("Iedere "+a.role.toLowerCase());return `<div class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title">${esc(a.title)}${extTag(a)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
+        <span class="tr-title"><button type="button" class="tlink" data-gotask="${esc(p.id)}|${a.id}">${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
         <span class="tr-who small">${esc(who)}</span>
-        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
+        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></div>`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button></div></div>`:""}
       </div>`}).join("")}
   </div>`;
@@ -1606,6 +1609,7 @@ function dashboardHTML(){
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-open],[data-task],[data-act],[data-toggle]");if(t&&t.tagName==="A")return;if(!t||!S.code)return;
   if(t.dataset.dashphase!==undefined){S.section="all";S.phaseFilter=+t.dataset.dashphase;render();return}
+  if(t.dataset.gotask){const [pid,aid]=t.dataset.gotask.split("|"),pp=proj(pid),aa=pp&&(pp.acts||[]).find(x=>x.id===aid);if(!pp)return;openProject(pid);if(aa){S.selPhase=aa.phase;S.openAct=aid;render()}return}
   if(t.dataset.info){e.preventDefault();e.stopPropagation();openInfo(+t.dataset.info);return}
   if(t.dataset.phasef!==undefined){const v=+t.dataset.phasef;S.phaseFilter=S.phaseFilter===v?null:v;render();return}
   if(t.dataset.view){S.view=t.dataset.view;put(localStorage,"pb-view",S.view);render();return}
@@ -1686,7 +1690,11 @@ document.addEventListener("change",async e=>{
   if(id==="fOwner"){S.fOwner=t.value;render();return}
   if(id==="fDone"){S.showDone=t.checked;put(localStorage,"pb-done",t.checked?"1":"0");render();return}
   if(id==="actFilter"){S.actFilter=t.value;render();return}
-  if(t.dataset.done&&(t.dataset.proj||S.taskProj)){const tp=proj(t.dataset.proj||S.taskProj);if(!tp)return;t.disabled=true;
+  if(t.dataset.done&&(t.dataset.proj||S.taskProj)){const tp=proj(t.dataset.proj||S.taskProj);if(!tp)return;
+    const ta=(tp.acts||[]).find(x=>x.id===t.dataset.done);
+    /* stappen met een eigen invulscherm (1.1 team) open je, in plaats van ze direct af te vinken */
+    if(t.checked&&ta&&/^1\.1 /.test(ta.title)){t.checked=false;$("#taskWrap")?.remove();S.taskProj=null;openProject(tp.id);S.selPhase=ta.phase;S.openAct=ta.id;render();toast("Kies het team en sla op, dan wordt 1.1 afgerond");return}
+    t.disabled=true;
     const st=t.checked?"afgerond":"open";
     if(await saveActs(tp,(tp.acts||[]).map(a=>a.id===t.dataset.done?{...a,status:st,doneAt:st==="afgerond"?todayStr():""}:a),t.checked?"Taak afgerond":"Taak heropend")){S.selPhase=null;render()}else t.disabled=false;
     return}
