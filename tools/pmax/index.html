@@ -58,7 +58,7 @@
 <p class="sub">Hoeveel werkzaam vermogen (Pmax) je kunt opgeven als de omvormers ook het verplichte blindvermogen op het aansluitpunt moeten leveren. Gebruik de standaardtabel; reken alleen bij een afwijkende opstelling.</p>
 
 <div class="kaart meta">
-  <div><b>Standaard Fudura</b>Pmax ≈ 93 % van de kVA van de omvormer(s), trafo uk 6 % op aftakstand −2 (−5 %), omvormer 85–115 % Unom</div>
+  <div><b>Standaard Fudura</b>Pmax ≈ 93 % van de kVA van de omvormer(s), trafo 10,75/0,69 kV op 10,00 kV gezet, omvormer 85–115 % Unom</div>
   <div><b>Eis</b>Q leveren én opnemen ≥ <span id="qTxt">0,33</span> × Pmax op het aansluitpunt (Netcode art. 3.19)</div>
   <div><b>Wanneer</b>In het VO bepalen; vastleggen in DO en ESMD/PGMD</div>
   <div><b>Hoort bij</b>Stap 1.10 werkinstructie · <a href="/tools/conformiteit/">PGMD / ESMD-wijzer</a></div>
@@ -69,12 +69,15 @@
 <table id="std"><thead><tr><th class="num">Omvormer (kVA)</th><th class="num">Trafo (kVA)</th><th class="num">Max. Pmax (kW)</th><th class="num">Pmax / S</th><th>Type</th></tr></thead><tbody></tbody></table>
 <h2>Spanning op de omvormer: aftakstand</h2>
 <div class="kaart">
-  <p>Met de begrenzing is kVA en stroom opgelost; wat overblijft is de spanning op de omvormerklemmen over alle 15 Netcode-cases (0,85–1,10 pu op het aansluitpunt). Doorgerekend met de loadflow van de PGMD/ESMD-wijzer voor WSTECH APS1250 op 1600 kVA en APS2500 op 2500 kVA (10,5/0,69 kV, uk 6 %, MS 100 m, LS 10 m):</p>
-  <table><thead><tr><th>Spanningsbereik omvormer</th><th>Stand −2</th><th>Stand −1</th><th>Stand 0</th></tr></thead><tbody>
-    <tr><td>±10 % (datasheet: 621–759 V)</td><td>13/15 (case 7 U hoog, case 13 U laag)</td><td>12/15</td><td>11/15</td></tr>
-    <tr class="std"><td>85–115 % (PQ-diagrammen WSTECH)</td><td>15/15 ✓</td><td>14/15 (case 13)</td><td>14/15 (case 13)</td></tr>
+  <p>Met de begrenzing is kVA en stroom opgelost; wat overblijft is de spanning op de omvormerklemmen over alle 15 Netcode-cases (0,85–1,10 pu op het aansluitpunt). Standaard trafo: <b>10,75/0,69 kV, stappen van 250 V</b>. Doorgerekend met de loadflow van de PGMD/ESMD-wijzer (Uc 10 kV, MS 100 m, LS 10 m), WSTECH APS1250 op 1600 kVA en APS2500 op 2500 kVA geven hetzelfde beeld:</p>
+  <table><thead><tr><th>Stand primair</th><th>Omvormer ±10 % (datasheet)</th><th>Omvormer 85–115 %</th></tr></thead><tbody>
+    <tr><td>11,00 kV</td><td>6/15</td><td>9/15</td></tr>
+    <tr><td>10,75 kV (standaard)</td><td>11/15</td><td>12/15 (cases 11, 12, 13)</td></tr>
+    <tr><td>10,50 kV</td><td>11/15</td><td>14/15 (case 13)</td></tr>
+    <tr><td>10,25 kV</td><td>12/15</td><td>14/15 (case 13)</td></tr>
+    <tr class="std"><td>10,00 kV</td><td>–</td><td>15/15 ✓</td></tr>
   </tbody></table>
-  <div class="tip"><b>Standaard:</b> trafo op aftakstand −2 en de omvormer ingesteld op 85–115 % Unom (beveiliging V&lt; 85 %, V&gt; 115 % met de tijden uit de Netcode). Het datasheet noemt ±10 % als bedrijfsbereik; de Additional Technical Data (v360, §2.5) geeft PQ-diagrammen van 85 tot 115 % en verwijst voor andere bereiken naar WSTECH sales. <b>Laat WSTECH het bereik 85–115 % schriftelijk bevestigen</b> voordat je dit in het ESMD zet.</div>
+  <div class="tip"><b>Conclusie:</b> op 10,75 kV voldoet het niet. Alles groen vraagt <b>stand 10,00 kV</b> (3 stappen van 250 V omlaag) én een omvormer die 85–115 % Unom mag draaien. Op 10,25 kV blijft alleen case 13 over (0,85 pu op het aansluitpunt, omvormer zakt net onder 85 %). Check het aftakbereik van de trafo; zit 10,00 kV er niet in, dan is overleg met de netbeheerder over case 13 of een trafo met een groter aftakbereik nodig. Laat WSTECH het bereik 85–115 % schriftelijk bevestigen.</div>
 </div>
 <div class="tip">Zit je net boven 1 MW? Door te begrenzen tot onder 1 MW wordt het type A en vervalt het ESMD/PGMD. Doe dat alleen als de klant dat vermogen niet nodig heeft, en leg de begrenzing vast in de PCS/EMS.</div>
 

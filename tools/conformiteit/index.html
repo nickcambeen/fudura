@@ -625,7 +625,7 @@ if (!DB) {
   DB.projecten[id].lf = JSON.parse(JSON.stringify(LFGETEC));
   DB.actief = id; bewaar();
 }
-/* standaardopstellingen EOS: blok = WSTECH APS op een trafo (max. 2500 kVA), Pmax ≈ 93 % kVA, aftakstand −2, omvormer 85–115 % */
+/* standaardopstellingen EOS: blok = WSTECH APS op een trafo (max. 2500 kVA), Pmax ≈ 93 % kVA, trafo 10,75/0,69 kV met stappen van 250 V, omvormer 85–115 % */
 const STD_EOS = [
   { id:'a',   naam:'EOS < 1 MW (type A) · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'3', pmax:'0,99' },
   { id:'b1',  naam:'EOS 1,16 MW · 1× APS1250 / 1600 kVA', n:1, inv:'WSTECH APS1250 · 85–115 %', typ:'APS1250-ES-1-690-5', somv:'1,25', tr:'1,6', pk:'17', p0:'1,7', ls:'3', pmax:'1,164' },
@@ -639,21 +639,21 @@ function projectUitStandaard(t, naam) {
   const ok = w => ({ w, s:'ok' }), aan = w => ({ w, s:'aanname' });
   p.velden.esmd = {
     tech:ok('Elektrochemisch (LFP)'), pmax:ok(t.pmax), popn:aan(t.pmax), nomv:ok(String(t.n)), somv:ok(t.somv), merk:ok('WSTECH'), type:aan(t.typ),
-    park:ok('n.v.t. (EMS geeft alleen setpoints)'), t1s:ok(t.tr), t1u:aan('10,5 / 0,69'), t1uk:aan('6'), t1pk:aan(t.pk), t1p0:aan(t.p0), t1sg:aan('Dyn5'),
-    t1ton:ok('offline'), t1tst:ok('−2 (−5 %)'), uon:aan('U< 0,85 Unom (tijd volgens Netcode)'), uov:aan('U> 1,15 Unom (tijd volgens Netcode)')
+    park:ok('n.v.t. (EMS geeft alleen setpoints)'), t1s:ok(t.tr), t1u:ok('10,75 / 0,69'), t1uk:aan('6'), t1pk:aan(t.pk), t1p0:aan(t.p0), t1sg:aan('Dyn5'),
+    t1ton:ok('offline'), t1tst:aan('10,25 kV (2 stappen van 250 V omlaag); 10,0 kV als die stand er is'), uon:aan('U< 0,85 Unom (tijd volgens Netcode)'), uov:aan('U> 1,15 Unom (tijd volgens Netcode)')
   };
   const m = OMVORMERS[t.inv];
   p.lf = Object.assign(lfStandaard(), { Uc:'10', Plim:t.pmax, ntr:String(t.n), ninv:String(t.n),
     mstr:{ type:'MS 3×1×240 Al XLPE', L:'100', n:'1', eigen:{ R:'', X:'', C:'' } },
-    tr:{ S:t.tr, U1:'10,5', U2:'0,69', uk:'6', Pk:t.pk, P0:t.p0, step:'2,5', tap:'-2' },
+    tr:{ S:t.tr, U1:'10,75', U2:'0,69', uk:'6', Pk:t.pk, P0:t.p0, step:'2,326', tap:'-2' },
     ls:{ type:'LS 3×240 Cu (3-fase, IT)', L:'10', n:t.ls, eigen:{ R:'', X:'', C:'' } },
     inv:{ ...JSON.parse(JSON.stringify(m)), model:t.inv } });
   delete p.lf.inv.aanname;
   const P = parseFloat(t.pmax.replace(',', '.')), kWb = Math.round(P * 1000 / t.n), typeA = P < 1, tests = P >= 5, ls = t.ls;
   const todo = [
-    ['Fudura', `Ontwerp: ${t.n}× blok ${t.typ.split('-')[0]} op trafo ${fmtNl(parseFloat(t.tr.replace(',', '.')) * 1000)} kVA 10,5/0,69 kV, uk 6 %, Dyn5. Per blok ${ls}× 3×240 Cu (IT) LS-kabel.`],
+    ['Fudura', `Ontwerp: ${t.n}× blok ${t.typ.split('-')[0]} op trafo ${fmtNl(parseFloat(t.tr.replace(',', '.')) * 1000)} kVA 10,75/0,69 kV, uk 6 %, Dyn5. Per blok ${ls}× 3×240 Cu (IT) LS-kabel.`],
     ['Fudura', `Pmax begrenzen op ${fmtNl(P)} MW (${kWb} kW per omvormer) in PCS/EMS en vastleggen in het DO en het ESMD.${typeA ? ' Onder 1 MW = type A.' : ''}`],
-    ['Aannemer', 'Trafo bij plaatsing op aftakstand −2 (−5 %) zetten, spanningsloos. Stand op de naamplaat/het eenlijnschema noteren.'],
+    ['Aannemer', 'Trafo (standaard 10,75 kV, stappen van 250 V) bij plaatsing spanningsloos op 10,25 kV zetten; 10,0 kV als die stand er is. Stand op het eenlijnschema noteren.'],
     ['iwell / WSTECH', 'Spanningsbeveiliging omvormer: V< (UC0270) op 85 % en V> (UC0230) op 115 % Unom, met tijden (UC0280 / UC0240) volgens Netcode en netbeheerder.'],
     ['iwell / WSTECH', 'Schriftelijk bevestigen: APS-ES 690 V mag continu draaien tussen 85 en 115 % Unom met de PQ-capability uit Additional Technical Data §2.5.'],
     ['iwell / WSTECH', 'Blindvermogen: ±0,33 × Pmax op het aansluitpunt; Q-regeling (cos φ, Q(U) of Q-setpoint) instellen zoals de netbeheerder voorschrijft; P/Q-prioriteit afstemmen.'],
