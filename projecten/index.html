@@ -562,7 +562,7 @@ const PHASES=[
 const STATUSES={ok:{label:"Op schema",cls:"s-ok"},warn:{label:"Aandacht",cls:"s-warn"},bad:{label:"Vertraagd",cls:"s-bad"},hold:{label:"On hold",cls:"s-hold"}};
 const ACT_ST={open:"Open",bezig:"Bezig",geblokkeerd:"Geblokkeerd",afgerond:"Afgerond",nvt:"N.v.t."};
 const TYPES=["BESS op LS"];
-const ROLES=["Projectleider","Sales engineer","Detailengineer","Tekenaar","Accountmanager","Werkvoorbereider","Uitvoerder","Aannemer","Klant","Netbeheerder"];
+const ROLES=["Projectleider","Sales engineer","Detailengineer","Tekenaar","Accountmanager","Werkvoorbereider","Werkverantwoordelijke","Aannemer","Klant","Netbeheerder"];
 const TEMPLATE={
   0:[["Aanvraag registreren","Sales engineer"],["Schouw op locatie","Sales engineer"],
      ["Projectplan opstellen","Sales engineer","s"],["Calculatie opstellen","Sales engineer","s"],
@@ -573,7 +573,7 @@ const TEMPLATE={
      ["Contact opnemen met onderaannemer: afspraken maken","Projectleider","s"],
      ["Projecttekening maken","Tekenaar"],["Eendraadschema (SLD) opstellen","Tekenaar","s"],["Kabelberekening NEN 1010","Detailengineer"],["Review ontwerp (IV'er)","Detailengineer"],["Ontwerp vrijgeven","Projectleider","a"],["Doorzetten naar Werkvoorbereiding","Projectleider","at"]],
   2:[["Materiaal met lange levertijd bestellen","Werkvoorbereider"],["Aannemer contracteren","Werkvoorbereider"],["PGS 37-1 analyse","Detailengineer"],["V&G-plan en TRA","Werkvoorbereider"],["Uitvoeringsplanning vastleggen","Werkvoorbereider"],["SAT-formulier voorbereiden","Projectleider"],["Kick-off met aannemer","Projectleider"],["Doorzetten naar Realisatie","Projectleider","at"]],
-  3:[["Start uitvoering op locatie","Aannemer"],["Montage installatie","Aannemer"],["Kabels leggen en aansluiten","Aannemer"],["Voortgangscontrole","Uitvoerder"],["Meerwerk registreren","Projectleider"],["Doorzetten naar Oplevering","Projectleider","at"]],
+  3:[["Start uitvoering op locatie","Aannemer"],["Montage installatie","Aannemer"],["Kabels leggen en aansluiten","Aannemer"],["Voortgangscontrole","Werkverantwoordelijke"],["Meerwerk registreren","Projectleider"],["Doorzetten naar Oplevering","Projectleider","at"]],
   4:[["Eerste inspectie NEN 1010 / NEN 3140","Aannemer"],["Inbedrijfname en schakelen","Werkvoorbereider"],["SAT uitvoeren","Detailengineer"],["Opleverdossier aannemer aanleveren (inmeetgegevens en meetrapporten)","Aannemer"],["Revisie uit de uitvoering verwerken in tekeningen en SLD","Tekenaar","s"],["Opleverdossier samenstellen","Projectleider","s"],["Overdracht aan klant","Projectleider"],["Doorzetten naar Afronding","Projectleider","at"]],
   5:[["Nacalculatie","Projectleider"],["Evaluatie / lessons learned","Projectleider"],["Project administratief sluiten","Projectleider"]]
 };
@@ -781,7 +781,7 @@ function headerHTML(){
 /* ---------- wie doet wat ---------- */
 /* klanttaken (bv. offerte getekend) volgt de accountmanager op */
 const roleMatch=a=>a.role===S.role||(a.role==="Klant"&&S.role==="Accountmanager");
-const TEAM_FIELD={"Projectleider":"owner","Sales engineer":"engineer","Detailengineer":"detail","Tekenaar":"drafter","Aannemer":"contractor","Accountmanager":"am","Klant":"am","Werkvoorbereider":"wvb","Uitvoerder":"uitv"};
+const TEAM_FIELD={"Projectleider":"owner","Sales engineer":"engineer","Detailengineer":"detail","Tekenaar":"drafter","Aannemer":"contractor","Accountmanager":"am","Klant":"am","Werkvoorbereider":"wvb","Werkverantwoordelijke":"uitv"};
 function teamDefault(p,a){const f=TEAM_FIELD[a.role];return f&&p?(p[f]||""):""}
 function effOwner(p,a){return a.owner||teamDefault(p,a)}
 /* van wie is deze taak: van de behandelaar, of zolang niemand is toegewezen van iedereen met die functie */
@@ -911,7 +911,7 @@ function actsHTML(list){
 /* ---------- project dashboard ---------- */
 const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
-  ["owner","Projectleider","person"],["engineer","Sales engineer","person"],["detail","Detailengineer","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","person"],["am","Accountmanager","person"],["wvb","Werkvoorbereider","person"],["uitv","Uitvoerder","person"],
+  ["owner","Projectleider","person"],["engineer","Sales engineer","person"],["detail","Detailengineer","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","person"],["am","Accountmanager","person"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
   ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"]
 ];
