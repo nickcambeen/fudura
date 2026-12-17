@@ -539,11 +539,10 @@ a.btn{text-decoration:none;display:inline-block}
 <div id="toast" class="toast" hidden></div>
 <script>
 /* ---------- backend (Supabase RPC, code wordt server-side gecontroleerd) ---------- */
-const SB_URL="https://mhvooofmvijbumkokaoe.supabase.co";
 const ADMIN_ONLY=true;
-const SB_KEY="sb_publishable_g9cdjL2pPMJRVhp9ROIRNw_SCDI0cDp";
 async function rpc(fn,args){
-  const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  /* via /api/pb: die controleert de cookie van de site-toegangscode en geeft de servercode mee aan de database */
+  const r=await fetch("/api/pb",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({fn,args})});
   if(!r.ok)throw {code:"server",status:r.status};
   const j=await r.json();
   if(j&&j.error)throw {code:j.error};
@@ -658,9 +657,8 @@ function loginHTML(msg){
   return `<div class="login"><div class="login-box">
     <div class="brand">Fudura</div>
     <h1>Projectmanagement systeem</h1>
-    <p class="small">Voer de toegangscode in. Als beheerder kun je daarna als elke functie meekijken.</p>
+    <p class="small">Je bent al binnen via de toegangscode van de site. Vul je naam in; daarna kun je via "Inloggen als" meekijken als elke collega.</p>
     <form id="loginForm" autocomplete="off">
-      <label class="field" for="lgCode"><span class="lbl">Toegangscode</span><input id="lgCode" class="mono codein" inputmode="numeric" maxlength="12" autocomplete="one-time-code" aria-describedby="lgMsg"></label>
       <label class="field" for="lgName"><span class="lbl">Je naam</span><input id="lgName" value="${esc(S.me)}" placeholder="Zo zien collega's wie iets schreef"></label>
       <label class="check"><input type="checkbox" id="lgRemember"> Onthoud op dit apparaat</label>
       <div id="lgMsg" class="err" role="alert">${esc(msg||"")}</div>
@@ -671,7 +669,7 @@ async function tryLogin(code,quiet){
   try{const j=await rpc("pb_check",{p_code:code});return j.role||"Beheerder"}
   catch(e){if(!quiet){const m=e.code==="bad"?"Onjuiste code. Probeer het opnieuw.":e.code==="locked"?"Te veel foute pogingen. Probeer het over 15 minuten opnieuw.":"De server is niet bereikbaar. Probeer het later opnieuw.";$("#lgMsg").textContent=m}return false}
 }
-function logout(){S.code=null;S.role="";S.realRole="";if(S.realMe)S.me=S.realMe;put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-code",null);put(localStorage,"pb-code",null);clearInterval(S.poll);$("#app").innerHTML=loginHTML();$("#lgCode").focus()}
+function logout(){S.code=null;S.role="";S.realRole="";if(S.realMe)S.me=S.realMe;put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-code",null);put(localStorage,"pb-code",null);clearInterval(S.poll);$("#app").innerHTML=loginHTML();$("#lgName").focus()}
 
 /* ---------- data ---------- */
 async function loadAll(silent){
@@ -1278,14 +1276,13 @@ document.addEventListener("change",async e=>{
 document.addEventListener("submit",async e=>{
   e.preventDefault();
   if(e.target.id==="loginForm"){
-    const code=$("#lgCode").value.trim(),name=$("#lgName").value.trim();
-    if(!code){$("#lgCode").focus();return}
+    const code="site",name=$("#lgName").value.trim();
     if(!name){$("#lgMsg").textContent="Vul je naam in.";$("#lgName").focus();return}
     $("#lgGo").disabled=true;
     let role=await tryLogin(code);
     /* testfase: alleen de beheerderscode geeft toegang; functies bekijk je via "Inloggen als" */
     if(role&&ADMIN_ONLY&&role!=="Beheerder"){$("#lgMsg").textContent="Gebruik de beheerderscode. Daarna kun je als elke functie meekijken.";role=null}
-    if(role){S.code=code;S.role=role;S.realRole=role;S.realMe=name;S.section=role==="Beheerder"?"all":"inbox";S.me=name;put(localStorage,"pb-naam",name);put(sessionStorage,"pb-code",code);if($("#lgRemember").checked)put(localStorage,"pb-code",code);start()}
+    if(role){S.code=code;S.role=role;S.realRole=role;S.realMe=name;S.section=role==="Beheerder"?"all":"inbox";S.me=name;put(localStorage,"pb-naam",name);put(sessionStorage,"pb-code",code);put(localStorage,"pb-code",$("#lgRemember").checked?code:null);start()}
     else $("#lgGo").disabled=false;
     return}
   const p=proj(S.openId);if(!p)return;
@@ -1351,7 +1348,7 @@ async function start(){
   const saved=get(sessionStorage,"pb-code")||get(localStorage,"pb-code");
   let role=saved&&S.me?await tryLogin(saved,true):null;if(role&&ADMIN_ONLY&&role!=="Beheerder")role=null;
   if(role){S.code=saved;S.role=role;S.realRole=role;S.realMe=S.me;S.section=get(sessionStorage,"pb-section")||(role==="Beheerder"?"all":"inbox");restorePersona();put(sessionStorage,"pb-code",saved);start();return}
-  $("#app").innerHTML=loginHTML();$("#lgCode").focus();
+  $("#app").innerHTML=loginHTML();$("#lgName").focus();
 })();
 
 </script>

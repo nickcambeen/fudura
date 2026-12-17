@@ -1,8 +1,8 @@
 -- Database voor het projectmanagement systeem (/projecten/).
 -- Staat nu in het Supabase-project mhvooofmvijbumkokaoe (gedeeld, eigen pb_-tabellen). Opnieuw opbouwen: dit hele bestand in de SQL-editor draaien,
 -- daarna SB_URL en SB_KEY in projecten/index.html aanpassen.
--- Inloggen gaat met dezelfde toegangscode als de site: de functie vergelijkt de SHA-256-hash
--- (dezelfde hash als in middleware.js). Tabellen zijn alleen via deze functies bereikbaar.
+-- De site praat via api/pb.js met de database; die stuurt een servercode mee (sha256('pb:'+TEAM_DATA_KEY)).
+-- pb_auth accepteert de hash daarvan, of de hash van de site-toegangscode (zelfde als middleware.js). Tabellen zijn alleen via deze functies bereikbaar.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -41,7 +41,7 @@ begin
   delete from pb_attempts where at < now() - interval '1 day';
   select count(*) into v_fout from pb_attempts where who = v_who and at > now() - interval '15 minutes';
   if v_fout >= 10 then return 'locked'; end if;
-  if encode(digest(coalesce(p_code, ''), 'sha256'), 'hex') = 'ce8457d59078a699acb70416f88155a96a906b7b7aad43708402e3a3bcc8a4b4' then
+  if encode(digest(coalesce(p_code, ''), 'sha256'), 'hex') in ('4ef95be82f5d92f5213991e26d7072229bfeb6839bec60e18ba58d4ced17398b', 'ce8457d59078a699acb70416f88155a96a906b7b7aad43708402e3a3bcc8a4b4') then
     return null;
   end if;
   insert into pb_attempts(who) values (v_who);
