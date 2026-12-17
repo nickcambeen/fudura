@@ -1693,7 +1693,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset.done&&(t.dataset.proj||S.taskProj)){const tp=proj(t.dataset.proj||S.taskProj);if(!tp)return;
     const ta=(tp.acts||[]).find(x=>x.id===t.dataset.done);
     /* stappen met een eigen invulscherm (1.1 team) open je, in plaats van ze direct af te vinken */
-    if(t.checked&&ta&&/^1\.1 /.test(ta.title)){t.checked=false;$("#taskWrap")?.remove();S.taskProj=null;openProject(tp.id);S.selPhase=ta.phase;S.openAct=ta.id;render();toast("Kies het team en sla op, dan wordt 1.1 afgerond");return}
+    if(t.checked&&ta&&/^1\.1 /.test(ta.title)&&!tp.teamSet){t.checked=false;$("#taskWrap")?.remove();S.taskProj=null;openProject(tp.id);S.selPhase=ta.phase;S.openAct=ta.id;render();toast("Kies het team en sla op, dan wordt 1.1 afgerond");return}
     t.disabled=true;
     const st=t.checked?"afgerond":"open";
     if(await saveActs(tp,(tp.acts||[]).map(a=>a.id===t.dataset.done?{...a,status:st,doneAt:st==="afgerond"?todayStr():""}:a),t.checked?"Taak afgerond":"Taak heropend")){S.selPhase=null;render()}else t.disabled=false;
@@ -1704,6 +1704,9 @@ document.addEventListener("change",async e=>{
   if(t.dataset.af&&p){
     const aid=t.closest("tr").dataset.aid;
     if(t.dataset.af==="due")S.editDue=null;
+    const ta=(p.acts||[]).find(x=>x.id===aid);
+    /* 1.1 rond je af door het team op te slaan */
+    if(t.dataset.af==="status"&&t.value==="afgerond"&&ta&&/^1\.1 /.test(ta.title)&&!p.teamSet){S.openAct=aid;render();toast("Kies het team en klik op Team opslaan, dan wordt 1.1 afgerond");return}
     const patch=t.dataset.af==="status"?{status:t.value,doneAt:t.value==="afgerond"?todayStr():""}:t.dataset.af==="due"?{due:t.value}:{owner:t.value.trim()};
     if(await saveActs(p,(p.acts||[]).map(a=>a.id===aid?{...a,...patch}:a))){S.selPhase=null;render()}
   }
@@ -1726,7 +1729,7 @@ document.addEventListener("submit",async e=>{
     if(kind==="start"){await save(p.id,{startUitv:fm.elements.namedItem("d").value,realWeken:fm.elements.namedItem("r").value},"Planning uitvoering vastgelegd");render();return}
     if(kind==="team"){const f={};["engineer","detail","wvb","uitv","drafter","contractor"].forEach(k=>f[k]=(fm.elements.namedItem(k).value||"").trim());
       const a=(p.acts||[]).find(x=>x.id===aid);
-      await save(p.id,{...f,acts:(p.acts||[]).map(x=>x.id===aid?{...x,status:"afgerond",doneAt:todayStr(),checklist:effChk(x).map(c=>({...c,done:true}))}:x)},"Projectteam opgeslagen, 1.1 afgerond");
+      await save(p.id,{...f,teamSet:true,acts:(p.acts||[]).map(x=>x.id===aid?{...x,status:"afgerond",doneAt:todayStr(),checklist:effChk(x).map(c=>({...c,done:true}))}:x)},"Projectteam opgeslagen, 1.1 afgerond");
       S.openAct=null;render();return}
     if(kind==="real"){await save(p.id,{realWeken:fm.elements.namedItem("r").value},"Doorlooptijd realisatie opgeslagen");render();return}
     if(kind==="lev"){const w=+fm.elements.namedItem("w").value||0;await updAct(p,aid,a=>({...a,levertijd:w}),"Levertijd opgeslagen");render();return}
