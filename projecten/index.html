@@ -512,6 +512,11 @@ tr.actdetail > td{background:#f8fbfd;padding:10px 12px}
 .mrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:8px}
 .mtext{font-size:13px;margin:2px 0}
 .mact{display:flex;gap:6px;flex:none}
+.mrow form.reply{margin-top:6px;max-width:560px}
+.atpop{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);min-width:220px;max-height:260px;overflow:auto;padding:4px}
+.atpop button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
+.atpop button small{color:var(--muted)}
+.atpop button.on,.atpop button:hover{background:var(--accent-soft)}
 /* dashboard */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -866,8 +871,9 @@ function inboxHTML(){
     ${groups.length?`<span class="spacer"></span><button class="btn ghost" type="button" data-act="${S.inboxOpen.size?"collapseAll":"expandAll"}">${S.inboxOpen.size?"Alles inklappen":"Alles uitklappen"}</button>`:""}</div>`;
   const ms=myMentions();
   const mhtml=ms.length?`<section class="panelbox mentions"><header><h2>Vermeldingen</h2><span class="badge">${ms.length}</span></header>${ms.map(({p,a,c})=>`<div class="mrow">
-      <div><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b> · ${esc(a.title)}<div class="mtext"><b>${esc(c.author||"Collega")}:</b> ${fmtComment(c.text)}</div><span class="small">${fmtDT(c.at)}</span></div>
-      <div class="mact"><button class="btn" type="button" data-gotoact="${esc(p.id)}|${a.id}|${c.id}">Bekijken</button><button class="btn ghost" type="button" data-seen="${esc(p.id)}|${a.id}|${c.id}">Gezien</button></div></div>`).join("")}</section>`:"";
+      <div><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b> · ${esc(a.title)}<div class="mtext"><b>${esc(c.author||"Collega")}:</b> ${fmtComment(c.text)}</div><span class="small">${fmtDT(c.at)}</span>
+      ${S.replyKey===p.id+"|"+a.id+"|"+c.id?`<form class="adform col reply" data-reply="${esc(p.id)}|${a.id}|${c.id}"><textarea name="c" rows="2" aria-label="Reactie">${esc(S.replyDraft??("@"+(c.author||"")+" "))}</textarea><div style="display:flex;gap:6px"><button class="btn primary" type="submit">Plaatsen</button><button class="btn ghost" type="button" data-replyto="">Annuleren</button></div></form>`:""}</div>
+      <div class="mact"><button class="btn" type="button" data-replyto="${esc(p.id)}|${a.id}|${c.id}">Reageren</button><button class="btn" type="button" data-gotoact="${esc(p.id)}|${a.id}|${c.id}">Bekijken</button><button class="btn ghost" type="button" data-seen="${esc(p.id)}|${a.id}|${c.id}">Gezien</button></div></div>`).join("")}</section>`:"";
   if(!groups.length)return head+mhtml+`<div class="notice"><strong>Geen taken</strong><span>Er staat op dit moment niets voor je klaar.</span></div>`;
   return head+mhtml+`<div class="ibox">
     <div class="ib-head"><span></span><span>Projectnr.</span><span>Projectnaam</span><span>Deadline</span><span>Taken</span></div>
@@ -1296,6 +1302,7 @@ document.addEventListener("click",async e=>{
     if(t.dataset.dellink)await updAct(pp,aid,a=>({...a,links:(a.links||[]).filter(l=>l.id!==xid)}),"Document verwijderd");
     else await updAct(pp,aid,a=>({...a,checklist:effChk(a).filter(c=>c.id!==xid)}),"Punt verwijderd");
     render();return}
+  if(t.dataset.replyto!==undefined){S.replyKey=t.dataset.replyto||null;S.replyDraft=null;render();if(S.replyKey){const ta=document.querySelector('form.reply textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}return}
   if(t.dataset.gotoact||t.dataset.seen){const [pid,aid,cid]=(t.dataset.gotoact||t.dataset.seen).split("|"),pp=proj(pid);if(!pp)return;
     await updAct(pp,aid,a=>({...a,comments:(a.comments||[]).map(c=>c.id===cid?{...c,seen:[...(c.seen||[]),S.me]}:c)}));
     if(t.dataset.gotoact){const ac=(pp.acts||[]).find(x=>x.id===aid);openProject(pid);S.selPhase=ac?ac.phase:null;S.openAct=aid;render()}else render();return}
@@ -1379,6 +1386,9 @@ document.addEventListener("submit",async e=>{
     try{const j=reg?await rpc("pb_register",{p_email:mail,p_name:name,p_pw:pw}):await rpc("pb_login",{p_email:mail,p_pw:pw});signedIn(j.user,j.token,remember)}
     catch(err){$("#lgMsg").textContent=AUTH_ERR[err.code]||AUTH_ERR.server;$("#lgGo").disabled=false}
     return}
+  if(e.target.dataset.reply){const [pid,aid,cid]=e.target.dataset.reply.split("|"),pp=proj(pid),v=e.target.elements.namedItem("c").value.trim();if(!pp||!v)return;const m=mentionsIn(v);
+    await updAct(pp,aid,a=>({...a,comments:[...(a.comments||[]).map(c=>c.id===cid?{...c,seen:[...(c.seen||[]),S.me]}:c),{id:newId(),author:S.me,text:v,at:nowISO(),mentions:m,seen:[]}]}),m.length?"Reactie geplaatst, "+m.join(", ")+" krijgt een melding":"Reactie geplaatst");
+    S.replyKey=null;S.replyDraft=null;render();return}
   const p=proj(S.openId);if(!p)return;
   if(e.target.dataset.form){const fm=e.target,f={t:fm.elements.namedItem("t"),l:fm.elements.namedItem("l"),u:fm.elements.namedItem("u"),c:fm.elements.namedItem("c")},aid=fm.dataset.aid,kind=fm.dataset.form;
     if(kind==="tool"){const a=(p.acts||[]).find(x=>x.id===aid);if(!a)return;let u=fm.elements.namedItem("tu").value.trim();const l=fm.elements.namedItem("tl").value.trim();
@@ -1438,6 +1448,30 @@ async function createNew(){
   const p=await save(null,data,"Project aangemaakt");
   if(p){closeNew();openProject(p.id)}else $("#n_go").disabled=false;
 }
+
+/* ---------- @-vermelden: namenlijst tijdens het typen ---------- */
+const AT={el:null,ta:null,list:[],i:0,from:0};
+function atClose(){AT.el?.remove();AT.el=null;AT.ta=null}
+function atNames(){const m=new Map();personas().forEach(([n,r])=>{if(!m.has(n))m.set(n,r)});return [...m]}
+function atUpdate(ta){
+  const pos=ta.selectionStart,before=ta.value.slice(0,pos),mt=before.match(/(^|\s)@([^@\n]{0,30})$/);
+  if(!mt){atClose();return}
+  const q=mt[2].toLowerCase().trim();
+  const list=atNames().filter(([n])=>{const l=n.toLowerCase();return !q||l.startsWith(q)||l.split(/\s+/).some(w=>w.startsWith(q))}).slice(0,8);
+  if(!list.length){atClose();return}
+  AT.ta=ta;AT.list=list;AT.i=Math.min(AT.i,list.length-1);AT.from=pos-mt[2].length-1;
+  if(!AT.el){AT.el=document.createElement("div");AT.el.className="atpop";AT.el.setAttribute("role","listbox");document.body.appendChild(AT.el)}
+  AT.el.innerHTML=list.map(([n,r],k)=>`<button type="button" data-atk="${k}" class="${k===AT.i?"on":""}">${esc(n)}<small>${esc(r)}</small></button>`).join("");
+  const b=ta.getBoundingClientRect();AT.el.style.left=(b.left+window.scrollX)+"px";AT.el.style.top=(b.bottom+window.scrollY+4)+"px";
+}
+function atPick(k){const ta=AT.ta,it=AT.list[k];if(!ta||!it)return;const pos=ta.selectionStart,ins="@"+it[0]+" ";
+  ta.value=ta.value.slice(0,AT.from)+ins+ta.value.slice(pos);const c=AT.from+ins.length;ta.focus();ta.setSelectionRange(c,c);atClose();if(ta.closest("form.reply"))S.replyDraft=ta.value}
+document.addEventListener("input",e=>{const ta=e.target;if(ta.tagName==="TEXTAREA"&&ta.name==="c"){if(ta.closest("form.reply"))S.replyDraft=ta.value;AT.i=AT.ta===ta?AT.i:0;atUpdate(ta)}});
+document.addEventListener("keydown",e=>{if(!AT.el||e.target!==AT.ta)return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();AT.i=(AT.i+(e.key==="ArrowDown"?1:-1)+AT.list.length)%AT.list.length;atUpdate(AT.ta)}
+  else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();atPick(AT.i)}
+  else if(e.key==="Escape"){e.preventDefault();atClose()}},true);
+document.addEventListener("mousedown",e=>{const b=e.target.closest("[data-atk]");if(b){e.preventDefault();atPick(+b.dataset.atk)}else if(AT.el&&!AT.el.contains(e.target))atClose()},true);
 
 /* ---------- start ---------- */
 async function start(){
