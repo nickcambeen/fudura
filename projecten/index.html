@@ -539,9 +539,9 @@ a.btn{text-decoration:none;display:inline-block}
 <div id="toast" class="toast" hidden></div>
 <script>
 /* ---------- backend (Supabase RPC, code wordt server-side gecontroleerd) ---------- */
-const SB_URL="https://mamiqenxpnjfwfcpuixv.supabase.co";
+const SB_URL="https://mhvooofmvijbumkokaoe.supabase.co";
 const ADMIN_ONLY=true;
-const SB_KEY="sb_publishable_GLADcv4OMUnr0rkODpa7cw_R-GGcr4g";
+const SB_KEY="sb_publishable_g9cdjL2pPMJRVhp9ROIRNw_SCDI0cDp";
 async function rpc(fn,args){
   const r=await fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});
   if(!r.ok)throw {code:"server",status:r.status};
