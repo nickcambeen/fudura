@@ -811,6 +811,7 @@ function vulWieKan(root) {
 function teamRender() {
   const t = TEAM, el = document.getElementById("team");
   el.innerHTML = `
+    <div class="kaart" style="margin:0 0 12px;padding:10px 14px"><b>Teammanager:</b> <span style="color:#c0392b;font-weight:600">ontbreekt</span> <span class="mini">(projecten verdelen tijdelijk: Greta, manager PER 1, en Mayke, PER 2)</span></div>
     <h3 class="sub3">Clusters</h3>
     <p class="mini" style="margin:-4px 0 8px">Klik op een naam voor de rol.</p>
     <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)}${c.voor ? " · " + esc(c.voor) : ""}</span><h4 class="ot">${esc(c.thema)}</h4>
