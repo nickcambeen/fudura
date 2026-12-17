@@ -723,6 +723,9 @@ tr.actdetail > td{background:#f7fafc;padding:14px 16px}
 h1.logoh{margin:0;line-height:0;display:flex;align-items:center}
 header.top .logo{margin-right:4px}
 header.top > div:first-child{gap:12px}
+.planf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(11,42,74,.05)}
+.planf .lbl{font-weight:600;font-size:13px}
+.planf input{height:32px;border:1px solid var(--line);padding:0 8px}
 </style>
 </head>
 <body>
@@ -851,7 +854,14 @@ const intakeStart=p=>(p.intakeStart||p.createdAt||"").slice(0,10);
 const intakeEnd=p=>addDays(intakeStart(p),INTAKE_WEKEN*7);
 /* akkoord: vastgelegde datum; zolang er nog geen akkoord is rekenen we met het einde van de intake als prognose */
 const akkoordDate=p=>p.akkoord||(p.phase===0?(intakeEnd(p)>todayStr()?intakeEnd(p):todayStr()):"");
-const prepEnd=p=>addDays(akkoordDate(p),VOORBEREIDING_WEKEN*7);
+/* terugplannen vanaf de gewenste oplevering: start uitvoering = oplevering min realisatie en oplevering;
+   bij 1.3 legt de projectleider de definitieve startdatum vast (startUitv) */
+const MIN_VOORB_WEKEN=6;
+const startUitv=p=>p.startUitv||(p.due?workday(addDays(p.due,-(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7)):addDays(akkoordDate(p),VOORBEREIDING_WEKEN*7));
+const earliestStart=p=>addDays(akkoordDate(p),MIN_VOORB_WEKEN*7);
+const tight=p=>p.phase<=1&&!!akkoordDate(p)&&startUitv(p)<earliestStart(p);
+const earliestDelivery=p=>workday(addDays(earliestStart(p),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+const prepEnd=p=>startUitv(p);
 function phaseTarget(p,ph){if(ph===0)return intakeEnd(p);if(ph===1)return prepEnd(p);return""}
 /* standaardplanning per taak: dagen na start intake (fase 0) of na akkoord klant (fase 1 en 2) */
 const DUE_DAYS={"0.1 aanvraag registreren":1,
@@ -891,7 +901,14 @@ function effDue(p,a){
   if(a.due)return a.due;
   const d=DUE_DAYS[(a.title||"").toLowerCase()];
   if(d!=null&&a.phase===0)return workday(addDays(intakeStart(p),d));
-  if(d!=null&&a.phase===1)return workday(addDays(akkoordDate(p),d));
+  if(d!=null&&a.phase===1){
+    /* stappen naar verhouding verdeeld tussen akkoord en start uitvoering (standaard 56 dagen) */
+    const ak=akkoordDate(p),span=Math.max(1,Math.round((new Date(startUitv(p)+"T12:00:00")-new Date(ak+"T12:00:00"))/864e5));
+    let due=addDays(ak,Math.round(d/56*span));
+    /* kritisch materiaal: uiterlijk levertijd + 1 week buffer vóór de start */
+    if(a.levertijd>0){const c=addDays(startUitv(p),-(a.levertijd*7+7));if(c<due)due=c}
+    return workday(due);
+  }
   return workday(phaseTarget(p,a.phase));
 }
 const isStdDue=a=>!a.due;
@@ -1206,7 +1223,7 @@ const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
   ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer (bedrijf)","text"],["am","Accountmanager","text"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
-  ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"]
+  ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"],["startUitv","Startdatum uitvoering (vastgelegd bij 1.3)","date"]
 ];
 const CLIENT=[["client","Klant","text"],["contact","Contactpersoon","text"],["email","E-mailadres","text"],["phone","Telefoonnummer","text"]];
 function fieldView(p,[k,l,t]){
@@ -1226,18 +1243,18 @@ function fieldEdit(p,[k,l,t]){
   return `<label class="field" for="${id}"><span class="lbl">${esc(l)}</span>${inp}</label>`;
 }
 function planHTML(p){
-  const ie=intakeEnd(p),pe=prepEnd(p),t=todayStr();
-  const intakeLate=p.phase===0&&ie&&ie<t, tooEarly=p.due&&pe&&p.due<pe;
+  const ie=intakeEnd(p),st=startUitv(p),t=todayStr(),tg=tight(p);
+  const intakeLate=p.phase===0&&ie&&ie<t;
   const step=(lbl,val,sub,cls)=>`<div class="pl-step ${cls||""}"><span class="lbl">${lbl}</span><span class="v">${val||"—"}</span>${sub?`<span class="small">${sub}</span>`:""}</div>`;
   return `<div class="plan">
     ${step("Intake ("+INTAKE_WEKEN+" wk)",ie?fmtDate(ie):"","gereed vóór",intakeLate?"warn":p.phase>0?"done":"")}
     ${step("Akkoord klant",p.akkoord?fmtDate(p.akkoord):"",p.akkoord?"":"nog niet; prognose "+fmtDate(akkoordDate(p)),p.akkoord?"done":"")}
-    ${step("Voorbereiding ("+VOORBEREIDING_WEKEN+" wk)",pe?fmtDate(pe):"","engineering + werkvoorbereiding",p.phase>2?"done":"")}
-    ${step("Vroegste start uitvoering",pe?fmtDate(pe):"",p.akkoord?"":"prognose")}
-    ${step("Gewenste oplevering",p.due?fmtDate(p.due):"",tooEarly?"vóór vroegste start uitvoering":"",tooEarly?"bad":"")}
+    ${step("Engineering & wvb",st?fmtDate(st):"","gereed vóór start uitvoering",tg?"bad":p.phase>1?"done":"")}
+    ${step("Start uitvoering",st?fmtDate(st):"",p.startUitv?"vastgelegd bij 1.3":p.due?"teruggerekend van gewenste oplevering":"standaard "+VOORBEREIDING_WEKEN+" wk na akkoord",tg?"bad":"")}
+    ${step("Gewenste oplevering",p.due?fmtDate(p.due):"",tg?"vroegst haalbaar "+fmtDate(earliestDelivery(p)):"",tg?"bad":"")}
   </div>
   ${intakeLate?`<div class="banner">De intake loopt langer dan ${INTAKE_WEKEN} weken (gereed vóór ${fmtDate(ie)}).</div>`:""}
-  ${tooEarly?`<div class="banner">De gewenste opleverdatum ligt vóór de vroegste start van de uitvoering (${fmtDate(pe)}). Na akkoord is minimaal ${VOORBEREIDING_WEKEN} weken voorbereiding nodig.</div>`:""}`;
+  ${tg?`<div class="banner">Planning te krap: tussen akkoord en start uitvoering zit minder dan ${MIN_VOORB_WEKEN} weken. Vroegst haalbare oplevering: ${fmtDate(earliestDelivery(p))}.</div>`:""}`;
 }
 function phaseDate(p,ph){
   if(ph===0)return {d:intakeEnd(p),lbl:"gereed"};
@@ -1278,7 +1295,10 @@ function toolHTML(p,a){
 }
 function actDetailHTML(p,a){
   const chk=effChk(a),can=canDo(p,a)||canEditHead();
-  return `${toolHTML(p,a)}<div class="ad">
+  const t0=(a.title||"").split(" ")[0];
+  const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>`
+    :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button><span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
+  return `${toolHTML(p,a)}${plan}<div class="ad">
     <div class="ad-col"><h3>Checklist</h3>
       ${chk.length?chk.map(c=>`<label class="chk"><input type="checkbox" data-chk="${a.id}|${c.id}" ${c.done?"checked":""} ${can?"":"disabled"}><span>${esc(c.text)}</span>${canEditHead()?`<button type="button" class="rowbtn" data-delchk="${a.id}|${c.id}" aria-label="Verwijderen">✕</button>`:""}</label>`).join(""):`<div class="small">Geen checklist.</div>`}
       ${chk.length?`<div class="small">${chkOpen(a)?`${chkOpen(a)} open. Rond je de taak af, dan wordt de checklist meteen afgevinkt.`:"Checklist compleet."}</div>`:""}
@@ -1296,7 +1316,7 @@ function actDetailHTML(p,a){
 function dashHTML(p){
   if(!p)return `<div class="crumb"><button class="btn" type="button" data-act="back">← Overzicht</button></div><div class="notice"><strong>Project niet gevonden</strong><span>Het is mogelijk verwijderd.</span></div>`;
   const sel=S.selPhase??p.phase,st=STATUSES[p.status],ed=S.editHead,t=todayStr();
-  const ie=intakeEnd(p),pe=prepEnd(p),intakeLate=p.phase===0&&ie&&ie<t,tooEarly=p.due&&pe&&p.due<pe;
+  const ie=intakeEnd(p),pe=prepEnd(p),intakeLate=p.phase===0&&ie&&ie<t,tooEarly=tight(p);
   /* fasebalk: fase, voortgang en streefdatum in één */
   const track=PHASES.map(ph=>{const pr=phaseProg(p,ph.id),pd=phaseDate(p,ph.id),late=pd.d&&pd.d<t&&ph.id>=p.phase&&ph.id<LAST,bad=ph.id===3&&tooEarly;
     return `<button type="button" data-selphase="${ph.id}" class="seg ${ph.id<p.phase?"done":""} ${ph.id===p.phase?"cur":""} ${ph.id===sel?"sel":""}">
@@ -1304,7 +1324,7 @@ function dashHTML(p){
       <span class="c">${ph.id<p.phase?"✓ klaar":pr.total?pr.done+"/"+pr.total:""}</span>
       <span class="d ${late||bad?"late":""}">${pd.d?esc(pd.lbl)+" "+fmtDate(pd.d).slice(0,5):"&nbsp;"}</span></button>`}).join("");
   const team=[["PL","owner"],["ENG","engineer"],["EMS","detail"],["WVB","wvb"],["WV","uitv"],["TK","drafter"],["AN","contractor"]].filter(([,k])=>p[k]).map(([a,k])=>`<span title="${esc(HEAD.find(h=>h[0]===k)[1])}"><b>${a}</b> ${esc(p[k])}</span>`).join("");
-  const warn=[intakeLate?`Intake loopt langer dan ${INTAKE_WEKEN} weken`:"",expLate(p)&&!tooEarly?`Verwachte oplevering ${fmtDate(expectedEnd(p))} ligt na de gewenste oplevering ${fmtDate(p.due)}`:"",tooEarly?`Gewenste oplevering ${fmtDate(p.due)} ligt vóór de vroegste start van de uitvoering (${fmtDate(pe)})`:""].filter(Boolean);
+  const warn=[intakeLate?`Intake loopt langer dan ${INTAKE_WEKEN} weken`:"",expLate(p)&&!tooEarly?`Verwachte oplevering ${fmtDate(expectedEnd(p))} ligt na de gewenste oplevering ${fmtDate(p.due)}`:"",tooEarly?`Planning te krap: minder dan ${MIN_VOORB_WEKEN} weken voor engineering & wvb. Vroegst haalbare oplevering ${fmtDate(earliestDelivery(p))}`:""].filter(Boolean);
   let acts=actsOf(p,sel);if(S.actFilter)acts=acts.filter(a=>a.status===S.actFilter);
   const actRows=acts.map(a=>{const w=waitsOn(p,a),edd=effDue(p,a),late=edd&&edd<t&&!isClosed(a),std=!a.due;return `<tr data-aid="${a.id}" class="${a.status==="afgerond"?"is-done":""} ${a.status==="nvt"?"is-nvt":""}">
     <td>${canDo(p,a)?`<select class="st-sel st-${a.status}" data-af="status" aria-label="Status" ${a.doneAt?`title="Afgerond op ${fmtDate(a.doneAt)}"`:""}>${Object.entries(ACT_ST).map(([k,v])=>`<option value="${k}" ${a.status===k?"selected":""}>${v}</option>`).join("")}</select>`
@@ -1477,10 +1497,11 @@ function myMentions(){
 /* verwachte oplevering: na de voorbereiding standaard 2 weken realisatie en 1 week oplevering */
 const REALISATIE_WEKEN=2,OPLEVERING_WEKEN=1;
 function expectedEnd(p){
-  if(p.phase>=5)return"";
+  if(p.phase>=LAST)return"";
   if(p.phase===3)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),OPLEVERING_WEKEN*7));
   if(p.phase===2)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
-  return workday(addDays(prepEnd(p),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+  const st=startUitv(p),es=earliestStart(p);
+  return workday(addDays(st<es?es:st,(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
 }
 const expLate=p=>p.due&&expectedEnd(p)&&expectedEnd(p)>p.due;
 /* export naar Excel (CSV met puntkomma, opent direct in Excel) */
@@ -1507,7 +1528,7 @@ function dashboardHTML(){
   const t=todayStr(),wk=addDays(t,7),tw=addDays(t,14),act=S.projects.filter(p=>p.phase<LAST);
   const open=[];act.forEach(p=>actsOf(p,p.phase).forEach(a=>{if(!isClosed(a)&&!a.trans)open.push({p,a,d:effDue(p,a),w:waitsOn(p,a)})}));
   const lateT=open.filter(x=>x.d&&x.d<t),ready=open.filter(x=>!x.w);
-  const delayed=act.filter(p=>p.status==="bad"||isLate(p)||expLate(p)||actsOf(p,p.phase).some(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t));
+  const delayed=act.filter(p=>p.status==="bad"||isLate(p)||expLate(p)||tight(p)||actsOf(p,p.phase).some(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t));
   const done30=S.projects.filter(p=>p.phase===LAST&&p.phaseSince&&daysSince(p.phaseSince)<=30).length;
   const ico={proj:'<path d="M4 7h16v12H4zM8 7V5h8v2"/>',late:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/>',task:'<path d="M5 12l4 4 10-10"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
   const kpi=(n,l,sub,ic,cls)=>`<div class="dk ${cls||""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[ic]}</svg><div><span class="n">${n}</span><span class="l">${l}</span><span class="s">${sub}</span></div></div>`;
@@ -1557,7 +1578,7 @@ function dashboardHTML(){
     </div>
     <section class="panelbox"><header><h2>Aandacht nodig</h2>${delayed.length?`<span class="badge">${delayed.length}</span>`:""}</header>
       ${delayed.length?`<div class="acards">${delayed.map(p=>{const why=[];const lt=actsOf(p,p.phase).filter(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t).length;
-        if(lt)why.push(lt+" taak"+(lt>1?"en":"")+" te laat");if(expLate(p))why.push("oplevering "+fmtDate(expectedEnd(p))+", gewenst "+fmtDate(p.due));if(p.status==="bad")why.push("status vertraagd");if(isLate(p))why.push("opleverdatum verstreken");
+        if(lt)why.push(lt+" taak"+(lt>1?"en":"")+" te laat");if(expLate(p))why.push("oplevering "+fmtDate(expectedEnd(p))+", gewenst "+fmtDate(p.due));if(p.status==="bad")why.push("status vertraagd");if(isLate(p))why.push("opleverdatum verstreken");if(tight(p))why.push("planning te krap");
         return `<button type="button" class="ac" data-open="${esc(p.id)}"><span class="an"><span class="mono">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b></span>
           <span class="am">${esc(PHASES[p.phase].label)}${p.owner?" · PL "+esc(p.owner):""}</span><span class="aw">${why.map(w=>`<span>${esc(w)}</span>`).join("")}</span></button>`}).join("")}</div>`
         :`<div class="allok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Alles loopt op schema.</div>`}
@@ -1676,6 +1697,8 @@ document.addEventListener("submit",async e=>{
     S.replyKey=null;S.replyDraft=null;render();return}
   const p=proj(S.openId);if(!p)return;
   if(e.target.dataset.form){const fm=e.target,f={t:fm.elements.namedItem("t"),l:fm.elements.namedItem("l"),u:fm.elements.namedItem("u"),c:fm.elements.namedItem("c")},aid=fm.dataset.aid,kind=fm.dataset.form;
+    if(kind==="start"){await save(p.id,{startUitv:fm.elements.namedItem("d").value},"Startdatum uitvoering vastgelegd");render();return}
+    if(kind==="lev"){const w=+fm.elements.namedItem("w").value||0;await updAct(p,aid,a=>({...a,levertijd:w}),"Levertijd opgeslagen");render();return}
     if(kind==="tool"){const a=(p.acts||[]).find(x=>x.id===aid);if(!a)return;let u=fm.elements.namedItem("tu").value.trim();const l=fm.elements.namedItem("tl").value.trim();
       if(u&&!/^https?:\/\//i.test(u))u="https://"+u;await saveTool(a.title,u?{label:l||"Openen",url:u}:{off:true});S.editTool=null;render();return}
     if(kind==="chk"){const v=f.t.value.trim();if(!v)return;await updAct(p,aid,a=>({...a,checklist:[...effChk(a),{id:newId(),text:v,done:false}]}),"Punt toegevoegd")}
