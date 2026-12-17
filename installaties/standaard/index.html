@@ -2318,12 +2318,11 @@ function tekening2D(){
     <g transform="translate(${pad*0.3},6)"><line x1="0" y1="20" x2="${10*sc}" y2="20" stroke="#1d2830" stroke-width="2"/><line x1="0" y1="14" x2="0" y2="26" stroke="#1d2830"/><line x1="${5*sc}" y1="16" x2="${5*sc}" y2="24" stroke="#1d2830"/><line x1="${10*sc}" y1="14" x2="${10*sc}" y2="26" stroke="#1d2830"/><text x="0" y="10" font-size="9">0</text><text x="${10*sc}" y="10" font-size="9" text-anchor="middle">10 m</text></g>
     </svg>`;
   const kale = svg;
-  svg = FudKader.wrap(kale, {project: 'iwell Containerized – standaardopstelling ' + mw + ' MW / ' + 5*nB + ' MWh', titel: 'Bovenaanzicht opstelling met PGS 37-1-zone en vrije ruimtes',
-    status: 'CONCEPT – standaard, per project toetsen', rev: 'A', blad: '1 / 1', formaat: 'A3', mmPerEenheid: 1000/sc,
-    opmerkingen: [c.N + ' × CS EOS (Alfen 40H) + PCS WSTECH ' + c.pcs + ' · ' + nB + ' × REPT 5 MWh (iwell)' + (kastGroup.fuse.visible ? ' · FUSE kast O&K OFK252082' : ''),
-      'EMS-kast iwell (maten aanname) en EMS-kast Fudura KVSP1-413/SVD langs het hek.',
-      'PGS 37-1 M52: ≥ 4,50 m rondom de containers (rood gestreept). Hek 2,50 m, VD = vluchtdeur.',
-      'Maten in m. Controleren tegen actuele datasheets, PGS 37-1 en afspraken met de brandweer.']});
+  svg = FudKader.wrap(kale, {kop: 'Opstelling iwell Containerized ' + mw + ' MW / ' + 5*nB + ' MWh', sub: 'Standaardopstelling – bovenaanzicht met PGS 37-1-zone en vrije ruimtes',
+    opdrachtgever: 'Fudura (standaard)', locatie: 'n.v.t. – per project inpassen', station: c.N + ' × CS EOS + PCS ' + c.pcs + ' · ' + nB + ' × REPT 5 MWh' + (kastGroup.fuse.visible ? ' · FUSE kast' : ''),
+    tekening: 'Opstelling BESS – bovenaanzicht', status: 'Concept – standaard, per project toetsen', mmPerEenheid: 1000/sc,
+    voet: ['EMS-kast iwell (maten aanname) en EMS-kast Fudura KVSP1-413/SVD langs het hek · PGS 37-1 M52: ≥ 4,50 m rondom de containers · hek 2,50 m, VD = vluchtdeur.',
+      'Bron: datasheets REPT 5 MWh, WSTECH APS, Alfen Diabolo 40H, PGS 37-1:2023. Maten in m; per project toetsen met de brandweer.']});
   const naam = 'iwell-containerized_' + VAR.replace('.', ',') + 'MW' + (kastGroup.fuse.visible ? '_FUSE' : '') + '_2D';
   // DXF (R12, maten in mm) uit dezelfde elementen
   const dxf = () => { const L = ['0','SECTION','2','ENTITIES'], mm = v => (v*1000).toFixed(0);
