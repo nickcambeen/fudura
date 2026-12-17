@@ -267,8 +267,8 @@ const trafo = (p, nm) => [
   [p + 'th', nm + ': spanning hoogste trap', '', 'kV'],
   [p + 'tl', nm + ': spanning laagste trap', '', 'kV'],
   [p + 'tg', nm + ': trapgrootte', '', 'kV'],
-  [p + 'ton', nm + ': online / offline', 'Online = regelschakelaar onder belasting.'],
-  [p + 'tst', nm + ': ingestelde stand', 'Bij offline. Volgt uit de blindvermogensimulatie.'],
+  [p + 'ton', nm + ': online / offline', 'Standaard <b>offline</b>: aftakschakelaar, alleen spanningsloos te verstellen. Online (regelschakelaar onder belasting) is uitzonderlijk; alleen invullen als die er echt is.'],
+  [p + 'tst', nm + ': ingestelde stand', 'De vaste aftakstand. Volgt uit de blindvermogensimulatie (tab 4).'],
 ];
 const ESMX = [
   ['vs', 'Vraagsturing', 'Ja/nee; zelfstandig of via aggregator; voor werkzaam vermogen, blindvermogen of transmissiebeperkingen.', '', 'esmd'],
@@ -480,7 +480,7 @@ function uitlegWhy(w) {
   if (!z.length) return '';
   const opl = []; const alle = new Set([...w.lev, ...w.opn]);
   if (kva(alle)) opl.push('meer kVA (omvormer met ruimte boven het MW-vermogen, extra rij of compensatie)');
-  if (alle.has('U hoog') || alle.has('U laag')) opl.push('de spanning op de omvormer terugbrengen (andere aftakstand, regelschakelaar) of een breder spanningsvenster');
+  if (alle.has('U hoog') || alle.has('U laag')) opl.push('de spanning op de omvormer terugbrengen met een andere vaste aftakstand van de trafo, of een omvormer met een breder spanningsvenster');
   return `<div class="why"><b>Wat is het probleem?</b><ul>${z.join('')}</ul>${opl.length ? '<div><b>Richting oplossing:</b> ' + opl.join('; ') + '. Zie de genummerde oplossingen hieronder.</div>' : ''}</div>`;
 }
 function renderVensters(I) {
@@ -701,6 +701,8 @@ function renderInvul() {
     <div class="voortgang"><i style="width:${tel.ok / n * 100}%;background:var(--groen)"></i><i style="width:${tel.aanname / n * 100}%;background:var(--oranje)"></i></div>
     <p class="klein">Klik op de status om te wisselen (open → aanname → ok). Eigen notities onder de tip.</p>
     ${S.map(([t, velden]) => `<div class="sectie kaart"><h3>${t}</h3>${velden.map(v => {
+      /* trafo standaard offline (geen regelschakelaar onder belasting) */
+      if (/ton$/.test(v[0]) && !(V[v[0]] && V[v[0]].w)) V[v[0]] = { ...(V[v[0]] || {}), w:'offline', s:'aanname' };
       const d = V[v[0]] || {}; const s = d.s || 'open';
       return `<div class="veld"><div class="lab">${esc(v[1])}${v[3] ? `<small>${esc(v[3])}</small>` : ''}</div>
       <div class="inv"><input data-v="${v[0]}" value="${esc(d.w)}"><textarea data-n="${v[0]}" rows="1" placeholder="Notitie / bron">${esc(d.n)}</textarea></div>
