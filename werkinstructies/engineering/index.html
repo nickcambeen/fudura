@@ -840,7 +840,7 @@ function teamRender() {
   const t = TEAM, el = document.getElementById("team");
   el.innerHTML = `
     <h3 class="sub3">Clusters</h3>
-    <p class="mini" style="margin:-4px 0 8px">Klik op een naam voor de rol en wat iemand kan.</p>
+    <p class="mini" style="margin:-4px 0 8px">Klik op een naam voor de rol.</p>
     <div class="clgrid">${t.clusters.map(c => `<div class="kaart cl"><span class="type">${esc(c.cluster)}${c.voor ? " · " + esc(c.voor) : ""}</span><h4 class="ot">${esc(c.thema)}</h4>
       <p class="mini">${esc(c.gebied)}</p>${c.coord ? `<p class="mini"><b>Coördinatie:</b> ${esc(c.coord)}</p>` : ""}<div class="chips">${c.leden.map(n => { const af = (TEAM.people.find(p => p.naam === n) || {}).afwezig; const pp = TEAM.people.find(p => p.naam === n); return `<span class="chip pchip${af ? " afw" : ""}" data-pers="${esc(n)}" role="button" tabindex="0" style="--rc:${persKleur(pp)}" title="${esc(pp && pp.rol || "")}">${esc(n)}${af ? " (tijdelijk niet beschikbaar)" : ""}</span>`; }).join("")}</div></div>`).join("")}</div>
     <p class="mini">Bron: ${esc(t.bron)}. "Kan" = vaardigheid op niveau medior of senior.</p>`;
@@ -850,8 +850,7 @@ function persHTML(naam) {
   const rn = persRol(p);
   return `<h4 style="margin-bottom:6px">${esc(p.naam)}</h4>
     ${p.rol ? `<p><span class="rchip" ${rn ? `data-rol="${esc(rn)}"` : ""} style="--rc:${persKleur(p)}">${esc(p.rol)}</span></p>` : ""}
-    ${p.clusters.length ? `<p class="mini"><b>Cluster:</b> ${esc(p.clusters.join(", "))}</p>` : ""}
-    ${p.kan.length ? `<h4 style="font-size:14px;margin-top:12px">Kan</h4><div class="chips">${p.kan.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}`;
+    ${p.clusters.length ? `<p class="mini"><b>Cluster:</b> ${esc(p.clusters.join(", "))}</p>` : ""}`;
 }
 document.addEventListener("click", e => {
   const c = e.target.closest(".chip[data-pers]"); if (!c) return;
