@@ -735,6 +735,7 @@ header.top > div:first-child{gap:12px}
 .teamf select,.teamf input{height:34px;border:1px solid var(--line);background:var(--surface);padding:0 8px;width:100%}
 .teamgo{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:900px){.teamf{grid-template-columns:1fr}}
+.pbeta{font:700 11px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#e07b1f;padding:4px 7px;border-radius:5px}
 </style>
 </head>
 <body>
@@ -1062,7 +1063,7 @@ function pulsLogo(fg,h){return `<svg class="pulslogo" viewBox="0 0 132 34" heigh
   <circle cx="41" cy="19" r="2.6" fill="#2ec4a6"/>
   <text x="50" y="27" fill="${fg}" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="27" letter-spacing="3">PULS</text></svg>`}
 function headerHTML(){
-  return `<header class="top"><div><a class="logo" href="/" title="Fudura-site"><img src="/icon-192.png" alt="Fudura" width="30" height="30"></a><h1 class="logoh">${pulsLogo("#ffffff",30)}<span class="vh">Puls</span></h1><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
+  return `<header class="top"><div><a class="logo" href="/" title="Fudura-site"><img src="/icon-192.png" alt="Fudura" width="30" height="30"></a><h1 class="logoh">${pulsLogo("#ffffff",30)}<span class="vh">Puls</span></h1><span class="pbeta">Beta</span><div class="sub">Batterijsystemen op LS · team Project Engineering &amp; Realisatie</div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${personaSelect()}${viewingAs()?`<span class="aschip" title="Wat je afvinkt of wijzigt wordt echt opgeslagen">${esc(S.role)} · wijzigingen worden echt opgeslagen</span><button class="btn" type="button" data-act="backToAdmin">Terug naar beheerder</button>`:""}${realAdmin()?"":`<span class="small">${esc(S.me)} · ${esc(S.role)}</span>`}<button class="btn" type="button" data-act="logout">Afmelden</button>${isAdmin()?`<button class="btn primary" type="button" data-act="new">+ Nieuw project</button>`:""}</div></header>`;
 }
 /* ---------- wie doet wat ---------- */

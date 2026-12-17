@@ -39,7 +39,8 @@
   a.puls svg { flex: none; }
   a.puls .pt { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
   a.puls .pt b { font: 600 17px "Barlow Semi Condensed", Arial, sans-serif; letter-spacing: .02em; }
-  a.puls .pt span { color: #a9cfe6; font-size: 14.5px; }
+  a.puls .pt > span { color: #a9cfe6; font-size: 14.5px; }
+  a.puls .beta-tag { font-size: 11px; padding: 3px 7px; margin-left: 6px; vertical-align: 2px; }
   a.puls .pgo { flex: none; background: #36b0e2; color: #0b2a4a; font-weight: 700; padding: 9px 16px; border-radius: 999px; font-size: 14px; }
   @media (max-width: 640px) { a.puls { flex-direction: column; align-items: flex-start; gap: 12px; } }
   .kaart.later .voet { color: var(--muted); }
@@ -60,7 +61,7 @@
 
   <a class="puls" id="pulsBanner" href="projecten/">
     <svg viewBox="0 0 132 34" height="44" role="img" aria-label="Puls"><defs><linearGradient id="hpg" x1="0" x2="1"><stop offset="0" stop-color="#36b0e2"/><stop offset="1" stop-color="#2ec4a6"/></linearGradient></defs><path d="M2 19h11l4-10 6 21 5-17 3 6h8" fill="none" stroke="url(#hpg)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="19" r="2.6" fill="#2ec4a6"/><text x="50" y="27" fill="#fff" font-family="'Barlow Semi Condensed','Arial Narrow',sans-serif" font-weight="700" font-size="27" letter-spacing="3">PULS</text></svg>
-    <span class="pt"><b>Projectmanagement team PER</b><span>Al je projecten per fase, je taken in de activiteitenbak en opmerkingen van collega's op één plek. Volgt de stappen uit de werkinstructie.</span></span>
+    <span class="pt"><b>Projectmanagement team PER <span class="beta-tag">Beta</span></b><span>Al je projecten per fase, je taken in de activiteitenbak en opmerkingen van collega's op één plek. Volgt de stappen uit de werkinstructie.</span></span>
     <span class="pgo">Openen →</span>
   </a>
 
