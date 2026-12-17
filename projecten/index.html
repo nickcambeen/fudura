@@ -726,6 +726,7 @@ header.top > div:first-child{gap:12px}
 .planf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(11,42,74,.05)}
 .planf .lbl{font-weight:600;font-size:13px}
 .planf input{height:32px;border:1px solid var(--line);padding:0 8px}
+.planf input[type=date]{min-width:150px}
 </style>
 </head>
 <body>
@@ -857,10 +858,12 @@ const akkoordDate=p=>p.akkoord||(p.phase===0?(intakeEnd(p)>todayStr()?intakeEnd(
 /* terugplannen vanaf de gewenste oplevering: start uitvoering = oplevering min realisatie en oplevering;
    bij 1.3 legt de projectleider de definitieve startdatum vast (startUitv) */
 const MIN_VOORB_WEKEN=6;
-const startUitv=p=>p.startUitv||(p.due?workday(addDays(p.due,-(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7)):addDays(akkoordDate(p),VOORBEREIDING_WEKEN*7));
+/* doorlooptijd realisatie per project (weken), standaard 2; in te vullen bij 1.3 of in de projectgegevens */
+const realW=p=>{const w=parseFloat(String(p.realWeken||"").replace(",","."));return w>0?w:REALISATIE_WEKEN};
+const startUitv=p=>p.startUitv||(p.due?workday(addDays(p.due,-(realW(p)+OPLEVERING_WEKEN)*7)):addDays(akkoordDate(p),VOORBEREIDING_WEKEN*7));
 const earliestStart=p=>addDays(akkoordDate(p),MIN_VOORB_WEKEN*7);
 const tight=p=>p.phase<=1&&!!akkoordDate(p)&&startUitv(p)<earliestStart(p);
-const earliestDelivery=p=>workday(addDays(earliestStart(p),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+const earliestDelivery=p=>workday(addDays(earliestStart(p),(realW(p)+OPLEVERING_WEKEN)*7));
 const prepEnd=p=>startUitv(p);
 function phaseTarget(p,ph){if(ph===0)return intakeEnd(p);if(ph===1)return prepEnd(p);return""}
 /* standaardplanning per taak: dagen na start intake (fase 0) of na akkoord klant (fase 1 en 2) */
@@ -1223,7 +1226,7 @@ const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
   ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer (bedrijf)","text"],["am","Accountmanager","text"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
-  ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"],["startUitv","Startdatum uitvoering (vastgelegd bij 1.3)","date"]
+  ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"],["startUitv","Startdatum uitvoering (vastgelegd bij 1.3)","date"],["realWeken","Doorlooptijd realisatie (weken)","text"]
 ];
 const CLIENT=[["client","Klant","text"],["contact","Contactpersoon","text"],["email","E-mailadres","text"],["phone","Telefoonnummer","text"]];
 function fieldView(p,[k,l,t]){
@@ -1251,6 +1254,7 @@ function planHTML(p){
     ${step("Akkoord klant",p.akkoord?fmtDate(p.akkoord):"",p.akkoord?"":"nog niet; prognose "+fmtDate(akkoordDate(p)),p.akkoord?"done":"")}
     ${step("Engineering & wvb",st?fmtDate(st):"","gereed vóór start uitvoering",tg?"bad":p.phase>1?"done":"")}
     ${step("Start uitvoering",st?fmtDate(st):"",p.startUitv?"vastgelegd bij 1.3":p.due?"teruggerekend van gewenste oplevering":"standaard "+VOORBEREIDING_WEKEN+" wk na akkoord",tg?"bad":"")}
+    ${step("Realisatie",realW(p)+" wk",p.realWeken?"opgegeven":"standaard","")}
     ${step("Gewenste oplevering",p.due?fmtDate(p.due):"",tg?"vroegst haalbaar "+fmtDate(earliestDelivery(p)):"",tg?"bad":"")}
   </div>
   ${intakeLate?`<div class="banner">De intake loopt langer dan ${INTAKE_WEKEN} weken (gereed vóór ${fmtDate(ie)}).</div>`:""}
@@ -1296,7 +1300,7 @@ function toolHTML(p,a){
 function actDetailHTML(p,a){
   const chk=effChk(a),can=canDo(p,a)||canEditHead();
   const t0=(a.title||"").split(" ")[0];
-  const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>`
+  const plan=t0==="1.3"&&canEditHead()?`<form class="adform planf" data-form="start" data-aid="${a.id}"><span class="lbl">Startdatum uitvoering, afgesproken met de klant</span><input type="date" name="d" value="${esc(p.startUitv||"")}"><span class="lbl">Realisatie</span><input type="number" name="r" min="1" max="52" step="0.5" value="${esc(p.realWeken||"")}" placeholder="${REALISATIE_WEKEN}" style="width:70px"><span class="small">weken</span><button class="btn" type="submit">Vastleggen</button><span class="small">Nu: ${fmtDate(startUitv(p))}${p.startUitv?"":" (teruggerekend)"}. De deadlines in deze fase schuiven mee.</span></form>`
     :t0==="1.4"&&(canDo(p,a)||canEditHead())?`<form class="adform planf" data-form="lev" data-aid="${a.id}"><span class="lbl">Langste levertijd kritisch materiaal</span><input type="number" name="w" min="0" max="80" value="${a.levertijd||""}" placeholder="weken" style="width:90px"><button class="btn" type="submit">Opslaan</button><span class="small">${a.levertijd?"Bestellen uiterlijk "+fmtDate(effDue(p,a))+" (levertijd + 1 week vóór start uitvoering).":"Vul de levertijd in weken in, dan rekent Puls uit wanneer je uiterlijk moet bestellen."}</span></form>`:"";
   return `${toolHTML(p,a)}${plan}<div class="ad">
     <div class="ad-col"><h3>Checklist</h3>
@@ -1499,9 +1503,9 @@ const REALISATIE_WEKEN=2,OPLEVERING_WEKEN=1;
 function expectedEnd(p){
   if(p.phase>=LAST)return"";
   if(p.phase===3)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),OPLEVERING_WEKEN*7));
-  if(p.phase===2)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+  if(p.phase===2)return workday(addDays((p.phaseSince||nowISO()).slice(0,10),(realW(p)+OPLEVERING_WEKEN)*7));
   const st=startUitv(p),es=earliestStart(p);
-  return workday(addDays(st<es?es:st,(REALISATIE_WEKEN+OPLEVERING_WEKEN)*7));
+  return workday(addDays(st<es?es:st,(realW(p)+OPLEVERING_WEKEN)*7));
 }
 const expLate=p=>p.due&&expectedEnd(p)&&expectedEnd(p)>p.due;
 /* export naar Excel (CSV met puntkomma, opent direct in Excel) */
@@ -1697,7 +1701,7 @@ document.addEventListener("submit",async e=>{
     S.replyKey=null;S.replyDraft=null;render();return}
   const p=proj(S.openId);if(!p)return;
   if(e.target.dataset.form){const fm=e.target,f={t:fm.elements.namedItem("t"),l:fm.elements.namedItem("l"),u:fm.elements.namedItem("u"),c:fm.elements.namedItem("c")},aid=fm.dataset.aid,kind=fm.dataset.form;
-    if(kind==="start"){await save(p.id,{startUitv:fm.elements.namedItem("d").value},"Startdatum uitvoering vastgelegd");render();return}
+    if(kind==="start"){await save(p.id,{startUitv:fm.elements.namedItem("d").value,realWeken:fm.elements.namedItem("r").value},"Planning uitvoering vastgelegd");render();return}
     if(kind==="lev"){const w=+fm.elements.namedItem("w").value||0;await updAct(p,aid,a=>({...a,levertijd:w}),"Levertijd opgeslagen");render();return}
     if(kind==="tool"){const a=(p.acts||[]).find(x=>x.id===aid);if(!a)return;let u=fm.elements.namedItem("tu").value.trim();const l=fm.elements.namedItem("tl").value.trim();
       if(u&&!/^https?:\/\//i.test(u))u="https://"+u;await saveTool(a.title,u?{label:l||"Openen",url:u}:{off:true});S.editTool=null;render();return}
