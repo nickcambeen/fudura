@@ -8,7 +8,7 @@ const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const SESSIE = sha('fudura-sessie:' + CODE_HASH + ':' + (process.env.SESSIE_GEHEIM || ''));
 const SB_URL = 'https://mhvooofmvijbumkokaoe.supabase.co';
 const SB_KEY = 'sb_publishable_g9cdjL2pPMJRVhp9ROIRNw_SCDI0cDp';
-const TOEGESTAAN = new Set(['pb_check', 'pb_list', 'pb_save', 'pb_delete', 'pb_log_list', 'pb_log_add']);
+const TOEGESTAAN = new Set(['pb_check', 'pb_list', 'pb_save', 'pb_delete', 'pb_log_list', 'pb_log_add', 'pb_register', 'pb_login', 'pb_me', 'pb_logout', 'pb_names']);
 
 function body(req){
   if(req.body && typeof req.body === 'object') return Promise.resolve(req.body);

@@ -179,7 +179,8 @@ tr.is-nvt .desc{color:var(--muted);text-decoration:line-through}
 .login{min-height:70vh;display:grid;place-items:center}
 .login-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
 .login-box form{display:flex;flex-direction:column;gap:12px}
-.login-box input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 10px;width:100%}
+.login-box input,.login-box select{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 10px;width:100%}
+.login-box .check input{width:auto;padding:0}
 .codein{font-size:22px;letter-spacing:.35em;text-align:center}
 .err{color:var(--bad);font-size:13px;min-height:1.2em}
 
@@ -539,7 +540,7 @@ a.btn{text-decoration:none;display:inline-block}
 <div id="toast" class="toast" hidden></div>
 <script>
 /* ---------- backend (Supabase RPC, code wordt server-side gecontroleerd) ---------- */
-const ADMIN_ONLY=true;
+const ADMIN_ONLY=false;
 async function rpc(fn,args){
   /* via /api/pb: die controleert de cookie van de site-toegangscode en geeft de servercode mee aan de database */
   const r=await fetch("/api/pb",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({fn,args})});
@@ -652,24 +653,37 @@ function phaseProg(p,ph){const a=actsOf(p,ph);return{done:a.filter(isClosed).len
 const nextAct=p=>actsOf(p,p.phase).find(a=>!isClosed(a));
 function norm(x){return{...x,phase:Math.min(5,Math.max(0,+x.phase||0)),status:STATUSES[x.status]?x.status:"ok",acts:Array.isArray(x.acts)?x.acts:[]}}
 
-/* ---------- inloggen ---------- */
+/* ---------- inloggen: eigen account (naam uit de teamlijst, e-mail, wachtwoord) ---------- */
+const AUTH_ERR={bad_login:"E-mail of wachtwoord klopt niet.",locked:"Te veel foute pogingen. Probeer het over 15 minuten opnieuw.",email:"Vul een geldig e-mailadres in.",
+  pw_kort:"Kies een wachtwoord van minstens 8 tekens.",bestaat:"Er is al een account met dit e-mailadres. Log in.",naam:"Kies je naam uit de lijst.",
+  naam_bezet:"Voor deze naam bestaat al een account.",bad:"Geen toegang. Ververs de pagina en voer de toegangscode van de site opnieuw in.",server:"De server is niet bereikbaar. Probeer het later opnieuw."};
 function loginHTML(msg){
+  const reg=S.authMode==="reg";
   return `<div class="login"><div class="login-box">
     <div class="brand">Fudura</div>
     <h1>Projectmanagement systeem</h1>
-    <p class="small">Je bent al binnen via de toegangscode van de site. Vul je naam in; daarna kun je via "Inloggen als" meekijken als elke collega.</p>
-    <form id="loginForm" autocomplete="off">
-      <label class="field" for="lgName"><span class="lbl">Je naam</span><input id="lgName" value="${esc(S.me)}" placeholder="Zo zien collega's wie iets schreef"></label>
-      <label class="check"><input type="checkbox" id="lgRemember"> Onthoud op dit apparaat</label>
+    <p class="small">${reg?"Maak een account met je naam uit het team, je e-mail en een wachtwoord.":"Log in met je account."}</p>
+    <form id="loginForm" autocomplete="on">
+      ${reg?`<label class="field" for="lgName"><span class="lbl">Je naam</span><select id="lgName"><option value="">Kies je naam…</option>${(S.freeNames||[]).map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>`:""}
+      <label class="field" for="lgMail"><span class="lbl">E-mail</span><input id="lgMail" type="email" autocomplete="username" value="${esc(get(localStorage,"pb-mail")||"")}"></label>
+      <label class="field" for="lgPw"><span class="lbl">Wachtwoord${reg?" (minstens 8 tekens)":""}</span><input id="lgPw" type="password" autocomplete="${reg?"new-password":"current-password"}"></label>
+      <label class="check"><input type="checkbox" id="lgRemember" checked> Ingelogd blijven op dit apparaat</label>
       <div id="lgMsg" class="err" role="alert">${esc(msg||"")}</div>
-      <button class="btn primary" type="submit" id="lgGo">Openen</button>
+      <button class="btn primary" type="submit" id="lgGo">${reg?"Account aanmaken":"Inloggen"}</button>
+      <p class="small" style="margin-top:12px">${reg?`Al een account? <a href="#" data-auth="login">Inloggen</a>`:`Nog geen account? <a href="#" data-auth="reg">Account aanmaken</a>`}</p>
     </form></div></div>`;
 }
-async function tryLogin(code,quiet){
-  try{const j=await rpc("pb_check",{p_code:code});return j.role||"Beheerder"}
-  catch(e){if(!quiet){const m=e.code==="bad"?"Onjuiste code. Probeer het opnieuw.":e.code==="locked"?"Te veel foute pogingen. Probeer het over 15 minuten opnieuw.":"De server is niet bereikbaar. Probeer het later opnieuw.";$("#lgMsg").textContent=m}return false}
+async function showLogin(msg){
+  if(S.authMode==="reg"){try{S.freeNames=(await rpc("pb_names",{})).names||[]}catch(e){S.freeNames=[]}}
+  $("#app").innerHTML=loginHTML(msg);(S.authMode==="reg"?$("#lgName"):$("#lgMail").value?$("#lgPw"):$("#lgMail")).focus();
 }
-function logout(){S.code=null;S.role="";S.realRole="";if(S.realMe)S.me=S.realMe;put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-code",null);put(localStorage,"pb-code",null);clearInterval(S.poll);$("#app").innerHTML=loginHTML();$("#lgName").focus()}
+function signedIn(user,token,remember){
+  S.code="site";S.token=token;S.role=user.role;S.realRole=user.role;S.me=user.name;S.realMe=user.name;S.account=user;
+  S.section=get(sessionStorage,"pb-section")||(user.role==="Beheerder"?"all":"inbox");
+  put(sessionStorage,"pb-token",token);put(localStorage,"pb-token",remember?token:null);put(localStorage,"pb-mail",user.email);put(localStorage,"pb-naam",user.name);
+  restorePersona();start();
+}
+function logout(){if(S.token)rpc("pb_logout",{p_token:S.token}).catch(()=>{});S.token=null;S.code=null;S.role="";S.realRole="";put(sessionStorage,"pb-as",null);S.taskProj=null;$("#taskWrap")?.remove();put(sessionStorage,"pb-token",null);put(localStorage,"pb-token",null);clearInterval(S.poll);S.authMode="login";showLogin()}
 
 /* ---------- data ---------- */
 async function loadAll(silent){
@@ -1276,14 +1290,12 @@ document.addEventListener("change",async e=>{
 document.addEventListener("submit",async e=>{
   e.preventDefault();
   if(e.target.id==="loginForm"){
-    const code="site",name=$("#lgName").value.trim();
-    if(!name){$("#lgMsg").textContent="Vul je naam in.";$("#lgName").focus();return}
+    const reg=S.authMode==="reg",mail=$("#lgMail").value.trim(),pw=$("#lgPw").value,name=reg?$("#lgName").value:"",remember=$("#lgRemember").checked;
+    if(reg&&!name){$("#lgMsg").textContent=AUTH_ERR.naam;return}
+    if(!mail||!pw){$("#lgMsg").textContent="Vul je e-mail en wachtwoord in.";return}
     $("#lgGo").disabled=true;
-    let role=await tryLogin(code);
-    /* testfase: alleen de beheerderscode geeft toegang; functies bekijk je via "Inloggen als" */
-    if(role&&ADMIN_ONLY&&role!=="Beheerder"){$("#lgMsg").textContent="Gebruik de beheerderscode. Daarna kun je als elke functie meekijken.";role=null}
-    if(role){S.code=code;S.role=role;S.realRole=role;S.realMe=name;S.section=role==="Beheerder"?"all":"inbox";S.me=name;put(localStorage,"pb-naam",name);put(sessionStorage,"pb-code",code);put(localStorage,"pb-code",$("#lgRemember").checked?code:null);start()}
-    else $("#lgGo").disabled=false;
+    try{const j=reg?await rpc("pb_register",{p_email:mail,p_name:name,p_pw:pw}):await rpc("pb_login",{p_email:mail,p_pw:pw});signedIn(j.user,j.token,remember)}
+    catch(err){$("#lgMsg").textContent=AUTH_ERR[err.code]||AUTH_ERR.server;$("#lgGo").disabled=false}
     return}
   const p=proj(S.openId);if(!p)return;
   if(e.target.dataset.form){const fm=e.target,f={t:fm.elements.namedItem("t"),l:fm.elements.namedItem("l"),u:fm.elements.namedItem("u"),c:fm.elements.namedItem("c")},aid=fm.dataset.aid,kind=fm.dataset.form;
@@ -1344,11 +1356,11 @@ async function start(){
   const h=(location.hash||"").slice(1);if(h.startsWith("p-")&&proj(h.slice(2)))openProject(h.slice(2));
   clearInterval(S.poll);S.poll=setInterval(()=>{if(document.visibilityState==="visible")loadAll(true)},20000);
 }
+document.addEventListener("click",e=>{const a=e.target.closest("[data-auth]");if(!a)return;e.preventDefault();S.authMode=a.dataset.auth;showLogin()});
 (async()=>{
-  const saved=get(sessionStorage,"pb-code")||get(localStorage,"pb-code");
-  let role=saved&&S.me?await tryLogin(saved,true):null;if(role&&ADMIN_ONLY&&role!=="Beheerder")role=null;
-  if(role){S.code=saved;S.role=role;S.realRole=role;S.realMe=S.me;S.section=get(sessionStorage,"pb-section")||(role==="Beheerder"?"all":"inbox");restorePersona();put(sessionStorage,"pb-code",saved);start();return}
-  $("#app").innerHTML=loginHTML();$("#lgName").focus();
+  const tok=get(sessionStorage,"pb-token")||get(localStorage,"pb-token");
+  if(tok){try{const j=await rpc("pb_me",{p_token:tok});signedIn(j.user,tok,!!get(localStorage,"pb-token"));return}catch(e){put(sessionStorage,"pb-token",null);put(localStorage,"pb-token",null)}}
+  S.authMode="login";showLogin();
 })();
 
 </script>
