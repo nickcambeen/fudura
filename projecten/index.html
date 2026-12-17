@@ -528,6 +528,10 @@ tr.actdetail > td{background:#f8fbfd;padding:10px 12px}
 .msg:not(.unread){opacity:.75}
 .msg .mf{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .msg .mact .btn{padding:2px 7px;font-size:12px}
+.ibox.mine .taskrow .tr-who{grid-column:5;grid-row:1}
+.ibox.mine .taskrow .tr-due{grid-row:1}
+.tr-who{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog.sm{display:inline-block;width:70px;height:6px;vertical-align:middle}
 .atpop{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);min-width:220px;max-height:260px;overflow:auto;padding:4px}
 .atpop button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
 .atpop button small{color:var(--muted)}
@@ -926,7 +930,7 @@ function overviewHTML(onlyMine){
   const pb=PHASES.map(ph=>{const l=S.projects.filter(p=>p.phase===ph.id);const bad=l.filter(p=>p.status==="bad"||isLate(p)).length;
     return `<button type="button" data-phasef="${ph.id}" aria-pressed="${S.phaseFilter===ph.id}"><span class="n">${l.length}</span><span class="l">${esc(ph.label)}</span><span class="alert">${ph.id<LAST&&bad?bad+" vertraagd":""}</span></button>`}).join("");
   return `<div class="sectionhead"><h2>${S.section==="mine"?"Projectenoverzicht":"Alle projecten"}</h2><span class="small">${S.section==="mine"?(isAdmin()?"Als beheerder zie je alle projecten":"Projecten waar jij bij betrokken bent"):""}</span></div>
-  <nav class="phasebar" aria-label="Fases">${pb}</nav>
+  ${S.section==="mine"?"":`<nav class="phasebar" aria-label="Fases">${pb}</nav>`}
   <div class="tools">
     <input type="search" id="q" value="${esc(S.q)}" placeholder="Zoek op projectnummer, naam, klant, locatie of persoon" aria-label="Zoeken">
     <select id="fStatus" aria-label="Status"><option value="">Alle statussen</option>${Object.entries(STATUSES).map(([k,v])=>`<option value="${k}" ${S.fStatus===k?"selected":""}>${v.label}</option>`).join("")}</select>
@@ -934,11 +938,11 @@ function overviewHTML(onlyMine){
     <label class="check"><input type="checkbox" id="fDone" ${S.showDone?"checked":""}> Toon afgerond</label>
     <span class="spacer"></span>
     <button class="btn" type="button" data-act="expProjects" title="Download als Excel-bestand">Exporteer</button>
-    <div class="seg" role="group" aria-label="Weergave">
+    ${S.section==="mine"?"":`<div class="seg" role="group" aria-label="Weergave">
       <button type="button" data-view="board" aria-pressed="${S.view==="board"}">Bord</button>
       <button type="button" data-view="list" aria-pressed="${S.view==="list"}">Lijst</button>
       <button type="button" data-view="acts" aria-pressed="${S.view==="acts"}">Open acties</button>
-    </div>
+    </div>`}
   </div>
   <div id="ovBody">${overviewBody()}</div>`;
 }
@@ -947,6 +951,7 @@ function overviewBody(){
   if(!S.projects.length)return `<div class="notice"><strong>Nog geen projecten</strong><span>${isAdmin()?"Voeg het eerste project toe. Het krijgt automatisch de standaardactiviteiten per fase.":"De beheerder heeft nog geen projecten aangemaakt."}</span>${isAdmin()?`<button class="btn primary" type="button" data-act="new">+ Nieuw project</button>`:""}</div>`;
   const list=filtered();
   if(!list.length)return `<div class="notice"><strong>Geen projecten gevonden</strong><span>${S.section==="mine"?"Je bent nog niet bij een project betrokken, of pas de filters aan.":"Pas de zoekterm of filters aan."}</span></div>`;
+  if(S.section==="mine")return mineHTML(list);
   return S.view==="board"?boardHTML(list):S.view==="list"?listHTML(list):actsHTML(list);
 }
 function cardHTML(p){
@@ -965,6 +970,32 @@ function boardHTML(list){
   const phs=S.phaseFilter!==null?PHASES.filter(p=>p.id===S.phaseFilter):PHASES.filter(p=>showDone||p.id<5);
   return `<div class="board" style="--cols:${phs.length}">${phs.map(ph=>{const it=list.filter(p=>p.phase===ph.id).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
     return `<section class="col"><h3><span>${esc(ph.long)}</span><span class="mono">${it.length}</span></h3>${it.length?it.map(cardHTML).join(""):`<div class="empty">Geen projecten</div>`}</section>`}).join("")}</div>`;
+}
+/* projectenoverzicht: lijst, per project openklappen met alle acties van de huidige fase */
+function mineHTML(list){
+  const t=todayStr();
+  list=[...list].sort((a,b)=>a.phase-b.phase||(a.nr||"").localeCompare(b.nr||""));
+  return `<div class="ibox mine">
+    <div class="ib-head"><span></span><span>Projectnr.</span><span>Project</span><span>Volgende deadline</span><span>Voortgang fase</span></div>
+    ${list.map(p=>{const key="m:"+p.id,open=S.inboxOpen.has(key),acts=actsOf(p,p.phase),pr=phaseProg(p,p.phase),st=STATUSES[p.status];
+      const next=acts.filter(a=>!isClosed(a)).map(a=>effDue(p,a)).filter(Boolean).sort()[0]||"",dl=next?Math.round((new Date(next+"T12:00:00")-new Date(t+"T12:00:00"))/864e5):null;
+      const urg=dl==null?"":dl<=1?"urg-red":dl<=4?"urg-orange":"";
+      return `<div class="ib-group ${open?"open":""} ${urg}">
+      <button type="button" class="ib-row" data-toggle="${esc(key)}" aria-expanded="${open}">
+        <span class="chev" aria-hidden="true">▸</span>
+        <span class="mono">${esc(p.nr||"—")}</span>
+        <span class="ib-name">${esc(p.name)}<span class="small"> · ${esc(p.client||"")}${p.client?" · ":""}${esc(PHASES[p.phase].label)}${p.owner?" · PL "+esc(p.owner):""}</span> <span class="pill ${st.cls}">${st.label}</span></span>
+        <span class="num ${next&&next<t?"late":""}">${next?fmtDate(next):"—"}${dl!=null&&dl<=4?`<span class="dl">${dl<0?Math.abs(dl)+" dg te laat":dl===0?"vandaag":dl===1?"morgen":"nog "+dl+" dg"}</span>`:""}</span>
+        <span>${pr.total?`<span class="prog sm"><i style="width:${Math.round(pr.done/pr.total*100)}%"></i></span> <span class="small">${pr.done}/${pr.total}</span>`:""}</span>
+      </button>
+      ${open?`<div class="ib-body">${acts.map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<t&&!done,who=effOwner(p,a)||("Iedere "+a.role.toLowerCase());return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
+        <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
+        <span class="tr-title">${esc(a.title)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
+        <span class="tr-who small">${esc(who)}</span>
+        <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
+        <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button></div></div>`:""}
+      </div>`}).join("")}
+  </div>`;
 }
 function listHTML(list){
   const k=S.sortKey,dir=S.sortDir;
@@ -1462,7 +1493,7 @@ function openNew(){
     <h2 id="nTitle">Nieuw project</h2>
     <div class="fields">
       <label class="field" for="n_route" style="grid-column:1/-1"><span class="lbl">Hoe komt het binnen?</span><select id="n_route">
-        <option value="calc">Gecalculeerde aanvraag: start bij intake (planner, bij 0.2 toebedelen)</option>
+        <option value="calc">Gecalculeerde aanvraag: start bij intake (planner maakt aan bij 0.2 toebedelen)</option>
         <option value="lightning">Lightning (standaardofferte): gescoord, start bij 1.1 (teammanager)</option></select></label>
       <label class="field" for="n_nr"><span class="lbl">AFAS-projectnummer *</span><input id="n_nr" class="mono" placeholder="bv. 114239"></label>
       
@@ -1492,7 +1523,8 @@ async function createNew(){
     status:"ok",phase:0,phaseSince:now,intakeStart:todayStr(),acts:$("#n_tpl").checked?templateActs():[],createdAt:now,route:$("#n_route").value};
   /* Lightning: offerte is al gescoord, dus de intake vervalt en het project start in fase 1 */
   /* gecalculeerd: de planner maakt het project aan bij 0.2, dus 0.1 (verkoopkans en projectnummer) is dan al gedaan */
-  if(data.route==="calc")data.acts=data.acts.map(x=>x.title.startsWith("0.1 ")?{...x,status:"afgerond",doneAt:todayStr()}:x);
+  /* en met de gekozen engineer is 0.2 (toebedelen) ook gedaan */
+  if(data.route==="calc")data.acts=data.acts.map(x=>x.title.startsWith("0.1 ")||(x.title.startsWith("0.2 ")&&data.engineer)?{...x,status:"afgerond",doneAt:todayStr(),...(x.title.startsWith("0.2 ")?{owner:S.me||""}:{})}:x);
   if(data.route==="lightning")Object.assign(data,{phase:1,akkoord:todayStr(),acts:data.acts.map(a=>a.phase===0?{...a,status:"nvt"}:a),phaseHistory:[{from:0,to:1,at:now,by:S.me||"",note:"Lightning"}]});
   $("#n_go").disabled=true;
   const p=await save(null,data,"Project aangemaakt");
