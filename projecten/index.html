@@ -1087,12 +1087,9 @@ async function saveTool(title,tool){
   try{const j=await rpc("pb_save",{p_code:S.code,p_id:S.team.id,p_data:{tools}});S.team=j.project;toast("Koppeling opgeslagen")}catch(e){writeErr(e)}
 }
 function toolHTML(p,a){
+  /* alleen een knop als er voor deze stap een hulpmiddel is (bv. 0.6 projectplan) */
   const t=toolFor(a);
-  return `<div class="tool">${t?`<a class="btn primary" href="${esc(toolUrl(p,t))}" target="_blank" ${toolRel(t)}>${esc(t.label||"Openen")} ↗</a>`:""}
-    <button class="btn" type="button" data-copyinfo="${esc(p.id)}">Kopieer projectgegevens</button>
-    ${isAdmin()?(S.editTool===a.id?`<form class="adform" data-form="tool" data-aid="${a.id}"><input name="tl" value="${esc(t?t.label:"")}" placeholder="Knoptekst, bv. Projectplan maken"><input name="tu" value="${esc(t?t.url:"")}" placeholder="https://… (leeg = geen knop)"><button class="btn" type="submit">Opslaan</button></form>`
-      :`<button class="btn ghost" type="button" data-edittool="${a.id}">${t?"Koppeling wijzigen":"Hulpmiddel koppelen"}</button>`):""}
-  </div>`;
+  return t?`<div class="tool"><a class="btn primary" href="${esc(toolUrl(p,t))}" target="_blank" ${toolRel(t)}>${esc(t.label||"Openen")} ↗</a></div>`:"";
 }
 function actDetailHTML(p,a){
   const chk=effChk(a),can=canDo(p,a)||canEditHead();
