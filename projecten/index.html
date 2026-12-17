@@ -534,8 +534,72 @@ tr.actdetail > td{background:#f8fbfd;padding:10px 12px}
 .prog.sm{display:inline-block;width:70px;height:6px;vertical-align:middle}
 .infobtn{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--accent);font:italic 700 11px/1 Georgia,serif;cursor:pointer;padding:0;margin-left:6px;vertical-align:1px;flex:none}
 .infobtn:hover{background:var(--accent);color:#fff}
-#wiWrap{position:fixed;inset:0;z-index:80;background:rgba(15,25,32,.55)}
+#wiWrap{position:fixed;inset:0;z-index:80;background:rgba(11,42,74,.45);backdrop-filter:blur(2px)}
 #wiWrap iframe{width:100%;height:100%;border:0;background:transparent}
+/* ---------- dashboard ---------- */
+.dash{display:flex;flex-direction:column;gap:12px;width:100%}
+.dash > *{width:100%;box-sizing:border-box}
+.dhero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 70%,#1b5a8c 100%);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.dk{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:12px 14px;color:#fff}
+.dk svg{width:38px;height:38px;flex:none;padding:8px;border-radius:50%;background:rgba(54,176,226,.18);fill:none;stroke:var(--sky);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk > div{display:flex;flex-direction:column;min-width:0}
+.dk .n{font:700 32px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dk .l{font-size:13px;font-weight:600;margin-top:3px}
+.dk .s{font-size:11.5px;color:#a9cfe6}
+.dk.bad svg{background:rgba(242,107,94,.2);stroke:#ff8c80}.dk.bad .n{color:#ffb0a8}
+.dk.good svg{background:rgba(70,190,120,.2);stroke:#7fe0a5}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:ph}
+.ph{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--sky-soft);border:0;padding:12px 22px 12px 26px;font:inherit;color:inherit;cursor:pointer;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-10px;min-width:0}
+.ph:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:16px;border-radius:8px 0 0 8px}
+.ph:nth-child(2){background:#d7eef9}.ph:nth-child(3){background:#c9e7f6}.ph:nth-child(4){background:#bbe0f3}
+.ph:hover{filter:brightness(.97)}
+.ph .pn{position:absolute;top:10px;right:24px;font:700 11px var(--f-display);color:var(--accent);opacity:.7}
+.ph .pl{font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.ph .pc{font:700 34px/1 var(--f-display);color:var(--navy);display:flex;align-items:baseline;gap:6px}
+.ph .pc small{font:500 12px var(--f-body,inherit);color:var(--muted)}
+.ph .pbad{font-size:12px;font-weight:600;color:var(--bad)}
+.ph .pok{font-size:12px;color:var(--ok)}
+.ph .pm{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--muted);margin-top:4px}
+.meter{height:6px;border-radius:3px;background:rgba(11,42,74,.1);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--sky)}
+.meter.ok i{background:var(--ok)}.meter.warn i{background:var(--warn)}.meter.bad i{background:var(--bad)}
+.ph .pd{font-size:11px;color:var(--muted)}
+.ph .pp{display:flex;flex-direction:column;gap:1px;margin-top:4px;border-top:1px solid rgba(11,42,74,.1);padding-top:5px;font-size:12px;min-height:18px}
+.ph .pp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.legend{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.l1{background:var(--bad)}.l2{background:var(--warn)}.l3{background:var(--sky)}
+.wlist{display:flex;flex-direction:column}
+.wp{display:grid;grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr) 28px;gap:10px;align-items:center;padding:7px 2px;border-top:1px solid var(--line)}
+.wp:first-child{border-top:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font:600 12px var(--f-display);letter-spacing:.03em}
+.av.anon{background:var(--sunk);color:var(--muted)}
+.wn{display:flex;flex-direction:column;min-width:0}.wn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wn small{color:var(--muted);font-size:11.5px}
+.wb{background:var(--sunk);height:10px;border-radius:5px;overflow:hidden}
+.wstack{display:flex;height:100%;border-radius:5px;overflow:hidden}.wstack i{display:block;height:100%}
+.wc{font:700 18px var(--f-display);color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+.tline{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+.tday{border-left:3px solid var(--sky);padding-left:10px}
+.tday.late{border-left-color:var(--bad)}
+.tl{font:600 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--navy);display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.tday.late .tl{color:var(--bad)}
+.tl span{background:var(--sunk);color:var(--muted);border-radius:9px;padding:0 6px;font-size:11px;letter-spacing:0}
+.ti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:5px 6px;font:inherit;color:inherit;cursor:pointer}
+.ti:hover{background:var(--sky-soft)}
+.ti .tt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti .tw{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;grid-row:1;grid-column:2}
+.ti .tp{grid-column:1 / -1;font-size:12px;color:var(--muted)}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.ac{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.ac:hover{border-color:var(--bad);box-shadow:var(--shadow)}
+.ac .am{font-size:12px;color:var(--muted)}
+.ac .aw{display:flex;flex-wrap:wrap;gap:4px}.ac .aw span{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.allok{display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:600}
+.allok svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+@media (max-width:1100px){.dhero{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ph,.ph:first-child{clip-path:none;margin:0;border-radius:8px;padding:12px 14px}.dgrid2{grid-template-columns:1fr}}
+.ext{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);background:var(--sunk);border-radius:9px;padding:0 7px;margin-left:6px;vertical-align:1px}
 .atpop{position:absolute;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);min-width:220px;max-height:260px;overflow:auto;padding:4px}
 .atpop button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
 .atpop button small{color:var(--muted)}
@@ -591,9 +655,9 @@ const LAST=PHASES.length-1;
 const STATUSES={ok:{label:"Op schema",cls:"s-ok"},warn:{label:"Aandacht",cls:"s-warn"},bad:{label:"Vertraagd",cls:"s-bad"},hold:{label:"On hold",cls:"s-hold"}};
 const ACT_ST={open:"Open",bezig:"Bezig",geblokkeerd:"Geblokkeerd",afgerond:"Afgerond",nvt:"N.v.t."};
 const TYPES=["BESS op LS"];
-const ROLES=["Projectleider","Engineer","EMS engineer","Planner","Calculator","Accountmanager","Werkvoorbereider","Werkverantwoordelijke","Tekenaar","Beveiligingsspecialist","Meetengineer","Aannemer","Klant","IV'er"];
+const ROLES=["Projectleider","Engineer","EMS engineer","Planner","Calculator","Werkvoorbereider","Werkverantwoordelijke","Tekenaar","Beveiligingsspecialist","Meetengineer"];
 const TEMPLATE={
-  0:[["0.1 Aanvraag registreren","Accountmanager",""],
+  0:[["0.1 Aanvraag registreren","Planner","","accountmanager"],
    ["0.2 Toebedelen aan engineer","Planner","s"],
    ["0.3 Bureaustudie en concept (projectschets)","Engineer","s"],
    ["0.4 Schouw op locatie (indien nodig)","Engineer","s"],
@@ -602,8 +666,8 @@ const TEMPLATE={
    ["0.7 Calculatie opstellen","Engineer","s"],
    ["0.8 Vier-ogencheck","Engineer","s"],
    ["0.9 Doorzetten naar accountmanager","Engineer","s"],
-   ["0.10 Offerte opstellen","Accountmanager","s"],
-   ["0.11 Offerte getekend door klant","Klant","sg"],
+   ["0.10 Offerte opstellen","Engineer","s","accountmanager"],
+   ["0.11 Offerte getekend door klant","Engineer","sg","klant"],
    ["0.12 Getekende offerte in projectmap","Engineer","sg"],
    ["Doorzetten naar Engineering & wvb","Engineer","at"]],
   1:[["1.1 Projectteam samenstellen","Projectleider",""],
@@ -615,7 +679,7 @@ const TEMPLATE={
    ["1.7 Wijzigingen bespreken en ontwerp toetsen","Engineer","s"],
    ["1.8 Calculatie bijwerken (bij wijzigingen)","Projectleider","s"],
    ["1.9 PGS 37-1 analyse (concept)","Engineer",""],
-   ["1.10 Netcode (PGMD/ESMD) (concept)","Klant",""],
+   ["1.10 Netcode (PGMD/ESMD) (concept)","Projectleider","","klant"],
    ["1.11 Definitief ontwerp (DO)","Engineer",""],
    ["1.12 Beveiligingsinstellingen","Projectleider",""],
    ["1.13 Review ontwerp (projectleider)","Projectleider","s"],
@@ -624,15 +688,15 @@ const TEMPLATE={
    ["1.16 Uitvoeringspakket aannemer","Projectleider","sg"],
    ["Doorzetten naar Realisatie","Projectleider","at"]],
   2:[["2.1 Startwerkoverleg op locatie","Werkverantwoordelijke",""],
-   ["2.2 Graafmelding en kabels leggen","Aannemer","s"],
+   ["2.2 Graafmelding en kabels leggen","Werkverantwoordelijke","s","aannemer"],
    ["2.3 Levering en plaatsing assets","Werkvoorbereider",""],
    ["2.4 Aansluiten MS en LS","Werkverantwoordelijke","s"],
    ["2.5 Voortgang en afwijkingen","Projectleider",""],
-   ["2.6 Gereed melden voor inspectie","Aannemer","a"],
+   ["2.6 Gereed melden voor inspectie","Projectleider","a","aannemer"],
    ["Doorzetten naar Oplevering","Projectleider","at"]],
   3:[["3.1 Eerste inspectie en inbedrijfname","Projectleider",""],
-   ["3.2 SAT uitvoeren (alleen EOS) (concept)","IV'er","s"],
-   ["3.3 Opleverdossier aannemer","Aannemer",""],
+   ["3.2 SAT uitvoeren (alleen EOS) (concept)","Projectleider","s","IV'er"],
+   ["3.3 Opleverdossier aannemer","Projectleider","","aannemer"],
    ["3.4 Revisie aannemer controleren","Projectleider","s"],
    ["3.5 Revisie verwerken","Tekenaar","s"],
    ["3.6 Verwerkte revisie controleren","Projectleider","s"],
@@ -642,14 +706,15 @@ const TEMPLATE={
 /* stapnummer (bv. "1.4") -> volgnummer in de werkinstructie, voor de info-pop-up */
 const WI_IDX=(()=>{const m={};let n=0;Object.keys(TEMPLATE).sort().forEach(f=>TEMPLATE[f].forEach(([t])=>{const k=(t.match(/^(\d+\.\d+) /)||[])[1];if(k)m[k]=++n}));return m})();
 const wiNr=a=>WI_IDX[((a.title||"").match(/^(\d+\.\d+) /)||[])[1]];
+const extTag=a=>a.ext?` <span class="ext" title="Wordt gedaan door de ${esc(a.ext)}; jij volgt het op en vinkt af">via ${esc(a.ext)}</span>`:"";
 const infoBtn=a=>wiNr(a)?`<button type="button" class="infobtn" data-info="${wiNr(a)}" title="Uitleg uit de werkinstructie" aria-label="Uitleg uit de werkinstructie">i</button>`:"";
-function openInfo(n){closeInfo();const w=document.createElement("div");w.id="wiWrap";w.innerHTML=`<iframe src="/werkinstructies/engineering/?embed=1#stap-${n}" title="Werkinstructie"></iframe>`;document.body.appendChild(w)}
+function openInfo(n){closeInfo();const w=document.createElement("div");w.id="wiWrap";w.innerHTML=`<iframe src="/werkinstructies/engineering/?embed=1#stap-${n}" title="Werkinstructie" allowtransparency="true"></iframe>`;document.body.appendChild(w)}
 function closeInfo(){$("#wiWrap")?.remove()}
 addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="wi-sluit")closeInfo()});
 const newActId=()=>"a"+Math.random().toString(36).slice(2,10);
 /* s = wacht op vorige stap, g = voorwaarde voor volgende fase, a = wacht op alle vorige stappen van de fase */
 const flagsOf=f=>({seq:(f||"").includes("s"),gate:(f||"").includes("g"),all:(f||"").includes("a"),trans:(f||"").includes("t")});
-function templateActs(){const out=[];for(const ph in TEMPLATE)TEMPLATE[ph].forEach(([t,r,f])=>out.push({id:newActId(),phase:+ph,title:t,role:r,owner:"",status:"open",doneAt:"",...flagsOf(f)}));return out}
+function templateActs(){const out=[];for(const ph in TEMPLATE)TEMPLATE[ph].forEach(([t,r,f,x])=>out.push({id:newActId(),phase:+ph,title:t,role:r,ext:x||"",owner:"",status:"open",doneAt:"",...flagsOf(f)}));return out}
 const ALIASES={};
 /* oude standaardstappen die niet meer in de werkwijze zitten: weg bij bijwerken zolang ze onaangeroerd zijn */
 const RETIRED=[];
@@ -657,8 +722,8 @@ const normT=t=>{t=(t||"").toLowerCase();return ALIASES[t]||t};
 /* zet de activiteiten van één fase in de standaardvolgorde; bestaande (zelfde titel) blijven met hun status, eigen extra's komen erachter */
 function syncPhase(p,ph){
   const cur=actsOf(p,ph),used=new Set(),list=[];
-  TEMPLATE[ph].forEach(([t,r,f])=>{const ex=cur.find(a=>normT(a.title)===t.toLowerCase());
-    if(ex){used.add(ex.id);list.push({...ex,title:t,role:r,...flagsOf(f)})}else list.push({id:newActId(),phase:ph,title:t,role:r,owner:"",status:"open",doneAt:"",...flagsOf(f)})});
+  TEMPLATE[ph].forEach(([t,r,f,x])=>{const ex=cur.find(a=>normT(a.title)===t.toLowerCase());
+    if(ex){used.add(ex.id);list.push({...ex,title:t,role:r,ext:x||"",...flagsOf(f)})}else list.push({id:newActId(),phase:ph,title:t,role:r,ext:x||"",owner:"",status:"open",doneAt:"",...flagsOf(f)})});
   cur.forEach(a=>{if(used.has(a.id))return;if(RETIRED.includes(a.title.toLowerCase())&&a.status==="open"&&!a.owner)return;list.push(a)});
   return (p.acts||[]).filter(a=>a.phase!==ph).concat(list);
 }
@@ -919,7 +984,7 @@ function inboxHTML(){
       </button>
       ${open?`<div class="ib-body">${actsOf(p,p.phase).filter(a=>isMine(a,p)).map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<todayStr()&&!done;return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title">${esc(a.title)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
+        <span class="tr-title">${esc(a.title)}${extTag(a)}${infoBtn(a)}${toolFor(a)&&!done?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">${esc(toolFor(a).label)} ↗</a>`:""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button>${canEditHead()&&p.phase<LAST?(()=>{const open=actsOf(p,p.phase).filter(a=>!isClosed(a)&&!a.trans).length,blk=gateOpen(p);
           return `<button class="btn ${open||blk?"":"primary"}" type="button" data-movefrom="${esc(p.id)}" ${blk?`disabled title="Eerst afronden: ${esc(blk.title)}"`:""}>Toewijzen fase ${esc(PHASES[p.phase+1].label)} →</button>${open?`<span class="small">${open} open in deze fase</span>`:""}`})():""}</div></div>`:""}
@@ -1001,7 +1066,7 @@ function mineHTML(list){
       </button>
       ${open?`<div class="ib-body">${acts.map(a=>{const w=waitsOn(p,a),done=isClosed(a),ed=effDue(p,a),late2=ed&&ed<t&&!done,who=effOwner(p,a)||("Iedere "+a.role.toLowerCase());return `<label class="taskrow ${done?"done":""} ${w&&!done?"waiting":""}">
         <input type="checkbox" data-done="${a.id}" data-proj="${esc(p.id)}" ${a.status==="afgerond"?"checked":""} ${a.status==="nvt"||!canDo(p,a)?"disabled":""}>
-        <span class="tr-title">${esc(a.title)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
+        <span class="tr-title">${esc(a.title)}${extTag(a)}${infoBtn(a)}${a.status==="nvt"?' <span class="small">n.v.t.</span>':""}${w&&!done?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht op vorige stap</span>`:""}${(a.comments||[]).length?` <span class="small">💬 ${a.comments.length}</span>`:""}</span>
         <span class="tr-who small">${esc(who)}</span>
         <span class="tr-due ${late2?"late":""}" title="${isStdDue(a)?"Standaarddeadline":"Deadline"}">${done&&a.doneAt?"✓ "+fmtDate(a.doneAt):ed?fmtDate(ed):"—"}</span></label>`}).join("")||'<div class="small">Geen acties in deze fase.</div>'}
         <div class="ib-actions"><button class="btn" type="button" data-open="${esc(p.id)}">Project openen →</button></div></div>`:""}
@@ -1030,7 +1095,7 @@ function actsHTML(list){
 /* ---------- project dashboard ---------- */
 const HEAD=[
   ["nr","Projectnummer","text"],["name","Projectnaam","text"],["status","Projectstatus","status"],
-  ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer","person"],["am","Accountmanager","person"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
+  ["owner","Projectleider","person"],["engineer","Engineer","person"],["detail","EMS engineer","person"],["planner","Planner","person"],["drafter","Tekenaar","person"],["contractor","Aannemer (bedrijf)","text"],["am","Accountmanager","text"],["wvb","Werkvoorbereider","person"],["uitv","Werkverantwoordelijke","person"],
   ["loc","Locatie / adres","text"],["ean","EAN-code","text"],["power","Batterij (kW / kWh)","text"],["units","Aantal AIO's","text"],["link","Gekoppeld project","text"],
   ["akkoord","Akkoord klant","date"],["survey","Schouw plandatum","date"],["delivery","Bevestigde leverdatum","date"],["due","Gewenste opleverdatum","date"]
 ];
@@ -1135,7 +1200,7 @@ function dashHTML(p){
   const actRows=acts.map(a=>{const w=waitsOn(p,a),edd=effDue(p,a),late=edd&&edd<t&&!isClosed(a),std=!a.due;return `<tr data-aid="${a.id}" class="${a.status==="afgerond"?"is-done":""} ${a.status==="nvt"?"is-nvt":""}">
     <td>${canDo(p,a)?`<select class="st-sel st-${a.status}" data-af="status" aria-label="Status" ${a.doneAt?`title="Afgerond op ${fmtDate(a.doneAt)}"`:""}>${Object.entries(ACT_ST).map(([k,v])=>`<option value="${k}" ${a.status===k?"selected":""}>${v}</option>`).join("")}</select>`
       :`<span class="stpill st-${a.status}" title="${a.doneAt?"Afgerond op "+fmtDate(a.doneAt):"Alleen "+esc(effOwner(p,a)||"de "+a.role.toLowerCase())+" kan deze taak afronden"}">${ACT_ST[a.status]}</span>`}</td>
-    <td class="desc"><button type="button" class="actname" data-openact="${a.id}" aria-expanded="${S.openAct===a.id}"><span class="chev">▸</span> ${esc(a.title)}</button>${infoBtn(a)}${toolFor(a)?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">↗</a>`:""}${w?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht</span>`:""}${actBadges(a)}</td>
+    <td class="desc"><button type="button" class="actname" data-openact="${a.id}" aria-expanded="${S.openAct===a.id}"><span class="chev">▸</span> ${esc(a.title)}</button>${extTag(a)}${infoBtn(a)}${toolFor(a)?` <a class="toollink" href="${esc(toolUrl(p,toolFor(a)))}" target="_blank" ${toolRel(toolFor(a))} title="${esc(toolFor(a).label)}">↗</a>`:""}${w?` <span class="wait" title="Wacht op: ${esc(w.title)}">⊘ wacht</span>`:""}${actBadges(a)}</td>
     <td>${canEditHead()?`<select data-af="owner" aria-label="Behandelaar" class="ownersel">${personOptions(a.role,a.owner||"",teamDefault(p,a)?teamDefault(p,a):"Iedere "+(a.role||"collega").toLowerCase())}</select>`:`<span>${esc(effOwner(p,a)||"Iedere "+(a.role||"collega").toLowerCase())}</span>`}</td>
     <td>${S.editDue===a.id?`<input type="date" data-af="due" id="dueEdit" value="${esc(a.due||edd||"")}" aria-label="Deadline">`
       :canEditHead()?`<button type="button" class="duebtn ${late?"late":""} ${std?"std":""}" data-editdue="${a.id}" title="${std?"Standaarddeadline · klik om aan te passen":"Klik om aan te passen"}">${edd?fmtDate(edd):"—"}</button>`
@@ -1330,42 +1395,69 @@ function exportTasks(list){
 const canSeeDash=()=>isAdmin()||S.role==="Projectleider";
 function dashboardHTML(){
   if(!S.loaded)return `<div class="notice"><strong>Laden…</strong></div>`;
-  const t=todayStr(),wk=addDays(t,7),act=S.projects.filter(p=>p.phase<LAST);
+  const t=todayStr(),wk=addDays(t,7),tw=addDays(t,14),act=S.projects.filter(p=>p.phase<LAST);
   const open=[];act.forEach(p=>actsOf(p,p.phase).forEach(a=>{if(!isClosed(a)&&!a.trans)open.push({p,a,d:effDue(p,a),w:waitsOn(p,a)})}));
-  const lateT=open.filter(x=>x.d&&x.d<t);
+  const lateT=open.filter(x=>x.d&&x.d<t),ready=open.filter(x=>!x.w);
   const delayed=act.filter(p=>p.status==="bad"||isLate(p)||expLate(p)||actsOf(p,p.phase).some(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t));
-  const tile=(n,l,cls)=>`<div class="kpi ${cls||""}"><span class="n">${n}</span><span class="l">${l}</span></div>`;
+  const done30=S.projects.filter(p=>p.phase===LAST&&p.phaseSince&&daysSince(p.phaseSince)<=30).length;
+  const ico={proj:'<path d="M4 7h16v12H4zM8 7V5h8v2"/>',late:'<circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/>',task:'<path d="M5 12l4 4 10-10"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'};
+  const kpi=(n,l,sub,ic,cls)=>`<div class="dk ${cls||""}"><svg viewBox="0 0 24 24" aria-hidden="true">${ico[ic]}</svg><div><span class="n">${n}</span><span class="l">${l}</span><span class="s">${sub}</span></div></div>`;
   /* werkdruk per persoon (of per functie zolang niemand is toegewezen) */
   const per={};open.forEach(x=>{const o=effOwner(x.p,x.a),k=o||("Iedere "+x.a.role.toLowerCase());(per[k]=per[k]||{name:k,role:x.a.role,named:!!o,open:0,late:0,week:0,ready:0});const r=per[k];r.open++;if(!x.w)r.ready++;if(x.d&&x.d<t)r.late++;else if(x.d&&x.d<=wk)r.week++});
   const ppl=Object.values(per).sort((a,b)=>b.late-a.late||b.open-a.open),max=Math.max(1,...ppl.map(r=>r.open));
+  const ini=n=>n.startsWith("Iedere ")?"?":n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).map(w=>w[0]).slice(0,2).join("")||n[0];
   /* doorlooptijd per fase uit de fasehistorie */
   const durs={};S.projects.forEach(p=>{const h=p.phaseHistory||[];h.forEach((e,i)=>{const prev=h.slice(0,i).reverse().find(x=>x.to===e.from);const start=prev?prev.at:(e.from===0?(p.intakeStart||p.createdAt):null);if(start&&e.to===e.from+1){(durs[e.from]=durs[e.from]||[]).push((new Date(e.at)-new Date(start))/864e5)}})});
   const avg=a=>a&&a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
   const norm={0:INTAKE_WEKEN*7,1:VOORBEREIDING_WEKEN*7,2:REALISATIE_WEKEN*7,3:OPLEVERING_WEKEN*7};
-  return `<div class="sectionhead"><h2>Dashboard</h2><span class="small">Werkdruk, vertraging en doorlooptijden van alle lopende projecten</span><span class="spacer"></span>
+  const pipe=PHASES.slice(0,LAST).map(ph=>{const l=act.filter(p=>p.phase===ph.id),now=avg(l.map(p=>daysSince(p.phaseSince)).filter(x=>x!=null)),d=avg(durs[ph.id]),nm=norm[ph.id];
+    const v=now??0,pct=Math.min(100,Math.round(v/nm*100)),cls=now==null?"":v>nm?"bad":v>nm*.75?"warn":"ok",bad=l.filter(p=>delayed.includes(p)).length;
+    return `<button type="button" class="ph" data-dashphase="${ph.id}"><span class="pn">${ph.id}</span><span class="pl">${esc(ph.label)}</span>
+      <span class="pc">${l.length}<small>${l.length===1?"project":"projecten"}</small></span>
+      ${bad?`<span class="pbad">${bad} met vertraging</span>`:`<span class="pok">${l.length?"op schema":"leeg"}</span>`}
+      <span class="pm"><span>${now!=null?"gem. "+now+" dg in fase":"nog geen meting"}</span><span>norm ${nm} dg</span></span>
+      <span class="meter ${cls}"><i style="width:${pct}%"></i></span>
+      ${d!=null?`<span class="pd">doorlooptijd ${d} dg</span>`:""}
+      <span class="pp">${l.slice(0,3).map(p=>`<span>${esc(p.nr?p.nr+" ":"")}${esc(p.name)}</span>`).join("")}${l.length>3?`<span class="small">+${l.length-3} meer</span>`:""}</span></button>`}).join("");
+  /* deadlines komende 14 dagen, per dag */
+  const up=open.filter(x=>x.d&&x.d<=tw).sort((a,b)=>a.d.localeCompare(b.d)),days={};up.forEach(x=>{const k=x.d<t?"te laat":x.d;(days[k]=days[k]||[]).push(x)});
+  const dayLbl=k=>{if(k==="te laat")return "Te laat";const n=Math.round((new Date(k+"T12:00:00")-new Date(t+"T12:00:00"))/864e5);return n===0?"Vandaag":n===1?"Morgen":new Date(k+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"short"})};
+  const timeline=Object.keys(days).sort((a,b)=>a==="te laat"?-1:b==="te laat"?1:a.localeCompare(b)).map(k=>`<div class="tday ${k==="te laat"?"late":""}"><div class="tl">${dayLbl(k)}<span>${days[k].length}</span></div>
+    ${days[k].map(x=>`<button type="button" class="ti" data-open="${esc(x.p.id)}"><span class="tt">${esc(x.a.title)}</span><span class="tp">${esc(x.p.nr?x.p.nr+" · ":"")}${esc(x.p.name)}</span><span class="tw">${esc(effOwner(x.p,x.a)||"Iedere "+x.a.role.toLowerCase())}${x.w?" · wacht":""}</span></button>`).join("")}</div>`).join("");
+  return `<div class="dash">
+    <div class="sectionhead"><h2>Dashboard</h2><span class="small">Stand van ${new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}</span><span class="spacer"></span>
       <button class="btn" type="button" data-act="expProjects">Exporteer projecten</button><button class="btn" type="button" data-act="expTasks">Exporteer taken</button></div>
-    <div class="kpis">${tile(act.length,"lopende projecten")}${tile(delayed.length,"met vertraging",delayed.length?"bad":"")}${tile(open.length,"open taken in huidige fase")}${tile(lateT.length,"taken te laat",lateT.length?"bad":"")}</div>
-    <div class="dgrid">
-      <section class="panelbox"><header><h2>Werkdruk per persoon</h2></header>
-        ${ppl.length?`<table class="wl"><thead><tr><th>Persoon</th><th>Open</th><th>Nu op te pakken</th><th>Te laat</th><th>Deze week</th><th></th></tr></thead><tbody>${ppl.map(r=>`<tr>
-          <td><b>${esc(r.name)}</b><div class="small">${esc(r.role)}</div></td><td class="num">${r.open}</td><td class="num">${r.ready}</td><td class="num ${r.late?"late":""}">${r.late||"–"}</td><td class="num">${r.week||"–"}</td>
-          <td style="width:30%"><div class="bar"><i style="width:${Math.round(r.open/max*100)}%"></i>${r.late?`<i class="late" style="width:${Math.round(r.late/max*100)}%"></i>`:""}</div></td></tr>`).join("")}</tbody></table>`:`<div class="small">Geen open taken.</div>`}
+    <div class="dhero">
+      ${kpi(act.length,"Lopende projecten",done30?done30+" afgerond in 30 dagen":"in uitvoering","proj")}
+      ${kpi(delayed.length,"Met vertraging",act.length?Math.round(delayed.length/act.length*100)+"% van de lopende":"—","warn",delayed.length?"bad":"good")}
+      ${kpi(ready.length,"Nu op te pakken",open.length+" open in de huidige fases","task")}
+      ${kpi(lateT.length,"Taken te laat",lateT.length?"over de deadline":"niets over de deadline","late",lateT.length?"bad":"good")}
+    </div>
+    <section class="panelbox"><header><h2>Pijplijn</h2><span class="small">Projecten per fase, met gemiddelde tijd in de fase tegen de norm</span></header>
+      <div class="pipe">${pipe}</div></section>
+    <div class="dgrid2">
+      <section class="panelbox"><header><h2>Werkdruk</h2><span class="spacer"></span><span class="legend"><i class="l1"></i>te laat <i class="l2"></i>deze week <i class="l3"></i>later</span></header>
+        ${ppl.length?`<div class="wlist">${ppl.map(r=>{const later=r.open-r.late-r.week;return `<div class="wp"><span class="av ${r.named?"":"anon"}">${esc(ini(r.name))}</span>
+          <span class="wn"><b>${esc(r.name)}</b><small>${esc(r.role)} · ${r.ready} nu op te pakken</small></span>
+          <span class="wb"><span class="wstack" style="width:${Math.max(6,Math.round(r.open/max*100))}%">${r.late?`<i class="l1" style="flex:${r.late}"></i>`:""}${r.week?`<i class="l2" style="flex:${r.week}"></i>`:""}${later?`<i class="l3" style="flex:${later}"></i>`:""}</span></span>
+          <span class="wc">${r.open}</span></div>`}).join("")}</div>`:`<div class="empty">Geen open taken.</div>`}
       </section>
-      <section class="panelbox"><header><h2>Fases</h2></header>
-        <table class="wl"><thead><tr><th>Fase</th><th>Projecten</th><th>Gem. dagen in fase nu</th><th>Gem. doorlooptijd</th><th>Norm</th></tr></thead><tbody>${PHASES.slice(0,LAST).map(ph=>{const l=act.filter(p=>p.phase===ph.id),now=avg(l.map(p=>daysSince(p.phaseSince)).filter(x=>x!=null)),d=avg(durs[ph.id]);
-          return `<tr><td><b>${esc(ph.label)}</b></td><td class="num">${l.length}</td><td class="num ${now!=null&&now>norm[ph.id]?"late":""}">${now??"–"}</td><td class="num ${d!=null&&d>norm[ph.id]?"late":""}">${d!=null?d+" dg":"–"}</td><td class="num small">${norm[ph.id]} dg</td></tr>`}).join("")}</tbody></table>
-        <div class="small">Doorlooptijden worden gemeten vanaf nu; projecten die eerder van fase wisselden tellen nog niet mee.</div>
+      <section class="panelbox"><header><h2>Deadlines</h2><span class="small">komende 14 dagen</span></header>
+        ${timeline?`<div class="tline">${timeline}</div>`:`<div class="empty">Geen deadlines in de komende 14 dagen.</div>`}
       </section>
     </div>
-    <section class="panelbox"><header><h2>Aandacht nodig</h2></header>
-      ${delayed.length?`<table class="wl"><thead><tr><th>Project</th><th>Fase</th><th>Projectleider</th><th>Wat speelt er</th></tr></thead><tbody>${delayed.map(p=>{const why=[];const lt=actsOf(p,p.phase).filter(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t).length;
-        if(lt)why.push(lt+" taak"+(lt>1?"en":"")+" te laat");if(expLate(p))why.push("verwachte oplevering "+fmtDate(expectedEnd(p))+" na gewenst "+fmtDate(p.due));if(p.status==="bad")why.push("status vertraagd");
-        return `<tr class="click" data-open="${esc(p.id)}" tabindex="0"><td><span class="mono small">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b></td><td>${esc(PHASES[p.phase].label)}</td><td>${esc(p.owner||"—")}</td><td class="late">${esc(why.join(" · "))}</td></tr>`}).join("")}</tbody></table>`:`<div class="small">Alles loopt op schema.</div>`}
-    </section>`;
+    <section class="panelbox"><header><h2>Aandacht nodig</h2>${delayed.length?`<span class="badge">${delayed.length}</span>`:""}</header>
+      ${delayed.length?`<div class="acards">${delayed.map(p=>{const why=[];const lt=actsOf(p,p.phase).filter(a=>!isClosed(a)&&effDue(p,a)&&effDue(p,a)<t).length;
+        if(lt)why.push(lt+" taak"+(lt>1?"en":"")+" te laat");if(expLate(p))why.push("oplevering "+fmtDate(expectedEnd(p))+", gewenst "+fmtDate(p.due));if(p.status==="bad")why.push("status vertraagd");if(isLate(p))why.push("opleverdatum verstreken");
+        return `<button type="button" class="ac" data-open="${esc(p.id)}"><span class="an"><span class="mono">${esc(p.nr||"")}</span> <b>${esc(p.name)}</b></span>
+          <span class="am">${esc(PHASES[p.phase].label)}${p.owner?" · PL "+esc(p.owner):""}</span><span class="aw">${why.map(w=>`<span>${esc(w)}</span>`).join("")}</span></button>`}).join("")}</div>`
+        :`<div class="allok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Alles loopt op schema.</div>`}
+    </section></div>`;
 }
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-open],[data-task],[data-act],[data-toggle]");if(t&&t.tagName==="A")return;if(!t||!S.code)return;
+  if(t.dataset.dashphase!==undefined){S.section="all";S.phaseFilter=+t.dataset.dashphase;render();return}
   if(t.dataset.info){e.preventDefault();e.stopPropagation();openInfo(+t.dataset.info);return}
   if(t.dataset.phasef!==undefined){const v=+t.dataset.phasef;S.phaseFilter=S.phaseFilter===v?null:v;render();return}
   if(t.dataset.view){S.view=t.dataset.view;put(localStorage,"pb-view",S.view);render();return}

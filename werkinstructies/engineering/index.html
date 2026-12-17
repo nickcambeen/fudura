@@ -101,7 +101,7 @@
   dialog#pop::backdrop { background:rgba(15,25,32,.55); backdrop-filter:blur(2px); }
   /* ingebed vanuit het projectmanagement systeem: alleen de stap-pop-up */
   html.embed body > .wrap { visibility:hidden; }
-  html.embed body { background:transparent; }
+  html.embed, html.embed body { background:transparent !important; }
   html.embed dialog#pop::backdrop { background:transparent; backdrop-filter:none; }
   #popInhoud { max-height:calc(100vh - 24px); overflow:hidden; border-radius:12px; }
   #popInhoud.scroll { overflow:auto; }
