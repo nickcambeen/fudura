@@ -651,7 +651,7 @@ function renderProject() {
       <label>Parkregelaar?<small>Regelt iets P/Q op het overdrachtspunt?</small>${sel('park', [['geen', 'Geen'], ['setpoints', 'EMS geeft alleen setpoints (geen regeling op OP)'], ['regelt', 'Ja, regelt P/Q op het overdrachtspunt']], m.park)}</label>
       ${A.opwek || A.opslag ? `<label>Basispark?<small>1 type eenheid, 1 type trafo, radiaal, geen HS/MS-trafo</small>${sel('basis', [['nee', 'Nee'], ['ja', 'Ja (BLOS-tool mogelijk)']], m.basis)}</label>` : ''}
       <label>Gewenste opleverdatum<small>volle capaciteit</small><input type="date" data-m="datum" value="${esc(m.datum)}"></label>
-      <label>Transformatoren<small>Welke trafo’s naast MS/LS type 1?</small><select data-trafo>${[['', 'Alleen MS/LS type 1'], ['h', '+ HS/MS (step-up)'], ['2', '+ 2e type MS/LS'], ['h2', '+ HS/MS en 2e type MS/LS']].map(([v, t]) => `<option value="${v}"${v === (m.hsms ? 'h' : '') + (m.trafo2 ? '2' : '') ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label>Transformatoren<small title="Alleen trafo’s tussen het aansluitpunt en de omvormers van deze module tellen. Een 10/0,4 kV-trafo die alleen het verbruik van de klant voedt, telt niet.">Welke trafo’s naast MS/LS type 1? Alleen trafo’s waar omvormers van deze module achter zitten.</small><select data-trafo>${[['', 'Alleen MS/LS type 1'], ['h', '+ HS/MS (step-up)'], ['2', '+ 2e type MS/LS'], ['h2', '+ HS/MS en 2e type MS/LS']].map(([v, t]) => `<option value="${v}"${v === (m.hsms ? 'h' : '') + (m.trafo2 ? '2' : '') ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     </div>
   </div>
   <h2>Uitkomst</h2>
