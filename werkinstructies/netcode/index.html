@@ -48,7 +48,7 @@
   <div><b>Wie</b>Engineer bepaalt type en levert gegevens; de klant (aangeslotene) dient in</div>
   <div><b>Wanneer</b>Type al in het VO; uitwerken vóór het DO</div>
   <div><b>Resultaat</b>Aangeleverde gegevens aan de klant, in 4. Engineering</div>
-  <div><b>Hulpmiddel</b><a href="/tools/conformiteit/">PGMD / ESMD-wijzer</a></div>
+  <div><b>Hulpmiddel</b><a href="/tools/conformiteit/">PGMD / ESMD-wijzer</a> · <a href="/tools/pmax/">Pmax-begrenzing</a></div>
 </div>
 
 <h2>Stappen</h2>
@@ -73,6 +73,7 @@
   <li><h3>Maak het eenlijnschema voor de bijlage</h3>
     <p>Van het overdrachtspunt tot de eenheden, met beveiligingen en instellingen, kabels (type en lengte) en trafogegevens (vermogen, spanningen, uk, aftakstand). Dit is de SLD uit het ontwerp, aangevuld met deze gegevens.</p></li>
   <li><h3>Toon het blindvermogen aan (type B)</h3>
+    <div class="tip"><b>Standaard:</b> begrens Pmax op ca. 93 % van de kVA van de omvormers (trafo uk 6 %), dan kan de installatie 0,33 × Pmax blindvermogen leveren op het aansluitpunt. Zie de <a href="/tools/pmax/">standaardtabel Pmax-begrenzing</a>; net boven 1 MW kan begrenzen tot type A het ESMD laten vervallen.</div>
     <ul><li><b>Basispark</b> (radiaal, één type eenheid, één type trafo, max. 2 km MS–trafo en 10 km overdrachtspunt–MS): BLOS-tool invullen. Alleen binnen Fudura gebruiken en niet delen buiten klant en netbeheerder.</li>
     <li><b>Geen basispark</b> (bijv. twee soorten trafo's): BLOS mag niet. Loadflow in Vision met de hoekpunten als scenario's, of voor nu uitbesteden.</li>
     <li><b>Zonder parkregelaar</b> (elke omvormer regelt zelf): blindvermogen mag met certificaten en loadflowberekening worden aangetoond; de test op locatie voor blindvermogen vervalt dan.</li></ul></li>
