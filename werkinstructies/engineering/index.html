@@ -18,7 +18,7 @@
   * { box-sizing:border-box; }
   html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Barlow, system-ui, sans-serif; }
   a { color:var(--blauw); }
-  .wrap { max-width:1760px; margin:0 auto; padding:max(24px, env(safe-area-inset-top)) 24px 48px; }
+  .wrap { max-width:1180px; margin:0 auto; padding:max(24px, env(safe-area-inset-top)) 16px 48px; }
   .terug { font-size:14px; text-decoration:none; color:var(--muted); }
   header { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin:8px 0 4px; }
   h1 { font:700 clamp(28px, 4.6vw, 42px)/1.05 "Barlow Semi Condensed", Arial, sans-serif; margin:0; }
@@ -40,7 +40,7 @@
   .fnaam { font:700 21px/1.1 "Barlow Semi Condensed", sans-serif; }
   .fwie { color:var(--muted); font-size:14px; }
   .rij { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; row-gap:10px; }
-  .blok { position:relative; display:flex; flex-direction:column; gap:3px; flex:1 1 150px; min-width:150px; max-width:230px; min-height:80px; padding:8px 9px 7px; background:var(--zacht);
+  .blok { position:relative; display:flex; flex-direction:column; gap:3px; width:168px; min-height:86px; padding:9px 10px 8px; background:var(--zacht);
     border:1.5px solid var(--lijn); border-radius:8px; cursor:pointer; text-align:left; font:inherit; color:inherit; }
   .blok:hover { border-color:var(--fc); }
   .blok.sel { border-color:var(--fc); box-shadow:0 0 0 3px color-mix(in srgb, var(--fc) 25%, transparent); background:var(--kaart); }
