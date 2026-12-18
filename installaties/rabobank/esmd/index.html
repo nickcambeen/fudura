@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESMD Rabobank Utrecht · 3 systemen</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root { --bg:#eef1f2; --kaart:#ffffff; --fg:#1b2a36; --muted:#5d6b73; --lijn:#d3d9dc; --blauw:#1b4f8a; --oranje:#c25a12; --groen:#2f7d46; --rood:#b3261e; --zacht:#f5f7f8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#12181c; --kaart:#1b232a; --fg:#e6ebee; --muted:#93a1a9; --lijn:#2c363d; --blauw:#6fa4e0; --oranje:#f08a3c; --groen:#6cc489; --rood:#f2867f; --zacht:#161d22; } }
+  :root[data-theme="dark"] { --bg:#12181c; --kaart:#1b232a; --fg:#e6ebee; --muted:#93a1a9; --lijn:#2c363d; --blauw:#6fa4e0; --oranje:#f08a3c; --groen:#6cc489; --rood:#f2867f; --zacht:#161d22; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Barlow, system-ui, sans-serif; }
+  .wrap { max-width:1120px; margin:0 auto; padding:max(24px, env(safe-area-inset-top)) 16px 48px; }
+  a { color:var(--blauw); }
+  .terug { font:600 14px "Barlow Semi Condensed", Arial, sans-serif; text-decoration:none; }
+  h1 { font:700 clamp(28px, 5vw, 42px)/1.08 "Barlow Semi Condensed", Arial, sans-serif; margin:8px 0 4px; }
+  h1 span { color:var(--blauw); }
+  .sub { color:var(--muted); margin:0 0 18px; max-width:820px; }
+  h2 { font:700 26px/1.2 "Barlow Semi Condensed", Arial, sans-serif; margin:28px 0 10px; }
+  h3 { font:700 19px/1.25 "Barlow Semi Condensed", Arial, sans-serif; margin:22px 0 8px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--lijn); margin:10px 0 18px; position:sticky; top:0; background:var(--bg); padding-top:8px; z-index:5; }
+  .tabs button { font:600 15px "Barlow Semi Condensed", Arial, sans-serif; letter-spacing:.02em; border:1px solid var(--lijn); border-bottom:none; background:var(--kaart); color:var(--muted); padding:9px 14px; border-radius:8px 8px 0 0; cursor:pointer; }
+  .tabs button.aan { color:var(--blauw); border-color:var(--blauw); box-shadow:inset 0 -3px 0 var(--blauw); }
+  .paneel { display:none; } .paneel.aan { display:block; }
+  .kaart { background:var(--kaart); border:1px solid var(--lijn); border-radius:10px; padding:16px 18px; }
+  .rij { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .getal { font:700 30px/1.1 "Barlow Semi Condensed", Arial, sans-serif; color:var(--blauw); }
+  .klein { color:var(--muted); font-size:14px; }
+  .let { border-left:4px solid var(--oranje); background:color-mix(in srgb, var(--oranje) 9%, var(--kaart)); padding:12px 14px; border-radius:6px; margin:12px 0; }
+  .let b { color:var(--oranje); }
+  .info { border-left:4px solid var(--blauw); background:color-mix(in srgb, var(--blauw) 8%, var(--kaart)); padding:12px 14px; border-radius:6px; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; background:var(--kaart); border:1px solid var(--lijn); border-radius:10px; overflow:hidden; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:9px 11px; border-bottom:1px solid var(--lijn); }
+  th { font:600 13px "Barlow Semi Condensed", Arial, sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:var(--zacht); }
+  .tabelwrap { overflow-x:auto; }
+  .st { display:inline-block; font:700 12px "Barlow Semi Condensed", Arial, sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border-radius:10px; white-space:nowrap; color:#fff; }
+  .st.ok { background:var(--groen); } .st.aanname { background:var(--oranje); } .st.open { background:var(--rood); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .st { color:#12181c; } }
+  .veld { display:grid; grid-template-columns:minmax(180px, 1.1fr) minmax(200px, 1.3fr) minmax(220px, 1.6fr); gap:10px 14px; padding:12px 0; border-bottom:1px solid var(--lijn); align-items:start; }
+  .veld:last-child { border-bottom:none; }
+  .veld .lab { font-weight:600; }
+  .veld .lab small { display:block; font-weight:400; color:var(--muted); font-size:13px; }
+  .veld input, .veld textarea { width:100%; font:15px Barlow, system-ui, sans-serif; color:var(--fg); background:var(--zacht); border:1px solid var(--lijn); border-radius:6px; padding:7px 9px; }
+  .veld textarea { min-height:38px; resize:vertical; }
+  .veld .toel { font-size:14px; color:var(--muted); }
+  .veld .toel b { color:var(--fg); font-weight:600; }
+  .sectie { margin:16px 0; }
+  .sectie > .kop { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .balk { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 4px; }
+  .knop { font:600 14px "Barlow Semi Condensed", Arial, sans-serif; border:1px solid var(--blauw); color:var(--blauw); background:var(--kaart); padding:7px 12px; border-radius:7px; cursor:pointer; text-decoration:none; }
+  .knop.vol { background:var(--blauw); color:#fff; }
+  .teller span { margin-right:10px; }
+  ol.stap { counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  ol.stap li { counter-increment:s; background:var(--kaart); border:1px solid var(--lijn); border-radius:8px; padding:10px 12px 10px 52px; position:relative; }
+  ol.stap li::before { content:counter(s); position:absolute; left:12px; top:9px; width:28px; height:28px; border-radius:50%; background:var(--blauw); color:#fff; font:700 15px/28px "Barlow Semi Condensed", Arial, sans-serif; text-align:center; }
+  ol.stap li b { display:block; }
+  .docs a { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-bottom:1px solid var(--lijn); text-decoration:none; color:var(--fg); }
+  .docs a:last-child { border-bottom:none; }
+  .docs a span { color:var(--muted); font-size:14px; white-space:nowrap; }
+  .docs a:hover { background:var(--zacht); }
+  footer { margin-top:34px; color:var(--muted); font-size:13px; }
+  @media (max-width:760px) { .veld { grid-template-columns:1fr; } }
+  @media print { .tabs, .balk, .terug { display:none !important; } .paneel { display:block !important; } body { background:#fff; } }
+  .tabel-c td:nth-child(n+2), .tabel-c th:nth-child(n+2) { text-align:right; white-space:nowrap; }
+  td.bind { font-weight:700; color:var(--rood); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../">‹ terug naar Rabobank Utrecht (3D)</a>
+  <h1><span>ESMD</span> · Rabobank Utrecht · 3 systemen</h1>
+  <p class="sub">Conclusie en indicatieve waarden voor het Elektriciteitsopslageenheid Document (ESMD) van het EOS bij de nieuwbouw van het Rabobank-hoofdkantoor: 3 × (CS EOS 2.500 kVA + WSTECH APS2500 + REPT 5 MWh). Volgens de Systeemcode elektriciteit en het NBNL ESM-verificatiedocument v2.0.</p>
+
+  <div class="info" style="margin:0 0 6px">Fase: <b>budgetofferte (aanvraag Sweco)</b>. De locatie, het overdrachtspunt en het MS-net van de nieuwbouw zijn nog niet bekend. Alle waarden zijn indicatief; het definitieve ESMD volgt in het project, na gunning. Volgens het projectplan ligt het indienen van het ESMD bij de opdrachtgever; Fudura levert de gegevens aan.</div>
+
+  <div class="balk"><button class="knop vol" onclick="print()">Afdrukken / PDF</button><span class="klein">Opgesteld 18 december 2026 · Fudura team PER</span></div>
+
+  <h2>Conclusie</h2>
+  <div class="rij">
+    <div class="kaart"><div class="klein">Soort document</div><div class="getal">ESMD</div><div class="klein">Alleen opslag, geen nieuwe opwek: geen PGMD.</div></div>
+    <div class="kaart"><div class="klein">Type opslageenheid</div><div class="getal">Type B</div><div class="klein">1–50 MW. Voor opslag telt alleen het vermogen.</div></div>
+    <div class="kaart"><div class="klein">Max. productiecapaciteit op het overdrachtspunt</div><div class="getal">≈ 6,9 MW</div><div class="klein">Bij Uc (1,0 pu) mét het verplichte blindvermogen. Niet 7,5 MW.</div></div>
+    <div class="kaart"><div class="klein">Testen op locatie</div><div class="getal">Ja</div><div class="klein">Pmax ≥ 5 MW: LFSM-O, LFSM-U, blindvermogen, wederinschakeling.</div></div>
+  </div>
+
+  <div class="let"><b>7,5 MW werkzaam vermogen op het overdrachtspunt is met 3 systemen niet haalbaar.</b> De netcode eist blindvermogen van 0,33 × Pmax (cos φ ≈ 0,95), zowel leveren als opnemen, tussen 0,2 en 1 pu werkzaam vermogen. Een PCS van 2,5 MVA levert dan op zijn klemmen hooguit 2,5 / √(1 + 0,33²) ≈ <b>2,37 MW</b>. Na de trafo (uk 6 %) blijft per systeem ≈ <b>2,31 MW</b> over op 10 kV, voor 3 systemen ≈ <b>6,9 MW</b>. Moet het volle blindvermogen ook bij 0,9 pu netspanning geleverd worden, dan zakt dat door de stroomgrens van de PCS naar ≈ <b>6,3 MW</b>.</div>
+
+  <div class="kaart">
+    <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li><b>Eén ESMD voor het hele systeem.</b> De 3 omvormers achter één overdrachtspunt vormen samen één opslageenheid: 3 × WSTECH APS2500 (7,5 MVA), 3 × REPT 5 MWh (15,05 MWh).</li>
+      <li><b>Declareer Pmax ≈ 6,9 MW</b> (definitief na de BLOS- of Vision-berekening), of kies voor een <b>4e systeem</b> als 7,5 MW werkzaam vermogen op het aansluitpunt een harde eis is. Met 4 systemen haal je ≈ 9,2 MW bij 1,0 pu en ≈ 8,3 MW bij 0,9 pu.</li>
+      <li><b>Bijlage 1 (typetesten) vervalt</b>: de WSTECH APS2500-XX-2-690-5 staat op de NBNL-lijst opslageenheden type B (2-9-2026). Exacte typecode en firmware bevestigen bij WSTECH.</li>
+      <li><b>Bijlage 2 is nodig</b>: simulatie blindvermogen, LFSM-U en wederinschakelen, plus de testen op locatie.</li>
+      <li><b>De BLOS-tool past waarschijnlijk wel</b> (anders dan bij Getec): één omvormertype, één trafotype en een radiaal net vanuit de centrale MS-installatie van de nieuwbouw. Voorwaarden: LS ≤ 500 m, MS-trafo ≤ 2 km, overdrachtspunt–MS ≤ 10 km, geen compensatie. Te toetsen zodra het MS-ontwerp van Sweco er is. Anders: Vision (Productie-eenheid).</li>
+      <li><b>Hulpvoeding</b> komt uit een OVK, gevoed vanuit de HVK van de nieuwbouw. Die loopt niet via de omvormers, maar zit wel achter hetzelfde overdrachtspunt: meenemen in de opgave van de aansluiting.</li>
+    </ul>
+  </div>
+
+  <h2>Voorrekening blindvermogen</h2>
+  <p class="klein">Per systeem: CS-trafo 2,5 MVA, uk 6 %, Pk 18,5 kW, aftakking 10,25 kV (stand 1). PCS-grens: S ≤ 2,5 MVA én I ≤ In (2 092 A op 690 V), LS-spanning binnen 0,85–1,15 pu. Uc = 10 kV (aanname). Het MS-net van de klant tussen overdrachtspunt en trafo's (kabels, centrale MS-installatie) is <b>niet</b> meegenomen: dat verlaagt de waarden nog iets.</p>
+  <div class="tabelwrap"><table class="tabel-c">
+    <tr><th>Spanning op het overdrachtspunt</th><th>Q = −0,33 P (opnemen)</th><th>Q = +0,33 P (leveren)</th><th>Park (3 ×), bindend</th><th>4 systemen, bindend</th></tr>
+    <tr><td>0,90 pu (9,0 kV)</td><td>2,09 MW</td><td>2,09 MW</td><td class="bind">6,26 MW</td><td>8,34 MW</td></tr>
+    <tr><td>0,95 pu (9,5 kV)</td><td>2,20 MW</td><td>2,20 MW</td><td>6,60 MW</td><td>8,80 MW</td></tr>
+    <tr><td>1,00 pu (10,0 kV)</td><td>2,32 MW</td><td>2,31 MW</td><td><b>6,93 MW</b></td><td>9,24 MW</td></tr>
+    <tr><td>1,05 pu (10,5 kV)</td><td>2,40 MW</td><td>2,32 MW</td><td>6,95 MW</td><td>9,26 MW</td></tr>
+    <tr><td>1,10 pu (11,0 kV)</td><td>2,40 MW</td><td>2,32 MW</td><td>6,96 MW</td><td>9,28 MW</td></tr>
+  </table></div>
+  <p class="klein">Waarden per systeem op 10 kV. Bij lage netspanning begrenst de stroom van de PCS; bij hoge netspanning de S-grens van 2,5 MVA. Aftakking 10,50 kV of hoger geeft bij 0,90 pu een te lage LS-spanning (&lt; 0,85 pu): stand 1 (10,25 kV) is voor een 10 kV-overdrachtspunt de beste. Te controleren met de BLOS-tool of Vision en het spanningsvenster van WSTECH.</p>
+
+  <h2>Waarden voor het ESMD-formulier</h2>
+  <p class="klein">Volgorde zoals het formulier (Q4-2024). <span class="st ok">ingevuld</span> = vast of uit datasheet, <span class="st aanname">aanname</span> = indicatief, te bevestigen, <span class="st open">open</span> = nog niet bekend.</p>
+
+  <h3>Algemene gegevens</h3>
+  <div class="tabelwrap"><table>
+    <tr><th>Veld</th><th>Waarde</th><th>Status</th><th>Toelichting</th></tr>
+    <tr><td>Adres, postcode, plaats</td><td>Nieuwbouw hoofdkantoor Rabobank, Utrecht</td><td><span class="st open">open</span></td><td>Exact adres en situatieschets opgevraagd via Sweco.</td></tr>
+    <tr><td>EAN-code aansluiting</td><td>–</td><td><span class="st open">open</span></td><td>Nieuwe aansluiting nieuwbouw. Navragen of het EOS onder dezelfde EAN valt.</td></tr>
+    <tr><td>Netbeheerder</td><td>Stedin</td><td><span class="st aanname">aanname</span></td><td>Utrecht ligt in het Stedin-gebied; bevestigen bij Sweco.</td></tr>
+    <tr><td>Datum inbedrijfname</td><td>–</td><td><span class="st open">open</span></td><td>Volgt uit de planning van de nieuwbouw. Voorlopig ESMD ≥ 6 maanden vooraf indienen (Pmax ≥ 5 MW).</td></tr>
+  </table></div>
+
+  <h3>Gegevens opslageenheid (op het overdrachtspunt)</h3>
+  <div class="tabelwrap"><table>
+    <tr><th>Veld</th><th>Waarde</th><th>Status</th><th>Toelichting</th></tr>
+    <tr><td>Eenlijnschema (bijlage)</td><td>Nog te maken</td><td><span class="st open">open</span></td><td>Van overdrachtspunt via centrale MS-installatie klant naar 3 CS EOS en PCS'en, met kabels, trafo's en beveiligingen.</td></tr>
+    <tr><td>Gebruikte technologie</td><td>Elektrochemisch (batterijen, LFP)</td><td><span class="st ok">ingevuld</span></td><td>REPT Powtrix 5 MWh, LFP-cellen.</td></tr>
+    <tr><td>Maximum productiecapaciteit</td><td><b>≈ 6,9 MW</b></td><td><span class="st aanname">aanname</span></td><td>Voorrekening bij 1,0 pu met Q = ±0,33 P. ≈ 6,3 MW als het volle Q-bereik ook bij 0,9 pu geldt. Definitief na BLOS/Vision.</td></tr>
+    <tr><td>Maximale opnamecapaciteit</td><td><b>≈ 7,6 MW</b></td><td><span class="st aanname">aanname</span></td><td>3 × 2,5 MW laden plus trafoverliezen ≈ 7,57 MW op 10 kV. Hulpvoeding loopt via de HVK (OVK) en zit niet in deze waarde.</td></tr>
+    <tr><td>Max. op-/afregelsnelheid P</td><td>100 %/s</td><td><span class="st aanname">aanname</span></td><td>Zoals bij Bol.com (zelfde PCS-familie). Bevestigen bij WSTECH en of het EMS een helling begrenst.</td></tr>
+    <tr><td>Maximale energie-inhoud</td><td><b>15,05 MWh</b></td><td><span class="st ok">ingevuld</span></td><td>3 × 5.015,96 kWh (REPT-datasheet), bruto aan batterijzijde.</td></tr>
+    <tr><td>Contractspanning Uc</td><td>10 kV</td><td><span class="st aanname">aanname</span></td><td>MS-aansluiting van de nieuwbouw; bevestigen bij Sweco/netbeheerder.</td></tr>
+    <tr><td>Isc/In en Isc</td><td>≈ 1,01 · ≈ 0,44 kA (op 10 kV)</td><td><span class="st aanname">aanname</span></td><td>WSTECH: I"k = 2 × 1.060 A per APS2500 op 690 V, In = 2.092 A. Drie omvormers teruggerekend naar 10 kV: 3 × 146 A ≈ 0,44 kA.</td></tr>
+    <tr><td>Onderspanning U&lt;</td><td>–</td><td><span class="st open">open</span></td><td>Uit de beveiligingsinstellingen. Vertraging minimaal 2 s, anders afkeur.</td></tr>
+    <tr><td>Overspanning U&gt;</td><td>–</td><td><span class="st open">open</span></td><td>Idem.</td></tr>
+    <tr><td>Overstroom I&gt;</td><td>2,125 kA · 24 s (tr)</td><td><span class="st aanname">aanname</span></td><td>LS-automaat CS EOS, In 2.500 A, Ir 0,85 × In; zoals Getec/Bol.</td></tr>
+    <tr><td>Overstroom I&gt;&gt;</td><td>2,5 kA · 0,1 s (Isd) · 3,75 kA momentaan (Ii)</td><td><span class="st aanname">aanname</span></td><td>Isd 1 × In, tsd 0,1 s; Ii 1,5 × In. Zoals Bol.com, toetsen.</td></tr>
+    <tr><td>Onder-/overfrequentie f&lt; / f&gt;</td><td>–</td><td><span class="st open">open</span></td><td>Uit de omvormerinstellingen (WSTECH).</td></tr>
+  </table></div>
+
+  <h3>Omvormers</h3>
+  <div class="tabelwrap"><table>
+    <tr><th>Veld</th><th>Waarde</th><th>Status</th><th>Toelichting</th></tr>
+    <tr><td>Aantal omvormers</td><td>3</td><td><span class="st ok">ingevuld</span></td><td>Eén PCS per systeem.</td></tr>
+    <tr><td>Nominaal vermogen per omvormer</td><td>2,5 MVA</td><td><span class="st ok">ingevuld</span></td><td>Smax APS2500 op 690 V. Totaal 7,5 MVA.</td></tr>
+    <tr><td>Merk / type</td><td>WSTECH APS2500-ES-2-690-5</td><td><span class="st aanname">aanname</span></td><td>Op de NBNL-lijst als APS2500-XX-2-690-5 → bijlage 1 niet nodig. Exacte code bevestigen.</td></tr>
+    <tr><td>Parkregelaar</td><td>n.v.t. (EMS geeft alleen setpoints)</td><td><span class="st aanname">aanname</span></td><td>Regelt het EMS P/Q in een gesloten lus op het overdrachtspunt, dan is het wél een parkregelaar: merk/type opgeven, bewijs en LFSM-O-simulatie.</td></tr>
+  </table></div>
+
+  <h3>Transformatoren</h3>
+  <div class="tabelwrap"><table>
+    <tr><th>Veld</th><th>Waarde</th><th>Status</th><th>Toelichting</th></tr>
+    <tr><td>TR MS/LS: aantal · vermogen</td><td>3 × 2,5 MVA</td><td><span class="st ok">ingevuld</span></td><td>Trafo in de CS EOS (Fudura type 3B Special).</td></tr>
+    <tr><td>Spanning prim./sec.</td><td>10,75 / 0,69 kV</td><td><span class="st ok">ingevuld</span></td><td>Fudura-standaard.</td></tr>
+    <tr><td>Kortsluitspanning uk</td><td>6 %</td><td><span class="st ok">ingevuld</span></td><td></td></tr>
+    <tr><td>Koper- / nullastverliezen</td><td>18,5 kW / 1,575 kW</td><td><span class="st ok">ingevuld</span></td><td>Zelfde trafo als Bol.com/Getec.</td></tr>
+    <tr><td>Schakelgroep</td><td>Dyn5, aangesloten als Dd0</td><td><span class="st ok">ingevuld</span></td><td>Secundair driehoek: PCS-zijde is een IT-stelsel zonder nul.</td></tr>
+    <tr><td>Trappen</td><td>10,25 – 11,25 kV, stappen 0,25 kV, offline</td><td><span class="st ok">ingevuld</span></td><td>5 standen.</td></tr>
+    <tr><td>Ingestelde stand</td><td>1 (10,25 kV)</td><td><span class="st aanname">aanname</span></td><td>Uit de voorrekening: houdt de LS-spanning ook bij 0,9 pu binnen het venster.</td></tr>
+    <tr><td>TR HS/MS</td><td>n.v.t.</td><td><span class="st aanname">aanname</span></td><td>Alleen als het overdrachtspunt op HS ligt; bij een 10 kV-aansluiting niet.</td></tr>
+  </table></div>
+
+  <h3>Vraagsturing, LFSM-U en bijlagen</h3>
+  <div class="tabelwrap"><table>
+    <tr><th>Veld</th><th>Waarde</th><th>Status</th><th>Toelichting</th></tr>
+    <tr><td>Vraagsturing</td><td>–</td><td><span class="st open">open</span></td><td>Hangt af van het gebruiksdoel (peakshaving, handel, backup) en of er een aggregator komt.</td></tr>
+    <tr><td>Automatisch overschakelen opslag → opwek (LFSM-U)</td><td>Ja</td><td><span class="st aanname">aanname</span></td><td>Onder 49,8 Hz laden afregelen met 1 % statiek en doorschakelen naar ontladen; aantonen in de test op locatie.</td></tr>
+    <tr><td>Bijlage 1: typetesten</td><td>Niet nodig</td><td><span class="st aanname">aanname</span></td><td>Omvormer op de NBNL-lijst; alleen nodig bij een parkregelaar.</td></tr>
+    <tr><td>Bijlage 2: simulaties</td><td>Blindvermogen, LFSM-U, wederinschakelen</td><td><span class="st open">open</span></td><td>BLOS-tool als het een basispark is, anders Vision.</td></tr>
+    <tr><td>Bijlage 2: testen op locatie</td><td>LFSM-O, LFSM-U, blindvermogen, wederinschakelen</td><td><span class="st open">open</span></td><td>Verplicht bij Pmax ≥ 5 MW; NBNL Type B testprotocol.</td></tr>
+    <tr><td>Aangeslotene</td><td>Rabobank</td><td><span class="st aanname">aanname</span></td><td>De eigenaar dient in en tekent; Fudura levert de gegevens.</td></tr>
+  </table></div>
+
+  <h2>Open punten</h2>
+  <div class="tabelwrap"><table>
+    <tr><th>Wat</th><th>Van wie</th><th>Nodig voor</th></tr>
+    <tr><td>Is 7,5 MW op het aansluitpunt een harde eis, of volstaat ≈ 6,9 MW? Anders een 4e systeem.</td><td>Rabobank / Sweco</td><td>Aantal systemen, Pmax</td></tr>
+    <tr><td>Adres, EAN, netbeheerder, Uc en kortsluitvermogen op het overdrachtspunt</td><td>Sweco</td><td>Algemene gegevens, simulatie</td></tr>
+    <tr><td>MS-ontwerp nieuwbouw: centrale MS-installatie, kabellengtes naar de trafo's</td><td>Sweco</td><td>Eenlijnschema, BLOS-check</td></tr>
+    <tr><td>Exacte typecode, firmware, spanningsvenster en regelsnelheid PCS</td><td>WSTECH / iwell</td><td>Lijstcontrole, voorrekening</td></tr>
+    <tr><td>Beveiligingsinstellingen U&lt;, U&gt;, f&lt;, f&gt;</td><td>Fudura / WSTECH</td><td>Formulier</td></tr>
+    <tr><td>Gebruiksdoel en aansturing (EMS, eventuele aggregator)</td><td>Rabobank</td><td>Vraagsturing, parkregelaar</td></tr>
+  </table></div>
+
+  <footer>Indicatieve voorrekening door Fudura (team PER), 18 december 2026. Geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh, ESMD-voorbereiding Getec.</footer>
+</div>
+</body>
+</html>
