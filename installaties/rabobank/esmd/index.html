@@ -274,13 +274,15 @@ $('iP').value = (Math.floor(maxP(10.25, 3)*20)/20).toFixed(2);
 bijwerken();
 
 // ============ conclusiedocument (A4, afdrukken als PDF) ============
+let LOGO = '/icon-192.png';                          // als data-URL, zodat het logo ook in het losse document staat
+try { fetch('/icon-192.png').then(r => r.ok ? r.blob() : null).then(b => { if(!b) return; const f = new FileReader(); f.onload = () => LOGO = f.result; f.readAsDataURL(b); }).catch(() => {}); } catch(e) {}
 $('exportPdf').onclick = () => {
   const w = window.open('', '_blank'); if(!w){ alert('Pop-up geblokkeerd: sta pop-ups toe voor deze site.'); return; }
   const kloon = id => { const d = $(id).cloneNode(true); d.querySelectorAll('button, input, select').forEach(e => e.remove()); return d.innerHTML; };
   const d = new Date().toLocaleDateString('nl-NL'), tapT = $('iTap').selectedOptions[0].textContent;
   const css = `@page{size:A4;margin:16mm 14mm 18mm}body{font:10.5pt/1.4 Arial,sans-serif;color:#1b2a36;margin:0}
   h1{font-size:20pt;margin:0 0 2mm}h1 span{color:#1b4f8a}h2{font-size:13.5pt;margin:7mm 0 2mm;color:#1b4f8a;page-break-after:avoid}h3{font-size:11pt;margin:4mm 0 1.5mm;page-break-after:avoid}
-  .kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1b4f8a;padding-bottom:3mm;margin-bottom:4mm}.kop .f{font-weight:700;color:#1b4f8a;font-size:14pt}
+  .kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1b4f8a;padding-bottom:3mm;margin-bottom:4mm}.kop .f{font-weight:700;color:#06296B;font-size:14pt;text-align:right;white-space:nowrap}
   .meta{display:grid;grid-template-columns:38mm 1fr;gap:1mm 4mm;font-size:9.5pt;margin:3mm 0}.meta b{color:#5d6b73;font-weight:400}
   .rij{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.kaart{border:1px solid #d3d9dc;border-radius:2mm;padding:2.5mm 3mm;page-break-inside:avoid}
   .getal{font-size:15pt;font-weight:700;color:#1b4f8a}.klein{font-size:8.5pt;color:#5d6b73}
@@ -292,7 +294,7 @@ $('exportPdf').onclick = () => {
   .voet{margin-top:6mm;font-size:8pt;color:#5d6b73;border-top:1px solid #d3d9dc;padding-top:2mm}.tabel-c td:nth-child(n+3){text-align:right}`;
   const cases = $('tCases').outerHTML;
   w.document.write(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>ESMD-conclusie Rabobank Utrecht ${ST.N} systemen</title><style>${css}</style></head><body>
-  <div class="kop"><div><h1><span>ESMD</span> · conclusiedocument</h1><div>EOS Rabobank hoofdkantoor Utrecht (nieuwbouw) · ${ST.N} × (CS EOS 2.500 kVA + WSTECH APS2500 + REPT 5 MWh)</div></div><div class="f">Fudura</div></div>
+  <div class="kop"><div><h1><span>ESMD</span> · conclusiedocument</h1><div>EOS Rabobank hoofdkantoor Utrecht (nieuwbouw) · ${ST.N} × (CS EOS 2.500 kVA + WSTECH APS2500 + REPT 5 MWh)</div></div><div class="f"><img src="${LOGO}" alt="" style="height:12mm;vertical-align:middle;margin-right:2mm"><span style="font-size:20pt;letter-spacing:.01em;vertical-align:middle">fudura</span><div style="font-size:8pt;font-weight:400;color:#737373;text-align:right">Engineering MS/LS</div></div></div>
   <div class="meta"><b>Opdrachtgever</b><span>Rabobank (aanvraag via Sweco Nederland B.V.)</span><b>Fase</b><span>Budgetofferte – indicatief, niet bindend</span>
   <b>Uitgangspunten</b><span>Uc = 10 kV (aanname) · CS-trafo 2,5 MVA, uk 6 %, Pk 18,5 kW, aftakking ${tapT} · PCS 2,5 MVA, I ≤ 2 092 A, U LS 0,85–1,15 pu · MS-net klant niet meegenomen</span>
   <b>Gedeclareerde Pmax</b><span><b style="color:#1b2a36;font-weight:700">${nl(ST.Pd)} MW</b> · ${ST.okAll ? 'alle 15 situaties voldoen' : ST.res.filter(c => !c.ok).length + ' situaties voldoen niet'} · grootste Pmax met deze uitgangspunten ${nl(ST.mx)} MW</span>

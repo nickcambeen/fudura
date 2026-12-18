@@ -1077,7 +1077,7 @@ const P = {
 // ============ RABOBANK: VERTICALE STROKEN — container → PCS → CS EOS in één lijn, containers naast elkaar ============
 const blok = P.bcB;                              // 1 container per strook
 const G_DEUR = 3.05;                             // tussen de deurzijden van twee containers
-const CS_ZIJ = 1.10;                             // Alfen D40H: vrij aan de zijkant van de CS
+const CS_ZIJ = 1.11;                             // Alfen D40H: 1,10 m zijkant / 1,11 m roosterzijde; tussen twee CS'en de grootste van de twee
 const CS_SCHUIF = Math.max(0, (CS_ZIJ - (P.bcB + P.gBC - P.csB))/2);   // CS'en van een paar uit elkaar schuiven tot 1,10 m tussen de zijkanten
 const ND = 1;                                    // alle containers in één cluster (één rij)
 const yBC1 = P.gHekEind, yBC2 = yBC1 + P.bcL;    // achterkant container 4,5 m tot het hek (M52)
@@ -2608,7 +2608,7 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
     T.push({c: 'M56 · bluswatervoorziening', s: 'ok', r: 'Vervalt als de UL 9540A-test (unit level, geen overslag) door de brandweer wordt geaccepteerd (M55). Anders: aansluiting ≥ 1 000 l/min, Storz.', w: 'Per project met de brandweer afstemmen.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 36) : null});
     T.push({c: 'Vluchtruimte · PCS ↔ LS-deuren CS EOS', s: P.gPcsCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(P.gPcsCs) + ' m. Eis: APS 2,0 m / Alfen 1,85 m.', b: R2(X(yP2), X(yC1), Z(r.cs.x1), Z(r.cs.x2), 30), m: [X(yP2), Z(r.xk), X(yC1), Z(r.xk), f2(P.gPcsCs) + ' m']});
     { const zij = P.N > 1 ? Math.min(...rows.slice(1).map((q, k) => q.cs.x1 - rows[k].cs.x2)) : 9, eind = HT - yC2, minE = Math.min(eind, zij >= CS_ZIJ - 1e-6 ? 9 : 0);
-      T.push({c: 'Vluchtruimte · CS EOS (MS-deuren en zijkanten)', s: eind >= 1.85 - 1e-6 && zij >= CS_ZIJ - 1e-6 ? 'ok' : 'nok', r: 'MS-deuren → hek ' + f2(eind) + ' m (eis 1,85 m); tussen de zijkanten van de CS\'en min. ' + f2(zij) + ' m (eis 1,10 m).', b: R2(X(yC1), XH, Z(r.cs.x1), Z(rL.cs.x2), 30)}); }
+      T.push({c: 'Vluchtruimte · CS EOS (MS-deuren en zijkanten)', s: eind >= 1.85 - 1e-6 && zij >= CS_ZIJ - 1e-6 ? 'ok' : 'nok', r: 'MS-deuren → hek ' + f2(eind) + ' m (eis 1,85 m); tussen de zijkanten van de CS\'en min. ' + f2(zij) + ' m (eis 1,10 m zijkant / 1,11 m roosterzijde).', b: R2(X(yC1), XH, Z(r.cs.x1), Z(rL.cs.x2), 30)}); }
     { const gang = P.N > 1 ? Math.min(...rows.slice(1).map((q, k) => q.pcs.x1 - rows[k].pcs.x2)) : 9;
       T.push({c: 'Vluchtruimte · PCS (deuren lange zijden, datadeur)', s: gang >= 2.0 - 1e-6 && P.gBcCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Gangpad tussen de PCS\'en min. ' + f2(gang) + ' m (deuren aan beide kanten delen het gangpad); datadeur → containerkop ' + f2(P.gBcCs) + ' m. Eis: APS 2,0 m.', w: 'Gedeeld gangpad tussen twee PCS\'en: deuren niet gelijktijdig open. Bevestigen bij WSTECH.', b: R2(X(yP1), X(yP2), Z(r.pcs.x1), Z(rL.pcs.x2), 30)}); }
     T.push({c: 'Explosieontlasting (NFPA 68)', s: 'ok', r: 'TÜV Rheinland CN267M2L 001 (NFPA 68:2023, CFD): 4 dakpanelen 750 × 840 mm, Pstat 0,1 bar. Max. druk in de container 0,269 bar-g ≤ 0,333 bar-g (2/3 van 0,50 bar-g omhullingssterkte). Drukontlasting naar boven; buiten de container < 0,05 bar-g boven het dak.', w: 'Omhullingssterkte (0,50 bar-g) komt uit de eigen berekening van REPT; locatiespecifieke situatie is niet beoordeeld.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 40) : null});
