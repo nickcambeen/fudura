@@ -94,7 +94,7 @@
       <li><b>Declareer Pmax ≈ 6,2 MW</b> (alle situaties OK; definitief na de BLOS-tool), of kies voor een <b>4e systeem</b> als 7,5 MW werkzaam vermogen op het aansluitpunt een harde eis is. Met 4 systemen haal je ≈ 8,3 MW met alle situaties OK.</li>
       <li><b>Bijlage 1 (typetesten) vervalt</b>: de WSTECH APS2500-XX-2-690-5 staat op de NBNL-lijst opslageenheden type B (2-9-2026). Exacte typecode en firmware bevestigen bij WSTECH.</li>
       <li><b>Bijlage 2 is nodig</b>: simulatie blindvermogen, LFSM-U en wederinschakelen, plus de testen op locatie.</li>
-      <li><b>De BLOS-tool is bruikbaar</b> (anders dan bij Getec): één omvormertype, één trafotype en een radiaal net vanuit de centrale MS-installatie van de nieuwbouw. Voorwaarden: LS ≤ 500 m, MS-trafo ≤ 2 km, overdrachtspunt–MS ≤ 10 km, geen compensatie. Te toetsen zodra het MS-ontwerp van Sweco er is. Anders: Vision (Productie-eenheid).</li>
+      <li><b>De BLOS-tool is bruikbaar</b>: één omvormertype, één trafotype en een radiaal net vanuit de centrale MS-installatie van de nieuwbouw. Voorwaarden: LS ≤ 500 m, MS-trafo ≤ 2 km, overdrachtspunt–MS ≤ 10 km, geen compensatie. Te toetsen zodra het MS-ontwerp van Sweco er is. Anders: Vision (Productie-eenheid).</li>
       <li><b>Hulpvoeding</b> komt uit een OVK, gevoed vanuit de HVK van de nieuwbouw. Die loopt niet via de omvormers, maar zit wel achter hetzelfde overdrachtspunt: meenemen in de opgave van de aansluiting.</li>
     </ul>
   </div>
@@ -134,14 +134,14 @@
     <tr><td>Gebruikte technologie</td><td>Elektrochemisch (batterijen, LFP)</td><td><span class="st ok">ingevuld</span></td><td>REPT Powtrix 5 MWh, LFP-cellen.</td></tr>
     <tr><td>Maximum productiecapaciteit</td><td><b id="tPmax">≈ 6,25 MW</b></td><td><span class="st aanname">aanname</span></td><td>Grootste Pmax waarbij alle 15 situaties voldoen (stand 1). Bij 1,0 pu alleen ≈ 6,9 MW. Definitief na de BLOS-tool.</td></tr>
     <tr><td>Maximale opnamecapaciteit</td><td><b>≈ 7,6 MW</b></td><td><span class="st aanname">aanname</span></td><td>3 × 2,5 MW laden plus trafoverliezen ≈ 7,57 MW op 10 kV. Hulpvoeding loopt via de HVK (OVK) en zit niet in deze waarde.</td></tr>
-    <tr><td>Max. op-/afregelsnelheid P</td><td>100 %/s</td><td><span class="st aanname">aanname</span></td><td>Zoals bij Bol.com (zelfde PCS-familie). Bevestigen bij WSTECH en of het EMS een helling begrenst.</td></tr>
+    <tr><td>Max. op-/afregelsnelheid P</td><td>100 %/s</td><td><span class="st aanname">aanname</span></td><td>Standaardwaarde van de PCS-familie. Bevestigen bij WSTECH en of het EMS een helling begrenst.</td></tr>
     <tr><td>Maximale energie-inhoud</td><td><b>15,05 MWh</b></td><td><span class="st ok">ingevuld</span></td><td>3 × 5.015,96 kWh (REPT-datasheet), bruto aan batterijzijde.</td></tr>
     <tr><td>Contractspanning Uc</td><td>10 kV</td><td><span class="st aanname">aanname</span></td><td>MS-aansluiting van de nieuwbouw; bevestigen bij Sweco/netbeheerder.</td></tr>
     <tr><td>Isc/In en Isc</td><td>≈ 1,01 · ≈ 0,44 kA (op 10 kV)</td><td><span class="st aanname">aanname</span></td><td>WSTECH: I"k = 2 × 1.060 A per APS2500 op 690 V, In = 2.092 A. Drie omvormers teruggerekend naar 10 kV: 3 × 146 A ≈ 0,44 kA.</td></tr>
     <tr><td>Onderspanning U&lt;</td><td>–</td><td><span class="st open">open</span></td><td>Uit de beveiligingsinstellingen. Vertraging minimaal 2 s, anders afkeur.</td></tr>
     <tr><td>Overspanning U&gt;</td><td>–</td><td><span class="st open">open</span></td><td>Idem.</td></tr>
-    <tr><td>Overstroom I&gt;</td><td>2,125 kA · 24 s (tr)</td><td><span class="st aanname">aanname</span></td><td>LS-automaat CS EOS, In 2.500 A, Ir 0,85 × In; zoals Getec/Bol.</td></tr>
-    <tr><td>Overstroom I&gt;&gt;</td><td>2,5 kA · 0,1 s (Isd) · 3,75 kA momentaan (Ii)</td><td><span class="st aanname">aanname</span></td><td>Isd 1 × In, tsd 0,1 s; Ii 1,5 × In. Zoals Bol.com, toetsen.</td></tr>
+    <tr><td>Overstroom I&gt;</td><td>2,125 kA · 24 s (tr)</td><td><span class="st aanname">aanname</span></td><td>LS-automaat CS EOS, In 2.500 A, Ir 0,85 × In (Fudura-standaard).</td></tr>
+    <tr><td>Overstroom I&gt;&gt;</td><td>2,5 kA · 0,1 s (Isd) · 3,75 kA momentaan (Ii)</td><td><span class="st aanname">aanname</span></td><td>Isd 1 × In, tsd 0,1 s; Ii 1,5 × In (Fudura-standaard), toetsen.</td></tr>
     <tr><td>Onder-/overfrequentie f&lt; / f&gt;</td><td>–</td><td><span class="st open">open</span></td><td>Uit de omvormerinstellingen (WSTECH).</td></tr>
   </table></div>
 
@@ -160,7 +160,7 @@
     <tr><td>TR MS/LS: aantal · vermogen</td><td>3 × 2,5 MVA</td><td><span class="st ok">ingevuld</span></td><td>Trafo in de CS EOS (Fudura type 3B Special).</td></tr>
     <tr><td>Spanning prim./sec.</td><td>10,75 / 0,69 kV</td><td><span class="st ok">ingevuld</span></td><td>Fudura-standaard.</td></tr>
     <tr><td>Kortsluitspanning uk</td><td>6 %</td><td><span class="st ok">ingevuld</span></td><td></td></tr>
-    <tr><td>Koper- / nullastverliezen</td><td>18,5 kW / 1,575 kW</td><td><span class="st ok">ingevuld</span></td><td>Zelfde trafo als Bol.com/Getec.</td></tr>
+    <tr><td>Koper- / nullastverliezen</td><td>18,5 kW / 1,575 kW</td><td><span class="st ok">ingevuld</span></td><td>Fudura-standaardtrafo (fabrieksgegevens).</td></tr>
     <tr><td>Schakelgroep</td><td>Dyn5, aangesloten als Dd0</td><td><span class="st ok">ingevuld</span></td><td>Secundair driehoek: PCS-zijde is een IT-stelsel zonder nul.</td></tr>
     <tr><td>Trappen</td><td>10,25 – 11,25 kV, stappen 0,25 kV, offline</td><td><span class="st ok">ingevuld</span></td><td>5 standen.</td></tr>
     <tr><td>Ingestelde stand</td><td>1 (10,25 kV)</td><td><span class="st aanname">aanname</span></td><td>Uit de voorrekening: houdt de LS-spanning ook bij 0,9 pu binnen het venster.</td></tr>
@@ -191,7 +191,7 @@
   </table></div>
 
   </div>
-  <footer>Indicatieve voorrekening door Fudura (team PER), 18 december 2026. Geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh, ESMD-voorbereiding Getec.</footer>
+  <footer>Indicatieve voorrekening door Fudura (team PER), 18 december 2026. Geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh.</footer>
 </div>
 <script>
 // ============ voorrekening: 15 situaties, P-Q- en Q-U-diagram ============

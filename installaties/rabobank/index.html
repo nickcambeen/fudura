@@ -190,7 +190,7 @@
     </details>
     <details class="sub" id="pgsLijst"><summary>Toegepaste PGS 37-1-regels</summary>
       <ul style="margin:4px 0 2px;padding-left:16px;font-size:11.5px;line-height:1.45;color:#3f4b52">
-        <li><b>Uitgangspunt</b>: dezelfde maten en regels als Getec (M52, typical 3 met bewijs) als veilige bovengrens. Voor 1–2 containers per project bevestigen welk typical geldt.</li>
+        <li><b>Uitgangspunt</b>: de Fudura-standaardmaten en -regels (M52, typical 3 met bewijs) als veilige bovengrens. Voor 1–2 containers per project bevestigen welk typical geldt.</li>
         <li><b>M52 / afb. 15 (met bewijs)</b>: containers mogen op 0,50 m (dichte zijden) staan.</li>
         <li><b>M52 rondom</b>: ≥ 4,5 m van de containers tot hek/kavelgrens (achterkant en kopse kanten verwerkt).</li>
         <li><b>Bewijs REPT 5 MWh</b>: IEC 62933-5-2 · IEC 62619 · UL 9540:2023 + UL 9540A · NFPA 68 explosieluiken (zie documenten).</li>
@@ -1903,7 +1903,7 @@ scene.add(msStation);
   meshTarget = null;
 })();
 tagSprite('MS-station 10 kV · NGX K K + 9 V (buiten scope)', msPos.x, 42, msPos.z, 15, '#c2571a');
-tagSprite('lus naar Getec HSS C12 / C13', -27, 10, ZW + 60, 11, '#c2571a');
+tagSprite('lus naar het net van de klant', -27, 10, ZW + 60, 11, '#c2571a');
 for(let i = 0; i < 2; i++) msStation.add(annos.children[annos.children.length - 1 - i]);   // labels mee aan/uit
 
 msStation.visible = true;                              // standaard aan (wel buiten de scope van Fudura)
@@ -2590,7 +2590,7 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
     const ex1 = X(yBC1), ex2 = X(yBC2), ez1 = Z(CL.x1), ez2 = Z(CL.x2);
     const nEOS = P.N, metBewijs = P.gBC < 1, clL = CL.x2 - CL.x1;
     const bBC = (window.DETBC || []).map(bx), hBC = bBC.length ? bBC[0].max.y/10 : 3.20, nodig = Math.max(1.5, hBC);
-    T.push({c: 'Aantal EOS\'en', s: 'let', r: nEOS + ' niet-betreedbare EOS\'en (containers) in de open lucht. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.', w: 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
+    T.push({c: 'Aantal EOS\'en', s: 'let', r: nEOS + ' niet-betreedbare EOS\'en (containers) in de open lucht. De afstanden volgen M52 als veilige bovengrens.', w: 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
     T.push({c: 'M52 · clustergrootte', s: clL <= 35 ? 'ok' : 'nok', r: '1 cluster van 1 rij met ' + nEOS + ' containers naast elkaar: ' + f2(P.bcL) + ' × ' + f2(clL) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, ez1, ez2, 40)});
     if(P.N > 1) T.push({c: 'M52 / afb. 15 · binnen het cluster', s: 'ok', r: (metBewijs ? f2(P.gBC) + ' m tussen de dichte zijden van een paar (mag alleen mét bewijs: IEC 62933-5-2 ✓, IEC 62619 ✓, UL 9540 + UL 9540A ✓, NFPA 68 ✓)' : '2,50 m tussen de EOS\'en (zonder bewijs)') + '; ' + f2(G_DEUR) + ' m tussen de deurzijden.', w: metBewijs ? 'Afstemming met de brandweer hoort bij de projectfase.' : '', b: R2(ex1, ex2, Z(rows[0].bcA.x2), Z(rows[1].bcA.x1), 36)});
     const dAchter = yBC1, dKop1 = CL.x1, dKop2 = W - CL.x2, dMin = Math.min(dAchter, dKop1, dKop2), okB = dMin >= 4.5 - 1e-6;
@@ -2836,10 +2836,10 @@ function tekenLabel(b, soc){
 const hud = document.createElement('div');
 hud.id = 'simHud'; hud.className = 'uit';
 hud.innerHTML = `
-  <div class="rij"><div class="kop">Getec BESS &middot; simulatie 2025</div><button id="simAan">sluit</button></div>
+  <div class="rij"><div class="kop">BESS &middot; simulatie</div><button id="simAan">sluit</button></div>
   <div id="simBody">
   <div class="tabs"><button data-s="piek" class="aan">piek afvlakken</button><button data-s="handel">handel (indicatief)</button></div>
-  <div class="rij klein" id="grensRij" style="align-items:center"><span style="white-space:nowrap" title="Gecontracteerd transportvermogen van Getec is nog niet bekend; stel hier de aanname in">contract (aanname)</span><input type="range" id="simGrens" min="5" max="15" step="0.5" value="11" style="flex:1;min-width:0"><b id="simGrensTxt" style="white-space:nowrap">11,0 MW</b></div>
+  <div class="rij klein" id="grensRij" style="align-items:center"><span style="white-space:nowrap" title="Gecontracteerd transportvermogen is nog niet bekend; stel hier de aanname in">contract (aanname)</span><input type="range" id="simGrens" min="5" max="15" step="0.5" value="11" style="flex:1;min-width:0"><b id="simGrensTxt" style="white-space:nowrap">11,0 MW</b></div>
   <div class="tabs" id="prijsTabs" style="display:none"><button data-p="winter" class="aan">winter</button><button data-p="zomer">zonnige zomer</button><button data-p="wind">winderig</button></div>
   <div class="rij klein" style="align-items:center;gap:4px"><button id="dagMin" title="vorige dag">&lsaquo;</button><input type="date" id="simDatum" min="2025-01-01" max="2025-12-31" style="flex:1;font:12px system-ui;padding:2px 4px;border:1px solid #9aa6ad;border-radius:4px"><button id="dagPlus" title="volgende dag">&rsaquo;</button></div>
   <div class="tabs" id="dagTabs" style="flex-wrap:wrap"></div>
@@ -2874,7 +2874,7 @@ hud.innerHTML = `
     <button id="simPlay">pauze</button>
     <button data-v="0.5">0,5&times;</button><button data-v="1" class="aan">1&times;</button><button data-v="3">3&times;</button><button data-v="8">8&times;</button>
   </div>
-  <div class="noot">Kwartierdata Getec 2025: hoofdmeter 110 kV (afname &minus; teruglevering), WKK 1/2/3/6 en PV-daken; parkverbruik = hoofdmeter + WKK + PV. Batterij achter de hoofdmeter: 20 MW / 80 MWh, bruikbaar 5&ndash;95 % (${SIM.bruik.toFixed(0)} MWh), rendement 95 % per richting. Piek afvlakken: het hele jaar doorgerekend, laadtoestand loopt door. Handel: indicatieve prijs per uur (geen marktdata), planning met volledige kennis van de dag. Het gecontracteerd vermogen van Getec is nog niet bekend: de rode lijn is een instelbare aanname (afname 2025 max. 14,8 MW). Geen rekening gehouden met ESMD-grenzen of netbeperkingen.</div>
+  <div class="noot">Kwartierdata 2025: hoofdmeter 110 kV (afname &minus; teruglevering), WKK 1/2/3/6 en PV-daken; parkverbruik = hoofdmeter + WKK + PV. Batterij achter de hoofdmeter: 20 MW / 80 MWh, bruikbaar 5&ndash;95 % (${SIM.bruik.toFixed(0)} MWh), rendement 95 % per richting. Piek afvlakken: het hele jaar doorgerekend, laadtoestand loopt door. Handel: indicatieve prijs per uur (geen marktdata), planning met volledige kennis van de dag. Het gecontracteerd vermogen is nog niet bekend: de rode lijn is een instelbare aanname (afname 2025 max. 14,8 MW). Geen rekening gehouden met ESMD-grenzen of netbeperkingen.</div>
   </div>`;
 document.body.appendChild(hud);
 const stSim = document.createElement('style');
