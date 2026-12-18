@@ -1409,6 +1409,9 @@ for(const r of rows){
   const kc = KL_CLUS[0], c = r.cs, q = r.pcs, b = r.bcA;
   vrij(c.x1, c.x2, c.y1 - 1.85, c.y1, KL_CS, 2, 0.5, 'LS-deuren ');          // LS-deuren CS → PCS
   vrij(c.x1, c.x2, c.y2, c.y2 + 1.85, KL_CS, 2, 0.5, 'MS-deuren ');          // MS-deuren CS → hek
+  vrij(c.x1 - 1.11, c.x1, c.y1, c.y2, KL_CS, 3, 0.5, 'roosterzijde ');      // Alfen D40H: 1,11 m roosterzijde (na draaien links)
+  vrij(c.x2, c.x2 + 1.10, c.y1, c.y2, KL_CS, 3, 0.5, 'zijkant ');           // Alfen D40H: 1,10 m zijkant (na draaien rechts)
+  { const xc = X((c.y1 + c.y2)/2); maatK(xc, Z(c.x1 - 1.11), xc, Z(c.x1), '1,11', donker(KL_CS)); maatK(xc, Z(c.x2), xc, Z(c.x2 + 1.10), '1,10', donker(KL_CS)); }
   vrij(q.x1, q.x2, q.y1 - 2.0, q.y1, KL_PCS, 3);                             // datadeur PCS (naar de container)
   if(r.typeB) vrij(b.x2, b.x2 + Math.min(G_DEUR, W - b.x2), b.y1, b.y2, kc, 1, 0.7); else vrij(b.x1 - 3.05, b.x1, b.y1, b.y2, kc, 0, 0.3);   // deurzijde container
   vrij(b.x1, b.x2, yBC2, yBC2 + 2.0, kc, 0);                                // voorkant (aansluitingen)
