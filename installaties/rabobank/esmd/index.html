@@ -281,7 +281,7 @@ $('exportPdf').onclick = () => {
   const kloon = id => { const d = $(id).cloneNode(true); d.querySelectorAll('button, input, select').forEach(e => e.remove()); return d.innerHTML; };
   const d = new Date().toLocaleDateString('nl-NL'), tapT = $('iTap').selectedOptions[0].textContent;
   const css = `@page{size:A4;margin:16mm 14mm 18mm}body{font:10.5pt/1.4 Arial,sans-serif;color:#1b2a36;margin:0}
-  h1{font-size:20pt;margin:0 0 2mm}h1 span{color:#1b4f8a}h2{font-size:13.5pt;margin:7mm 0 2mm;color:#1b4f8a;page-break-after:avoid}h3{font-size:11pt;margin:4mm 0 1.5mm;page-break-after:avoid}
+  h1{font-size:20pt;margin:0 0 2mm}h1 span{color:#1b4f8a}h2{font-size:13.5pt;margin:0 0 2mm;padding-top:5mm;color:#1b4f8a;page-break-after:avoid}h3{font-size:11pt;margin:4mm 0 1.5mm;page-break-after:avoid}
   .kop{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1b4f8a;padding-bottom:3mm;margin-bottom:4mm}.kop .f{font-weight:700;color:#06296B;font-size:14pt;text-align:right;white-space:nowrap}
   .meta{display:grid;grid-template-columns:38mm 1fr;gap:1mm 4mm;font-size:9.5pt;margin:3mm 0}.meta b{color:#5d6b73;font-weight:400}
   .rij{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.kaart{border:1px solid #d3d9dc;border-radius:2mm;padding:2.5mm 3mm;page-break-inside:avoid}
@@ -305,7 +305,7 @@ $('exportPdf').onclick = () => {
   ${cases}
   <div class="dia"><div class="kaart"><h3>P-Q-diagram (U = 1,0 pu)</h3>${$('svgPQ').innerHTML}<div class="klein">Grijs: grens van de PCS'en op het overdrachtspunt · blauw: eis · groen = voldoet, rood = voldoet niet.</div></div>
   <div class="kaart"><h3>Q-U-diagram (P = Pmax)</h3>${$('svgQU').innerHTML}<div class="klein">Grijs: haalbaar Q/Pmax per spanning · blauw: eis 0,90–1,10 pu, ±0,33.</div></div></div>
-  ${kloon('secWaarden')}
+  <div style="break-before:page;page-break-before:always">${kloon('secWaarden')}</div>
   ${kloon('secOpen')}
   <div class="voet">Indicatieve voorrekening, geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh.</div>
   <script>setTimeout(() => print(), 400)<\/script></body></html>`);
