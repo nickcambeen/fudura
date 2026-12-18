@@ -1048,7 +1048,7 @@ const VARS = {
 const VAR = (() => { const v = new URLSearchParams(location.search).get('v'); return v in VARS ? v : '7.5'; })();
 const NBC = VARS[VAR].nBC, NRIJ = VARS[VAR].N;
 const VTXT = (() => { const c = VARS[VAR], n = c.N*c.nBC, mw = (c.N*(c.pcs === 'APS1250' ? 1.25 : 2.5)).toLocaleString('nl-NL'), mwh = 5*n;
-  return mw + ' MW / ' + mwh + ' MWh · ' + c.N + ' × CS EOS + PCS ' + c.pcs + ' · ' + n + ' × REPT 5 MWh' + (c.N > 1 ? ' · rijen in clusters van 2 (achterkanten tegen elkaar)' : ''); })();
+  return mw + ' MW / ' + mwh + ' MWh · ' + c.N + ' × CS EOS + PCS ' + c.pcs + ' · ' + n + ' × REPT 5 MWh' + (c.N > 1 ? ' · verticale stroken (container → PCS → CS EOS), containers naast elkaar in één cluster' : ''); })();
 const P = {
   N: NRIJ,                 // aantal rijen
   bcL: 6.06, bcB: 2.44,    // container
@@ -1074,53 +1074,60 @@ const P = {
     ? 'PGS 37-1 M52 typical 3 (afb. 15): 0,50 m tussen de containers in een cluster · tussen clusters 3,77 m ≥ hoogte 3,28 m · bewijs compleet: IEC 62933-5-2, IEC 62619, UL 9540/9540A, NFPA 68 · afstemming brandweer volgt in de projectfase (na gunning)'
     : 'PGS 37-1 M52 typical 2 (zonder bewijs): ≥ 2,5 m tussen alle EOS\'en (ook tussen de achterkanten), aan één zijde ≥ 4,5 m voor de brandweer';
 })();
-const blok = NBC*P.bcB + (NBC - 1)*P.gBC;                    // containerblok per rij
-// rijafstand: containers (deurzijden 3,05 m) of de kolom PCS + CS EOS (2,0 m vrij voor MS-deuren CS / servicezijde PCS), wat het grootst is
-const pitch = Math.max(blok + P.gRij, P.pcsL + P.gPcsCs + P.csL + P.gAuxPcs);
-P.gRij = pitch - blok;                           // werkelijke ruimte tussen de containers van twee rijen
-const kolom = P.pcsL + P.gPcsCs + P.csL;         // PCS + CS langs de rij
-const off = (blok - kolom)/2;                    // kolom gecentreerd op het containerblok
-// DUBBELRIJEN: rij A en rij B (180° gedraaid) vormen een blok van 4 containers met de koelerzijden naar elkaar
-const ND = Math.ceil(P.N/2);                                // aantal blokken
-let W = P.gHekEind*2 + ND*blok + (ND-1)*P.gRij;
-const staart = P.N > 1 ? P.bcL + P.gBcCs + (P.csB + P.pcsB)/2 + P.gPcsHek : P.gHekEind - P.gKoelKop;   // 1 rij: achterkant container 4,5 m tot het hek (M52)   // van koelerzijde container tot hek aan de PCS-zijde
-const yBC1 = staart + P.gKoelKop, yBC2 = yBC1 + P.bcL;
-const yPiv = yBC1 - P.gKoelKop/2;                // spiegelas tussen rij A en rij B
-const yCS1 = yBC2 + P.gBcCs, yCS2 = yCS1 + P.csB;
-const yPC1 = yCS1 + (P.csB - P.pcsB)/2, yPC2 = yPC1 + P.pcsB;
-const KAST_STROOK = 1.0;                         // strook langs het hek voor EMS-kasten (iwell + Fudura) en de FUSE kast
-const HT = yPC2 + P.gPcsHek + KAST_STROOK;
-
+// ============ RABOBANK: VERTICALE STROKEN — container → PCS → CS EOS in één lijn, containers naast elkaar ============
+const blok = P.bcB;                              // 1 container per strook
+const G_DEUR = 3.05;                             // tussen de deurzijden van twee containers
+const CS_ZIJ = 1.10;                             // Alfen D40H: vrij aan de zijkant van de CS
+const CS_SCHUIF = Math.max(0, (CS_ZIJ - (P.bcB + P.gBC - P.csB))/2);   // CS'en van een paar uit elkaar schuiven tot 1,10 m tussen de zijkanten
+const ND = 1;                                    // alle containers in één cluster (één rij)
+const yBC1 = P.gHekEind, yBC2 = yBC1 + P.bcL;    // achterkant container 4,5 m tot het hek (M52)
+const yP1 = yBC2 + P.gBcCs, yP2 = yP1 + P.pcsL, yPm = (yP1 + yP2)/2;   // PCS 90° gedraaid: lange zijde in de strook
+const yC1 = yP2 + P.gPcsCs, yC2 = yC1 + P.csL;   // CS EOS 90° gedraaid: LS-deuren naar de PCS, MS-deuren naar het hek
+const yPiv = (yBC1 + yBC2)/2;
+// bouwen gebeurt in het oorspronkelijke stelsel (PCS en CS naast elkaar) en wordt daarna 90° gedraaid om het hart van de PCS
+const yPC1 = yPm - P.pcsB/2, yPC2 = yPm + P.pcsB/2, yCS1 = yPm - P.csB/2, yCS2 = yPm + P.csB/2;
+const KAST_STROOK = 0;
+const HT = yC2 + 2.0;                            // MS-deuren CS → hek (Alfen 1,85 m / 2,0 m)
 const rows = [];
-for(let i = 0; i < P.N; i++){
-  const x0 = P.gHekEind + (i >> 1)*pitch;
-  rows.push({
-    i, x0, flip: i % 2 === 1,
-    bcA:{x1:x0, x2:x0+P.bcB, y1:yBC1, y2:yBC2},
-    bcB:NBC > 1 ? {x1:x0+P.bcB+P.gBC, x2:x0+blok, y1:yBC1, y2:yBC2} : null,
-    pcs:{x1:x0+off, x2:x0+off+P.pcsL, y1:yPC1, y2:yPC2},
-    cs:{x1:x0+off+P.pcsL+P.gPcsCs, x2:x0+off+kolom, y1:yCS1, y2:yCS2}
-  });
+{ let x = P.gHekEind;
+  for(let i = 0; i < P.N; i++){
+    const typeB = i % 2 === 1, paar = !typeB && i + 1 < P.N;
+    const xc = x + P.bcB/2, xk = xc + (typeB ? CS_SCHUIF : (paar ? -CS_SCHUIF : 0));
+    const pcs0 = {x1: xk - P.pcsL/2, x2: xk + P.pcsL/2, y1: yPC1, y2: yPC2};
+    rows.push({
+      i, x0: x, flip: false, typeB, xk,
+      bcA: {x1: x, x2: x + P.bcB, y1: yBC1, y2: yBC2}, bcB: null,
+      pcs: {x1: xk - P.pcsB/2, x2: xk + P.pcsB/2, y1: yP1, y2: yP2},
+      cs: {x1: xk - P.csB/2, x2: xk + P.csB/2, y1: yC1, y2: yC2},
+      pcs0, cs0: {x1: pcs0.x2 + P.gPcsCs, x2: pcs0.x2 + P.gPcsCs + P.csL, y1: yCS1, y2: yCS2}
+    });
+    x += P.bcB + (typeB ? G_DEUR : P.gBC);
+  }
 }
-// (M = helft van de rijen; CS AUX staat aan de korte kant)
-const M = P.N/2;
-// CS AUX aan de korte kant van het park, na de laatste rij (rij 8, A-zijde)
-const aux = {x1:rows[P.N-1].cs.x2 + P.gCsAux, x2:rows[P.N-1].cs.x2 + P.gCsAux + P.csL, y1:yCS1, y2:yCS2};
-W = Math.max(W, rows[P.N-1].cs.x2 + P.gAuxPcs);             // MS-deuren CS AUX vrij tot het hek
+const rL0 = rows[P.N - 1];
+const CL = {x1: rows[0].x0, x2: rL0.x0 + P.bcB};   // cluster: alle containers
+const KAST_X0 = Math.max(...rows.map(r => r.cs.x2)) + CS_ZIJ + 0.30;   // kasten rechts naast de laatste CS, langs het onderste hek
+const KAST_B = 0.80 + 0.785 + 1.40 + 2*0.60;
+let W = Math.max(CL.x2 + P.gHekEind, KAST_X0 + KAST_B + 0.50);
+const M = 0;
+const aux = {x1: W + 10, x2: W + 10 + P.csL, y1: yC1, y2: yC2};   // geen CS AUX (OVK); alleen voor de verborgen MS-station-optie
 // 2D -> 3D: 3D-x = 2D-y (dwars op de rijen), 3D-z = 2D-x (langs de rijen), 1 eenheid = 100 mm
 const X = y => 10*y, Z = x => 10*x;
-// rij B: 180° gedraaid om de spiegelas (yPiv) en het hart van het containerblok
-const tfRij = (r, x, z) => r.flip ? [2*X(yPiv) - x, 2*Z(r.x0 + blok/2) - z] : [x, z];
-function inRij(r, ouders, fn){
-  const L = ouders.map(o => o.children.length);
+const tfRij = (r, x, z) => [x, z];
+function inRij(r, ouders, fn){ fn(); }
+// nieuwe objecten 90° draaien om (Xp, Zp): oorspronkelijk +z (richting CS) wordt +x (richting hek)
+function inRot(Xp, Zp, ouders, fn){
+  const L = ouders.map(o => o.children.length), nF = FLOWG_REF().length;
   fn();
-  if(!r.flip) return;
   ouders.forEach((o, k) => {
     const nieuw = o.children.slice(L[k]); if(!nieuw.length) return;
-    const g = new THREE.Group(); g.position.set(2*X(yPiv), 0, 2*Z(r.x0 + blok/2)); g.rotation.y = Math.PI;
-    nieuw.forEach(c => g.add(c)); o.add(g);
+    const g = new THREE.Group(); g.position.set(Xp, 0, Zp); g.rotation.y = Math.PI/2;
+    const inn = new THREE.Group(); inn.position.set(-Xp, 0, -Zp); g.add(inn);
+    nieuw.forEach(c => inn.add(c)); o.add(g);
   });
+  FLOWG_REF().slice(nF).forEach(f => f.curve.points.forEach(p => { const dx = p.x - Xp, dz = p.z - Zp; p.x = Xp + dz; p.z = Zp - dx; }));
 }
+const FLOWG_REF = () => { try { return FLOWG; } catch(e) { return []; } };
 const SX = 23.4/24.75, SZ = 28.7/30.6;     // romp schalen naar Alfen Diabolo 40H (2,34 x 2,87 m)
 function placeCS(o, isAux){
   const inner = new THREE.Group();
@@ -1134,13 +1141,11 @@ function placeCS(o, isAux){
   (window.DETCS = window.DETCS || []).push({g: inner, aux: !!isAux});
 }
 ground.position.set(X(HT/2), 0, Z(W/2));
-for(const r of rows) inRij(r, [scene], () => {
+for(const r of rows){
   const n = r.i + 1;
-  batContainer(X((yBC1+yBC2)/2), Z((r.bcA.x1+r.bcA.x2)/2), 'BC' + n + '.1');
-  if(r.bcB) batContainer(X((yBC1+yBC2)/2), Z((r.bcB.x1+r.bcB.x2)/2), 'BC' + n + '.2', true);   // type B: deuren naar buiten
-  buildPCS(X((r.pcs.y1+r.pcs.y2)/2), Z((r.pcs.x1+r.pcs.x2)/2));
-  placeCS(r.cs, false);
-});
+  batContainer(X((yBC1+yBC2)/2), Z((r.bcA.x1+r.bcA.x2)/2), 'BC' + n, r.typeB);   // type B: deuren aan de andere kant
+  inRot(X(yPm), Z(r.xk), [scene], () => { buildPCS(X(yPm), Z(r.xk)); placeCS(r.cs0, false); });
+}
 
 // ============ KASTEN LANGS HET HEK: EMS iwell, EMS Fudura, FUSE kast (optioneel) ============
 // deuren naar binnen (richting PCS), vrije ruimte deelt de 2,0 m servicezijde van de PCS
@@ -1153,7 +1158,7 @@ const kastGroup = {}; const KAST_POS = {};
 (function(){
   const matSok = new THREE.MeshStandardMaterial({color: 0x8d9296, roughness: 0.8});
   const matNaad = new THREE.MeshStandardMaterial({color: 0x6f757a, roughness: 0.6});
-  let x = rows[0].pcs.x1;                              // langs het hek, vanaf de PCS
+  let x = KAST_X0;                                    // langs het onderste hek, rechts naast de laatste CS EOS
   for(const k of KASTEN){
     const g = new THREE.Group(); scene.add(g); kastGroup[k.id] = g;
     const y2 = HT - 0.30, y1 = y2 - k.d, xa = x, xb = x + k.b;
@@ -1184,9 +1189,9 @@ const hekGroup = new THREE.Group();
 scene.add(hekGroup);
 meshTarget = hekGroup;
 const XH = X(HT), ZW = Z(W);
-const deurX = X(yBC2 + P.gBcCs/2), deurX2 = P.N > 1 ? 2*X(yPiv) - deurX : X(yBC1/2);   // 1 rij: tweede deur in de vrije strook achter de containers   // deuren in de korte zijden (rij A- en rij B-kant)
-const deurZ = [];                                          // deuren in de lange zijden, tussen de blokken
-for(let d = 1; d < ND; d++) deurZ.push(Z(rows[2*d].x0 - P.gRij/2));
+const deurX = X(yP1 + 1.0), deurX2 = X(yBC1/2);   // deuren in de korte zijden: bij de PCS'en en in de strook achter de containers
+const deurZ = [];                                          // deuren in de lange zijden: in het gangpad aan de deurzijde (tussen paar 1 en de volgende container)
+for(const r of rows) if(r.typeB && r.i + 1 < P.N) deurZ.push(Z(r.x0 + P.bcB + G_DEUR/2));
 hekDeel(0, 0, XH, 0, [deurX2, deurX]);                     // korte zijde begin
 hekDeel(0, ZW, XH, ZW, [deurX2, deurX]);                   // korte zijde eind
 hekDeel(0, 0, 0, ZW, deurZ);                               // lange zijde bij de containerkoppen
@@ -1399,26 +1404,28 @@ function maatV(x1, z1, x2, z2, label){
   pijlen(a, b, 0x0f8a3a, Math.min(3.6, a.distanceTo(b)*0.3));
   const m = a.clone().add(b).multiplyScalar(0.5); tagSprite(label, m.x, 4, m.z, 22, '#0b6b2c', true);
 }
-for(const r of rows) inRij(r, [annos], () => {
-  vrijCS(r.cs, 'CS EOS ' + (r.i + 1));
-  const kc = KL_CLUS[Math.floor(r.i/2) % 4];                                                                 // kleur van het cluster
-  vrij(r.pcs.x1, r.pcs.x2, r.pcs.y1 - 2.0, r.pcs.y1, KL_PCS, 2); vrij(r.pcs.x1, r.pcs.x2, r.pcs.y2, r.pcs.y2 + 2.0, KL_PCS, 2);
-  vrij(r.pcs.x1 - 2.0, r.pcs.x1, r.pcs.y1, r.pcs.y2, KL_PCS, 3);                                       // smalle zijde met datadeur (tegenover AC)
-  vrij(r.bcA.x1 - 3.05, r.bcA.x1, r.bcA.y1, r.bcA.y2, kc, 0, 0.3); const bL = r.bcB || r.bcA; vrij(bL.x2, bL.x2 + 3.05, bL.y1, bL.y2, kc, 1, 0.7);   // deurzijden (buitenkant paar)
-  vrij(r.bcA.x1, bL.x2, yBC2, yBC2 + 2.0, kc, 0);                                                                        // voorkant (aansluitingen)
-  { const yy = X(yBC2 + 2.0 - 0.45), kd = donker(kc);                                                                    // breedte per container aan de kopse kant
-    maatK(yy, Z(r.bcA.x1), yy, Z(r.bcA.x2), f2(P.bcB) + ' m', kd); if(r.bcB){ maatK(yy, Z(r.bcB.x1), yy, Z(r.bcB.x2), f2(P.bcB) + ' m', kd);
-    maatK(yy, Z(r.bcA.x2), yy, Z(r.bcB.x1), f2(P.gBC), kd); } }
-});
-tagSprite('vrije ruimte / vluchtruimte: containers in de kleur van hun cluster (3,05 m deurzijde · 2,0 m voorkant)', X(HT/2), 4, Z(W) + 40, 12, '#243038');
+// vrije ruimtes per strook (2D-stelsel: x langs het hek met de containers, y de strook in)
+for(const r of rows){
+  const kc = KL_CLUS[0], c = r.cs, q = r.pcs, b = r.bcA;
+  vrij(c.x1, c.x2, c.y1 - 1.85, c.y1, KL_CS, 2, 0.5, 'LS-deuren ');          // LS-deuren CS → PCS
+  vrij(c.x1, c.x2, c.y2, c.y2 + 1.85, KL_CS, 2, 0.5, 'MS-deuren ');          // MS-deuren CS → hek
+  vrij(q.x1, q.x2, q.y1 - 2.0, q.y1, KL_PCS, 3);                             // datadeur PCS (naar de container)
+  if(r.typeB) vrij(b.x2, b.x2 + Math.min(G_DEUR, W - b.x2), b.y1, b.y2, kc, 1, 0.7); else vrij(b.x1 - 3.05, b.x1, b.y1, b.y2, kc, 0, 0.3);   // deurzijde container
+  vrij(b.x1, b.x2, yBC2, yBC2 + 2.0, kc, 0);                                // voorkant (aansluitingen)
+  { const yy = X(yBC2 + 2.0 - 0.45); maatK(yy, Z(b.x1), yy, Z(b.x2), f2(P.bcB) + ' m', donker(kc)); }
+}
+for(let i = 0; i + 1 < P.N; i++){                                           // PCS-service in het gangpad tussen twee stroken (deuren op de lange zijden)
+  const a = rows[i].pcs, b = rows[i + 1].pcs;
+  vrij(a.x2, b.x1, yP1, yP2, KL_PCS, 2, 0.5, 'PCS ');
+}
+tagSprite('vrije ruimte / vluchtruimte: 3,05 m deurzijde · 2,0 m voorkant container · 1,85 m LS/MS-deuren CS · 2,0 m PCS', X(HT/2), 4, Z(W) + 40, 12, '#243038');
 const naamTags = [];   // zwevende naamlabels: verborgen zodra de namen op het dak aan staan
-for(const r of rows) inRij(r, [annos], () => {
+for(const r of rows){
   const n = r.i + 1;
-  [tagSprite('BC' + n + '.1', X((yBC1+yBC2)/2), 36, Z((r.bcA.x1+r.bcA.x2)/2), 16, '#1b4f8a'),
-   tagSprite('PCS ' + n, X((yPC1+yPC2)/2), 47, Z((r.pcs.x1+r.pcs.x2)/2), 14, '#1b4f8a'),
-   tagSprite('CS EOS ' + n, X((yCS1+yCS2)/2), H + 31, Z((r.cs.x1+r.cs.x2)/2), 18, '#1b4f8a')].forEach(t => naamTags.push(t));
-  if(r.bcB) naamTags.push(tagSprite('BC' + n + '.2', X((yBC1+yBC2)/2), 36, Z((r.bcB.x1+r.bcB.x2)/2), 16, '#1b4f8a'));
-});
+  [tagSprite('BC' + n, X((yBC1+yBC2)/2), 36, Z((r.bcA.x1+r.bcA.x2)/2), 16, '#1b4f8a'),
+   tagSprite('PCS ' + n, X(yPm), 47, Z(r.xk), 14, '#1b4f8a'),
+   tagSprite('CS EOS ' + n, X((yC1+yC2)/2), H + 31, Z(r.xk), 18, '#1b4f8a')].forEach(t => naamTags.push(t));
+}
 for(const k of KASTEN){
   const p = KAST_POS[k.id], n0 = annos.children.length;
   vrij(p.x1, p.x2, p.y1 - 1.0, p.y1, 0x5c6b75, 2, 0.5, k.naam + ' ');
@@ -1455,19 +1462,18 @@ function dimLine(x1, z1, x2, z2, y, label){
 // hoofdmaten
 dimLine(-16, 0, -16, ZW, 1.0, f2(W) + ' m');
 dimLine(0, -16, XH, -16, 1.0, f2(HT) + ' m');
-// rij 1 en 2
+// strook 1 en de afstanden tussen de stroken
 const r0 = rows[0];
-const zBA = Z((r0.bcA.x1+r0.bcA.x2)/2), xBC = X((yBC1+yBC2)/2);
+const zBA = Z((r0.bcA.x1+r0.bcA.x2)/2), xBC = X((yBC1+yBC2)/2), zK = Z(r0.xk);
 dimLine(0, zBA, X(yBC1), zBA, 1.0, f2(yBC1));
 dimLine(xBC, 0, xBC, Z(r0.bcA.x1), 1.0, f2(r0.bcA.x1));
-if(r0.bcB) dimLine(xBC, Z(r0.bcA.x2), xBC, Z(r0.bcB.x1), 1.0, f2(P.gBC));
-dimLine(xBC, Z(r0.bcB ? r0.bcB.x2 : r0.bcA.x2), xBC, ZW, 1.0, f2(W - blok - r0.bcA.x1));
-const zCS = Z((r0.cs.x1+r0.cs.x2)/2), xP = X((yPC1+yPC2)/2);
-dimLine(X(yBC2), zCS, X(yCS1), zCS, 1.0, f2(P.gBcCs));
-dimLine(X(yCS2), zCS, XH, zCS, 1.0, f2(HT - yCS2));
-dimLine(xP, 0, xP, Z(r0.pcs.x1), 1.0, f2(r0.pcs.x1));
-dimLine(xP, Z(r0.pcs.x2), xP, Z(r0.cs.x1), 1.0, f2(r0.cs.x1 - r0.pcs.x2));
-dimLine(xP, Z(r0.cs.x2), xP, ZW, 1.0, f2(W - r0.cs.x2));
+for(let i = 0; i + 1 < P.N; i++){ const a = rows[i].bcA.x2, b = rows[i + 1].bcA.x1; dimLine(xBC, Z(a), xBC, Z(b), 1.0, f2(b - a)); }
+dimLine(xBC, Z(CL.x2), xBC, ZW, 1.0, f2(W - CL.x2));
+dimLine(X(yBC2), zK, X(yP1), zK, 1.0, f2(P.gBcCs));
+dimLine(X(yP2), zK, X(yC1), zK, 1.0, f2(P.gPcsCs));
+dimLine(X(yC2), zK, XH, zK, 1.0, f2(HT - yC2));
+if(P.N > 1){ const xc = X((yC1 + yC2)/2), a = rows[0].cs.x2, b = rows[1].cs.x1; dimLine(xc, Z(a), xc, Z(b), 1.0, f2(b - a)); }
+const r0pcs = rows[0].pcs, xP = X(yPm);
 
 // ============ CONTOURLIJNEN voor leesbaarheid (toets E) ============
 // witte volumes lopen zonder schaduw in elkaar over; randen maken de vorm leesbaar
@@ -1687,7 +1693,40 @@ function buildDC(r){
   }
   meshTarget = null;
 }
-for(const r of rows) inRij(r, [scene, kabelGroup], () => { buildAC(r); buildDC(r); });
+// Rabobank: AC (CS → PCS) gebouwd in het oorspronkelijke stelsel en meegedraaid; DC loopt vanaf de zijkant van de gedraaide PCS onder de grond naar de containerkop
+function buildDC2(r){
+  const Xp = X(yPm), Zp = Z(r.xk);
+  const c = r.bcA, cx = X((yBC1+yBC2)/2), kop = X(yBC2), cz = Z((c.x1 + c.x2)/2), m = r.typeB ? -1 : 1;
+  const uy = -6.0, Rb = 4.8, v = (x, y, z) => new THREE.Vector3(x, y, z);
+  meshTarget = kabelGroup;
+  if(m < 0){ const D = new THREE.Group(); D.scale.z = -1; D.position.z = 2*cz; kabelGroup.add(D); meshTarget = D; dcPlate(cx, cz); meshTarget = kabelGroup; }
+  else dcPlate(cx, cz);
+  let k = 0;
+  for(const plus of [true, false]){
+    const plateZ = plus ? plusPlateZ : minPlateZ, s = plus ? 1 : -1;
+    const mat = plus ? matDCp : matDCn, fy = plus ? 14.6 : 6.4;
+    for(let n = 0; n < 6; n++, k++){
+      const fz = Zp - 4.3 + (n - 2.5)*0.92;                       // DC-klemmen in het oorspronkelijke stelsel (half −1)
+      const tx = Xp + (fz - Zp), tz = Zp + 4.1;                    // na 90° draaien: zijkant van de PCS
+      const bolt = n % 3, back = n >= 3, bz = boltZ(plateZ, bolt, s);
+      const gz = cz + m*(bz + (back ? 0.20 : -0.20));
+      const xUp = back ? cx + 26.9 : cx + 28.2, yStart = plus ? fy : fy - 0.9;
+      const zr = tz + 1.5 + k*0.42, xr = kop + 6 + k*0.42;
+      const Wp = [v(tx, yStart + LIFT, tz), v(tx, uy, tz), v(tx, uy, zr), v(xr, uy, zr), v(xr, uy, gz), v(xUp, uy, gz), v(xUp, 2.6 + BCH, gz),
+                  v(back ? cx + 27.2 : cx + 28.0, 7.4 + BCH, cz + m*bz)];
+      const curve = new THREE.CatmullRomCurve3(filletPath(Wp, Rb, 10), false, 'centripetal');
+      const tubeDC = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, 0.19, 10, false), mat);
+      kabelGroup.add(tubeDC); FLOWG.push({tube: tubeDC, curve, type: 'dc', rij: r.i, plus});
+      mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.9, 12), matDark, xUp, 0.45 + BCH, gz);
+      mesh(palmGeo, matTinned, back ? cx + 27.2 : cx + 28.0, 7.4 + BCH, cz + m*bz);
+    }
+  }
+  meshTarget = null;
+}
+for(const r of rows){
+  inRot(X(yPm), Z(r.xk), [scene, kabelGroup], () => buildAC({i: r.i, pcs: r.pcs0, cs: r.cs0}));
+  buildDC2(r);
+}
 
 function toggleKabels(){
   kabelGroup.visible = !kabelGroup.visible;
@@ -1907,7 +1946,7 @@ const pgsGroup = new THREE.Group(); pgsGroup.visible = false; scene.add(pgsGroup
   tagSprite('M50: 5–10 m → EOS 30 min brandwerend (tenzij propagatietest)', (x1 + x2)/2, 6, z1 - 50, 12, '#c2571a');
   tagSprite('M52: ≥ 4,5 m weg brandweer / kavelgrens', x1 - 22, 6, (z1 + z2)/2, 12, '#d8322a');
   tagSprite('M52: ≥ 4,5 m weg brandweer / kavelgrens', x2 + 22, 6, (z1 + z2)/2, 12, '#d8322a');
-  for(let d = 0; d < ND; d++) tagSprite('cluster ' + (d + 1) + ' · ' + NBC + ' EOS · ' + f2(P.bcL) + ' × ' + f2(blok) + ' m', X(yPiv), 34, Z(rows[2*d].x0 + blok/2), 11, '#1b4f8a');
+  tagSprite('cluster · ' + P.N + ' EOS · ' + f2(P.bcL) + ' × ' + f2(CL.x2 - CL.x1) + ' m', X(yPiv), 34, Z((CL.x1 + CL.x2)/2), 11, '#1b4f8a');
   annos.children.slice(n).forEach(c => pgsGroup.add(c));
 })();
 // clusters uitlichten (PGS 37-1 M52, afb. 15): per cluster een doorzichtig volume + maat tussen de clusters met toets
@@ -1917,12 +1956,12 @@ const clusterGroup = new THREE.Group(); clusterGroup.visible = false; scene.add(
   const x1 = X(2*yPiv - yBC2), x2 = X(yBC2), hC = (2.896 + 0.30)*10, nodig = Math.max(1.5, 2.896 + 0.30);
   const n0 = annos.children.length;
   for(let d = 0; d < ND; d++){
-    const z1 = Z(rows[2*d].x0) - 1, z2 = Z(rows[2*d].x0 + blok) + 1;
+    const z1 = Z(CL.x1) - 1, z2 = Z(CL.x2) + 1;
     const geo = new THREE.BoxGeometry(x2 - x1 + 2, hC + 2, z2 - z1);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: kl[d % 4], transparent: true, opacity: 0.22, depthWrite: false}));
     m.position.set((x1 + x2)/2, (hC + 2)/2, (z1 + z2)/2); m.renderOrder = 995; clusterGroup.add(m);
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color: kl[d % 4]})); e.position.copy(m.position); clusterGroup.add(e);
-    tagSprite('CLUSTER ' + (d + 1) + ' · ' + NBC + ' EOS · ' + f2(P.bcL) + ' × ' + f2(blok) + ' m', (x1 + x2)/2, hC + 10, (z1 + z2)/2, 15, '#' + kl[d % 4].toString(16).padStart(6, '0'));
+    tagSprite('CLUSTER · ' + P.N + ' EOS in één rij · ' + f2(P.bcL) + ' × ' + f2(CL.x2 - CL.x1) + ' m', (x1 + x2)/2, hC + 10, (z1 + z2)/2, 15, '#' + kl[d % 4].toString(16).padStart(6, '0'));
     if(d < ND - 1){
       const zA = Z(rows[2*d].x0 + blok), zB = Z(rows[2*d + 2].x0), g = (zB - zA)/10;
       dimLine((x1 + x2)/2, zA, (x1 + x2)/2, zB, hC + 1, f2(g) + ' m ' + (g >= nodig ? '≥' : '<') + ' ' + f2(nodig) + ' m ' + (g >= nodig ? '✓' : '✗'));
@@ -2020,9 +2059,9 @@ let dragging = false, px = 0, py = 0;
 function actie(k){
   if(k === '0'){ auto = false; target.copy(center); theta = 2.2; phi = 1.0; radius = R0; }
   if(k === 'b') bovenaanzicht();
-  if(k === 'c'){ auto = false; target.set(X(yBC2) + 2, 12, Z(r0.bcB ? r0.bcB.x1 - P.gBC/2 : (r0.bcA.x1 + r0.bcA.x2)/2)); theta = Math.PI/2; phi = 1.25; radius = 120; }
-  if(k === '1'){ auto = false; target.set(X((yCS1+yCS2)/2), 16, Z(r0.cs.x1)); theta = Math.PI; phi = 1.3; radius = 48; }
-  if(k === 'j'){ auto = false; target.set(X((yPC1+yPC2)/2), 3, Z((r0.pcs.x2 + r0.cs.x1)/2)); theta = Math.PI/2 + 0.5; phi = 0.85; radius = 70; }
+  if(k === 'c'){ auto = false; target.set(X(yBC2) + 2, 12, Z((CL.x1 + CL.x2)/2)); theta = Math.PI/2; phi = 1.25; radius = 120; }
+  if(k === '1'){ auto = false; target.set(X(yC1), 16, Z(r0.xk)); theta = Math.PI/2; phi = 1.3; radius = 48; }
+  if(k === 'j'){ auto = false; target.set(X((yP2 + yC1)/2), 3, Z(r0.xk)); theta = Math.PI/2 + 0.5; phi = 0.85; radius = 70; }
   if(k === 'v'){ auto = false; target.set(X(9.5), 3, Z(r0.x0 + 3)); theta = 0.2; phi = 0.12; radius = 140; }
   if(k === 'n'){ zetMsStation(true); auto = false; target.set(msPos.x, 12, msPos.z); theta = 0.5; phi = 1.1; radius = 170; }
   if(k === 'x' || k === 'a'){ auto = false; target.set(X((yCS1+yCS2)/2), 16, Z((aux.x1+aux.x2)/2)); theta = 2.4; phi = 1.15; radius = 90; }
@@ -2280,7 +2319,7 @@ function tekening2D(){
   // vrije ruimtes (licht) en componenten
   rows.forEach(r => {
     const n = r.i + 1;
-    [[r.bcA, 'BC' + n + '.1'], [r.bcB, 'BC' + n + '.2']].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); rect(q, '#e8eef5', '#1b4f8a', t, 'REPT 5 MWh 6,06 × 2,44'); });
+    [[r.bcA, 'BC' + n]].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); rect(q, '#e8eef5', '#1b4f8a', t, 'REPT 5 MWh 6,06 × 2,44'); });
     rect(flip(r, r.pcs), '#eef3ea', '#3d6b2f', 'PCS ' + n, VARS[VAR].pcs);
     rect(flip(r, r.cs), '#f5efe3', '#8a6a00', 'CS EOS ' + n, 'Alfen 40H');
   });
@@ -2293,13 +2332,11 @@ function tekening2D(){
   // hoofdmaten
   maat(0, HT, W, HT, f(W) + ' m', 38); maat(W, 0, W, HT, f(HT) + ' m', 38);
   const r0 = rows[0], rL = rows[P.N - 1];
-  maat(0, 0, r0.x0, 0, f(r0.x0), -14); maat(rL.x0 + blok, 0, W, 0, f(W - rL.x0 - blok), -14);
-  if(r0.bcB) maat(r0.bcA.x2, 0, r0.bcB.x1, 0, f(P.gBC), -14);
-  if(ND > 1) maat(r0.x0 + blok, 0, rows[2].x0, 0, f(P.gRij), -14);
-  const xm = px(0) - 14;
-  maat(0, 0, 0, ex.y1, f(ex.y1), -14); maat(0, yBC2, 0, yCS1, f(P.gBcCs), -14); maat(0, yCS2, 0, HT, f(HT - yCS2), -14);
-  if(P.N > 1) maat(0, yBC1 - P.gKoelKop, 0, yBC1, f(P.gKoelKop), -30);
-  maat(r0.pcs.x2, yPC1, r0.cs.x1, yPC1, f(r0.cs.x1 - r0.pcs.x2), -8);
+  maat(0, 0, r0.x0, 0, f(r0.x0), -14); maat(CL.x2, 0, W, 0, f(W - CL.x2), -14);
+  for(let i = 0; i + 1 < P.N; i++){ const a = rows[i].bcA.x2, b = rows[i + 1].bcA.x1; maat(a, 0, b, 0, f(b - a), -14); }
+  maat(0, 0, 0, yBC1, f(yBC1), -14); maat(0, yBC2, 0, yP1, f(P.gBcCs), -14); maat(0, yP2, 0, yC1, f(P.gPcsCs), -14); maat(0, yC2, 0, HT, f(HT - yC2), -14);
+  if(P.N > 1) maat(rows[0].cs.x2, yC2 + 0.6, rows[1].cs.x1, yC2 + 0.6, f(rows[1].cs.x1 - rows[0].cs.x2), 0);
+
   // titelblok
   const c = VARS[VAR], nB = c.N*c.nBC, mw = (c.N*(c.pcs === 'APS1250' ? 1.25 : 2.5)).toLocaleString('nl-NL');
   const TW = Wd + 2*pad, TH = Hd + 2*pad, d = new Date().toLocaleDateString('nl-NL');
@@ -2321,7 +2358,7 @@ function tekening2D(){
   svg = FudKader.wrap(kale, {kop: 'Opstelling EOS Rabobank Utrecht ' + mw + ' MW / ' + 5*nB + ' MWh', sub: 'Indicatieve opstelling – bovenaanzicht met PGS 37-1-zone en vrije ruimtes',
     opdrachtgever: 'Rabobank (via Sweco Nederland B.V.)', locatie: 'Nieuwbouw hoofdkantoor Utrecht – plek op terrein n.t.b.', station: c.N + ' × CS EOS + PCS ' + c.pcs + ' · ' + nB + ' × REPT 5 MWh' + (kastGroup.fuse.visible ? ' · OVK aux' : ''),
     tekening: 'Opstelling BESS – bovenaanzicht', status: 'Concept – indicatief, t.b.v. budgetofferte', mmPerEenheid: 1000/sc,
-    voet: ['EMS-kast iwell (maten aanname), EMS-kast Fudura KVSP1-413/SVD en OVK aux (gevoed uit HVK klant) langs het hek · trafo\'s gevoed vanuit centrale MS-installatie klant · PGS 37-1 M52: ≥ 4,50 m rondom de containers · hek 2,50 m, VD = vluchtdeur.',
+    voet: ['EMS iwell (aanname), EMS Fudura en OVK aux (uit HVK klant) langs het hek · PGS 37-1 M52: ≥ 4,50 m rondom de containers · hek 2,50 m, VD = vluchtdeur.',
       'Bron: datasheets REPT 5 MWh, WSTECH APS, Alfen Diabolo 40H, PGS 37-1:2023. Maten in m; per project toetsen met de brandweer.']});
   const naam = 'Rabobank-Utrecht_EOS_' + VAR.replace('.', '-') + 'MW_2D';
   // DXF (R12, maten in mm) uit dezelfde elementen
@@ -2331,7 +2368,7 @@ function tekening2D(){
     const tekst = (x, y, t, h, laag) => L.push('0','TEXT','8',laag,'10',mm(x),'20',mm(HT - y),'30','0','40',String(h),'1',t,'72','1','11',mm(x),'21',mm(HT - y),'31','0');
     box({x1: 0, x2: W, y1: 0, y2: HT}, 'HEK');
     rows.forEach(r => { const n = r.i + 1;
-      [[r.bcA, 'BC' + n + '.1'], [r.bcB, 'BC' + n + '.2']].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); box(q, 'CONTAINER'); tekst((q.x1 + q.x2)/2, (q.y1 + q.y2)/2, t, 300, 'TEKST'); });
+      [[r.bcA, 'BC' + n]].forEach(([o, t]) => { if(!o) return; const q = flip(r, o); box(q, 'CONTAINER'); tekst((q.x1 + q.x2)/2, (q.y1 + q.y2)/2, t, 300, 'TEKST'); });
       const p = flip(r, r.pcs), c = flip(r, r.cs); box(p, 'PCS'); tekst((p.x1 + p.x2)/2, (p.y1 + p.y2)/2, 'PCS ' + n, 250, 'TEKST'); box(c, 'CS'); tekst((c.x1 + c.x2)/2, (c.y1 + c.y2)/2, 'CS EOS ' + n, 250, 'TEKST'); });
     KASTEN.forEach(k => { if(k.id === 'fuse' && !kastGroup.fuse.visible) return; const p = KAST_POS[k.id]; box(p, 'KAST'); tekst((p.x1 + p.x2)/2, p.y1 - 0.5, k.naam, 120, 'TEKST'); });
     box({x1: ex.x1 - 4.5, x2: ex.x2 + 4.5, y1: ex.y1 - 4.5, y2: ex.y2 + 4.5}, 'PGS_4,5M');
@@ -2549,18 +2586,15 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
   });
 
   function toetsen(){
-    const T = [], r = rows[0], rL = rows[P.N - 1], dub = P.N > 1;
-    const flip = (q, o) => { if(!q.flip) return o; const cx = 2*(q.x0 + blok/2); return {x1: cx - o.x2, x2: cx - o.x1, y1: 2*yPiv - o.y2, y2: 2*yPiv - o.y1}; };
-    const ex1 = dub ? X(2*yPiv - yBC2) : X(yBC1), ex2 = X(yBC2), ez1 = Z(r.x0), ez2 = Z(rL.x0 + blok);
-    const nEOS = P.N*NBC, metBewijs = P.gBC < 1, cl = dub ? 2*P.bcL + P.gKoelKop : P.bcL;
+    const T = [], r = rows[0], rL = rows[P.N - 1], dub = false;
+    const ex1 = X(yBC1), ex2 = X(yBC2), ez1 = Z(CL.x1), ez2 = Z(CL.x2);
+    const nEOS = P.N, metBewijs = P.gBC < 1, clL = CL.x2 - CL.x1;
     const bBC = (window.DETBC || []).map(bx), hBC = bBC.length ? bBC[0].max.y/10 : 3.20, nodig = Math.max(1.5, hBC);
-    T.push({c: 'Aantal EOS\'en', s: nEOS > 6 ? 'info' : 'let', r: nEOS + (nEOS === 1 ? ' niet-betreedbare EOS (container)' : ' niet-betreedbare EOS\'en (containers)') + ' in de open lucht' + (nEOS > 6 ? ' (> 6): typical 3, groot EOS-park → M52.' : '. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.'), w: nEOS > 6 ? '' : 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
-    T.push({c: 'M52 · clustergrootte', s: blok <= 35 ? 'ok' : 'nok', r: ND + ' cluster' + (ND > 1 ? 's' : '') + ', per cluster ' + (dub ? '2 rijen (achterkanten op ' + f2(P.gKoelKop) + ' m)' : '1 rij') + ' van ' + NBC + ' container' + (NBC > 1 ? 's' : '') + ': ' + f2(cl) + ' × ' + f2(blok) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, Z(r.x0), Z(r.x0 + blok), 40)});
-    if(ND > 1){ const zA = Z(r.x0 + blok), zB = Z(rows[2].x0), g = P.gRij;
-      T.push({c: 'M52 · afstand tussen clusters', s: g >= nodig - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(g) + ' m. Eis: ≥ hoogte EOS × 1 (min. 1,5 m) = ' + f2(nodig) + ' m.', b: R2(ex1, ex2, zA, zB, 36), m: [X(yBC2) - 15, zA, X(yBC2) - 15, zB, f2(g) + ' m ≥ ' + f2(nodig) + ' m']}); }
-    if(NBC > 1) T.push({c: 'M52 / afb. 15 · binnen een cluster', s: 'ok', r: metBewijs ? f2(P.gBC) + ' m tussen de containers' + (dub ? ' en ' + f2(P.gKoelKop) + ' m tussen de achterkanten' : '') + ' mag alleen mét bewijs: IEC 62933-5-2 ✓, IEC 62619 ✓, UL 9540 + UL 9540A ✓, NFPA 68 explosieontlasting ✓ (REPT 5 MWh, zie documenten).' : '2,50 m tussen de EOS\'en (zonder bewijs).', w: metBewijs ? 'Afstemming met de brandweer hoort bij de projectfase.' : '', b: R2(ex1, ex2, Z(r.bcA.x2), Z(r.bcB.x1), 36)});
-    const dAchter = dub ? Math.min(HT - yBC2, 2*yPiv - yBC2) : yBC1, dKop1 = r.x0, dKop2 = W - (rL.x0 + blok), dMin = Math.min(dAchter, dKop1, dKop2), okB = dMin >= 4.5 - 1e-6;
-    T.push({c: 'M52 · ruimte rondom de clusters (4,5 m)', s: okB ? 'ok' : 'nok', r: 'Containers → hek: ' + (dub ? 'lange zijden (PCS/CS) ' + f2(dAchter) : 'achterkant ' + f2(dAchter)) + ' m, kopse kanten ' + f2(dKop1) + ' en ' + f2(dKop2) + ' m. Eis: ≥ 4,5 m rondom.', w: 'Het hek is geen kavelgrens: opstelplaats brandweer buiten het hek per project afstemmen.', b: R2(0, XH, 0, Z(dKop1), 30)});
+    T.push({c: 'Aantal EOS\'en', s: 'let', r: nEOS + ' niet-betreedbare EOS\'en (containers) in de open lucht. De afstanden volgen M52 (zoals bij Getec) als veilige bovengrens.', w: 'Bij ≤ 6 EOS\'en bevestigen welk typical en welke maatregelen uit PGS 37-1 §7.6 precies gelden.', b: R2(ex1, ex2, ez1, ez2, 40)});
+    T.push({c: 'M52 · clustergrootte', s: clL <= 35 ? 'ok' : 'nok', r: '1 cluster van 1 rij met ' + nEOS + ' containers naast elkaar: ' + f2(P.bcL) + ' × ' + f2(clL) + ' m. Eis: max. 2 rijen per cluster, rij max. 35 m.', b: R2(ex1, ex2, ez1, ez2, 40)});
+    if(P.N > 1) T.push({c: 'M52 / afb. 15 · binnen het cluster', s: 'ok', r: (metBewijs ? f2(P.gBC) + ' m tussen de dichte zijden van een paar (mag alleen mét bewijs: IEC 62933-5-2 ✓, IEC 62619 ✓, UL 9540 + UL 9540A ✓, NFPA 68 ✓)' : '2,50 m tussen de EOS\'en (zonder bewijs)') + '; ' + f2(G_DEUR) + ' m tussen de deurzijden.', w: metBewijs ? 'Afstemming met de brandweer hoort bij de projectfase.' : '', b: R2(ex1, ex2, Z(rows[0].bcA.x2), Z(rows[1].bcA.x1), 36)});
+    const dAchter = yBC1, dKop1 = CL.x1, dKop2 = W - CL.x2, dMin = Math.min(dAchter, dKop1, dKop2), okB = dMin >= 4.5 - 1e-6;
+    T.push({c: 'M52 · ruimte rondom het cluster (4,5 m)', s: okB ? 'ok' : 'nok', r: 'Containers → hek: achterkant ' + f2(dAchter) + ' m, zijkanten ' + f2(dKop1) + ' en ' + f2(dKop2) + ' m; voorkant: PCS en CS EOS in de strook. Eis: ≥ 4,5 m rondom.', w: 'Het hek is geen kavelgrens: opstelplaats brandweer buiten het hek per project afstemmen.', b: R2(0, X(yBC1), 0, ZW, 30)});
     const klem = (v, a, b) => Math.max(a, Math.min(b, v));
     let best = null;
     objs.forEach((o, i) => { const ob = new THREE.Box3(new THREE.Vector3(o.x1, 0, o.z1), new THREE.Vector3(o.x2, 30, o.z2));
@@ -2572,11 +2606,11 @@ document.getElementById('tNaam').onchange = e => zetNamen(e.target.checked);
     T.push({c: 'M28 / M29 · hekwerk', s: hekH >= 18 ? 'ok' : 'nok', r: 'Hek ' + f2(hekH/10) + ' m hoog, staal (onbrandbaar). Eis: ≥ 1,8 m, onbrandbaar.', b: R2(0, XH, ZW - 3, ZW, hekH + 4)});
     T.push({c: 'M63 · twee tegenover elkaar gelegen toegangen', s: 'ok', r: 'Vluchtdeuren in beide korte zijden (2 × 2)' + (deurZ.length ? ' en in beide lange zijden (' + 2*deurZ.length + ').' : '.'), b: R2(deurX - 8, deurX + 8, -4, 4, 26)});
     T.push({c: 'M56 · bluswatervoorziening', s: 'ok', r: 'Vervalt als de UL 9540A-test (unit level, geen overslag) door de brandweer wordt geaccepteerd (M55). Anders: aansluiting ≥ 1 000 l/min, Storz.', w: 'Per project met de brandweer afstemmen.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 36) : null});
-    T.push({c: 'Vluchtruimte · PCS ↔ LS-deuren CS EOS', s: P.gPcsCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(P.gPcsCs) + ' m. Eis: APS 2,0 m / Alfen 1,85 m.', b: R2(X(yCS1), X(yCS2), Z(r.pcs.x2), Z(r.cs.x1), 30), m: [X((yCS1 + yCS2)/2), Z(r.pcs.x2), X((yCS1 + yCS2)/2), Z(r.cs.x1), f2(P.gPcsCs) + ' m']});
-    { const csA = rows.filter(q => !q.flip), csB = rows.filter(q => q.flip);
-      const eindA = W - Math.max(...csA.map(q => q.cs.x2)), eindB = csB.length ? Math.min(...csB.map(q => flip(q, q.cs).x1)) : null;   // gespiegelde rij B: MS-deuren wijzen naar het begin
-      const kolGap = P.N > 2 ? pitch - kolom : null, minE = Math.min(eindA, eindB === null ? 1e9 : eindB, kolGap === null ? 1e9 : kolGap);
-      T.push({c: 'Vluchtruimte · MS-deuren CS EOS', s: minE >= 1.85 - 1e-6 ? 'ok' : 'nok', r: 'Laatste CS EOS → hek ' + f2(eindA) + ' m' + (eindB !== null ? ', gespiegelde rij → hek ' + f2(eindB) + ' m' : '') + (kolGap !== null ? ', tussen MS-deuren CS en datadeur volgende PCS ' + f2(kolGap) + ' m' : '') + '. Eis: Alfen 1,85 m (APS 2,0 m bij de PCS).', b: R2(X(yCS1), X(yCS2), Z(rL.cs.x2), ZW, 30)}); }
+    T.push({c: 'Vluchtruimte · PCS ↔ LS-deuren CS EOS', s: P.gPcsCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Aanwezig ' + f2(P.gPcsCs) + ' m. Eis: APS 2,0 m / Alfen 1,85 m.', b: R2(X(yP2), X(yC1), Z(r.cs.x1), Z(r.cs.x2), 30), m: [X(yP2), Z(r.xk), X(yC1), Z(r.xk), f2(P.gPcsCs) + ' m']});
+    { const zij = P.N > 1 ? Math.min(...rows.slice(1).map((q, k) => q.cs.x1 - rows[k].cs.x2)) : 9, eind = HT - yC2, minE = Math.min(eind, zij >= CS_ZIJ - 1e-6 ? 9 : 0);
+      T.push({c: 'Vluchtruimte · CS EOS (MS-deuren en zijkanten)', s: eind >= 1.85 - 1e-6 && zij >= CS_ZIJ - 1e-6 ? 'ok' : 'nok', r: 'MS-deuren → hek ' + f2(eind) + ' m (eis 1,85 m); tussen de zijkanten van de CS\'en min. ' + f2(zij) + ' m (eis 1,10 m).', b: R2(X(yC1), XH, Z(r.cs.x1), Z(rL.cs.x2), 30)}); }
+    { const gang = P.N > 1 ? Math.min(...rows.slice(1).map((q, k) => q.pcs.x1 - rows[k].pcs.x2)) : 9;
+      T.push({c: 'Vluchtruimte · PCS (deuren lange zijden, datadeur)', s: gang >= 2.0 - 1e-6 && P.gBcCs >= 2.0 - 1e-6 ? 'ok' : 'nok', r: 'Gangpad tussen de PCS\'en min. ' + f2(gang) + ' m (deuren aan beide kanten delen het gangpad); datadeur → containerkop ' + f2(P.gBcCs) + ' m. Eis: APS 2,0 m.', w: 'Gedeeld gangpad tussen twee PCS\'en: deuren niet gelijktijdig open. Bevestigen bij WSTECH.', b: R2(X(yP1), X(yP2), Z(r.pcs.x1), Z(rL.pcs.x2), 30)}); }
     T.push({c: 'Explosieontlasting (NFPA 68)', s: 'ok', r: 'TÜV Rheinland CN267M2L 001 (NFPA 68:2023, CFD): 4 dakpanelen 750 × 840 mm, Pstat 0,1 bar. Max. druk in de container 0,269 bar-g ≤ 0,333 bar-g (2/3 van 0,50 bar-g omhullingssterkte). Drukontlasting naar boven; buiten de container < 0,05 bar-g boven het dak.', w: 'Omhullingssterkte (0,50 bar-g) komt uit de eigen berekening van REPT; locatiespecifieke situatie is niet beoordeeld.', b: bBC.length ? R2(bBC[0].min.x, bBC[0].max.x, bBC[0].min.z, bBC[0].max.z, 40) : null});
     return T;
   }
