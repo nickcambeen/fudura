@@ -106,7 +106,7 @@
   ol.wijz { margin:6px 0 0; padding-left:22px; display:grid; gap:6px } ol.wijz li b { color:var(--fg) } .stap-n { font-size:13px; color:var(--muted) }
   details.blok { border:1px solid var(--lijn); border-radius:8px; padding:6px 12px; margin:6px 0; background:var(--kaart) } details summary { cursor:pointer } details.blok[open] summary { margin-bottom:6px }
   #wijz tr.actief td { background:var(--zacht); } #wijz tr.actief td:first-child { box-shadow:inset 3px 0 0 var(--blauw); }
-  .alleenprint { display:none } #wijz .uitleg { display:none } #wijz tr:hover .uitleg { display:block }
+  .alleenprint { display:none }
 </style>
 <script src="/tools/conformiteit/loadflow.js"></script>
 </head>
@@ -306,7 +306,7 @@ function renderStappen(){
   const kort = x => x.t.replace(/ \(Fudura-standaard\)/, '');
   $('wijz').innerHTML = '<h3 style="margin-top:0">Om het groen te krijgen</h3>' +
     '<div class="tabelwrap"><table><tr><th>#</th><th>Wijziging</th><th>Cases OK</th><th></th></tr>' +
-    st.S.map((x, k) => '<tr' + (k === STAP ? ' class="actief"' : '') + '><td>' + k + '</td><td><b>' + kort(x) + '</b><div class="klein uitleg">' + x.u + '</div></td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td><td style="text-align:right">' + (k === STAP ? '<span class="klein">getoond</span>' : '<button class="knop' + (k > STAP ? ' vol' : '') + '" onclick="toepassen(' + k + ')">' + (k === 0 ? 'Terug naar standaard' : k > STAP ? 'Toepassen' : 'Terug naar deze stap') + '</button>') + '</td></tr>').join('') +
+    st.S.map((x, k) => '<tr' + (k === STAP ? ' class="actief"' : '') + '><td>' + k + '</td><td><b>' + kort(x) + '</b>' + (x.u ? '<details><summary class="klein">toelichting</summary><div class="klein">' + x.u + '</div></details>' : '') + '</td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td><td style="text-align:right">' + (k === STAP ? '<span class="klein">getoond</span>' : '<button class="knop' + (k > STAP ? ' vol' : '') + '" onclick="toepassen(' + k + ')">' + (k === 0 ? 'Terug naar standaard' : k > STAP ? 'Toepassen' : 'Terug naar deze stap') + '</button>') + '</td></tr>').join('') +
     '</table></div>' + (st.alt ? '<p class="klein" style="margin:6px 0 0">Alternatief: 4e systeem → ≈ ' + nl(st.alt) + ' MW.</p>' : '');
   const N = $('iN').value;
   return { st, P, ok:eind.ok, N };
