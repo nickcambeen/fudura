@@ -68,7 +68,7 @@
     <div class="info" id="modInfo"></div>
   </details>
   <details open><summary>Bekijken</summary>
-    <div class="knoprij"><button id="bOverzicht">overzicht</button><button id="bFront">vooraanzicht</button><button id="bOpen">kappen eraf</button><button id="bNet">netwerk / 24 V</button><button id="bVoed">230 V / voeding</button><button id="bOnder">kabelinvoer</button><button id="b2D" style="border-color:#1b4f8a;color:#1b4f8a;font-weight:600">2D-tekening</button></div>
+    <div class="knoprij"><button id="bOverzicht">overzicht</button><button id="bFront">vooraanzicht</button><button id="bOpen">kappen eraf</button><button id="bNet">netwerk / 24 V</button><button id="bVoed">230 V / voeding</button><button id="bOnder">kabelinvoer</button><button id="b2D" hidden>2D-tekening</button></div>
   </details>
   <details open><summary>Kleuren bedrading</summary>
     <div class="info" style="line-height:1.9">
@@ -1129,7 +1129,7 @@ async function emsTekening(){
   knop.disabled = false; knop.textContent = '2D-tekening';
 }
 $t('b2D').addEventListener('click', emsTekening);
-if(new URLSearchParams(location.search).has('tekening')) setTimeout(emsTekening, 3500);          // vanaf de AIO-pagina: meteen de tekening tonen
+if(false && new URLSearchParams(location.search).has('tekening')) setTimeout(emsTekening, 3500);   // tijdelijk uit          // vanaf de AIO-pagina: meteen de tekening tonen
 
 // ============ MOBIEL: aanraakbediening + pijltjes om te lopen ============
 // 1 vinger: draaien (of rondkijken in loopmodus) · 2 vingers: knijpen = zoomen (lopen = vooruit/achteruit), slepen = schuiven
