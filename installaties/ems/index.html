@@ -1129,6 +1129,7 @@ async function emsTekening(){
   knop.disabled = false; knop.textContent = '2D-tekening';
 }
 $t('b2D').addEventListener('click', emsTekening);
+if(new URLSearchParams(location.search).has('tekening')) setTimeout(emsTekening, 3500);          // vanaf de AIO-pagina: meteen de tekening tonen
 
 // ============ MOBIEL: aanraakbediening + pijltjes om te lopen ============
 // 1 vinger: draaien (of rondkijken in loopmodus) · 2 vingers: knijpen = zoomen (lopen = vooruit/achteruit), slepen = schuiven
