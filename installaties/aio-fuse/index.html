@@ -2587,40 +2587,7 @@ const TEKEN2D = (() => {
       tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], SPT);
       tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], KBT);
       tabel('Boorgaten in kasten (plint, kap) – niet op de plattegrond', [['aantal', 0], ['component', 550], ['omschrijving', 2500]], Object.entries(OB).sort().map(([t, n]) => { const [c, o] = t.split('\u0001'); return [n + ' x', c, o]; }));
-      // ---- aansluitschema (principe) onder de tabellen: vermogen zwart, data paars gestreept, PE groen ----
-      { y -= 250; const x0 = tx, L2 = (a, b, c, d, st) => L('SCHEMA', a, b, c, d, st), LD = (a, b, c, d) => L('DATA', a, b, c, d, 'streep'), LP = (a, b, c, d) => L('PEL', a, b, c, d, 'stip');
-        const BX = (laag, xa, yb, w, h, kop, regels) => { R(laag, xa, yb, xa + w, yb + h); T(laag, xa + 80, yb + h - 150, kop, 95, 0, 'links'); (regels || []).forEach((r, k) => T(laag, xa + 80, yb + h - 300 - k*135, r, 75, 0, 'links')); };
-        T('SCHEMA', x0, y, 'Aansluitschema (principe)', 115, 0, 'links'); y -= 250;
-        const n = N_AIO, rij = 520, top = y, hA = 380, xA = x0 + 6200, wA = 2600;                    // AIO-kolom rechts, één rij per AIO
-        const yA = k => top - 200 - k*rij;                                                            // onderkant van AIO-box k
-        const bot = yA(n - 1) - 700;                                                                  // onderkant van het schema (EMS eronder)
-        // HVK
-        const xH = x0, wH = 1500, yH = yA(n - 1), hH = yA(0) + hA - yH;
-        BX('SCHEMA', xH, yH, wH, hH, 'HVK (klant)', NO_JB ? ['per AIO een groep', 'gG n.t.b.'] : ['voeding FUSE kast', 'n.t.b. (kabelberekening)']);
-        // FUSE kast
-        const xF = x0 + 2500, wF = 2700;
-        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3: inkomend', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
-          const yM = yH + hH/2; L2(xH + wH, yM, xF, yM); T('SCHEMA', (xH + wH + xF)/2, yM + 60, 'voeding n.t.b.', 70); }
-        // AIO's
-        const xS = NO_JB ? xH + wH : xF + wF;
-        for(let k = 0; k < n; k++){ const yb = yA(k), ym = yb + hA/2;
-          BX('SCHEMA', xA, yb, wA, hA, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), ['QF0 Nader NDM3-250 4P 250 A']);
-          L2(xS, ym, xA, ym); T('SCHEMA', (xS + xA)/2, ym + 50, NO_JB ? AIOKAB.kort : 'SL2-' + (k + 1) + ' → 4 x 1x95 SS kl. 5', 65); }
-        // EMS-kast
-        const yE = bot, hE = 450, xE = xF;
-        BX('SCHEMA', xE, yE, wF, hE, 'EMS-kast (Pegeo KVSP1-413)', ['-HS OT16 · -F1 DS201 B10 30 mA · -P1 patchpaneel']);
-        { const xv = NO_JB ? xH + wH/2 : xF + wF*0.25; L2(xv, NO_JB ? yH : yH, xv, yE + hE); T('SCHEMA', xv + 60, (yH + yE + hE)/2, NO_JB ? '230 V YMvK 3G2,5' : '-F1 → YMvK 3G2,5 (230 V)', 65, 0, 'links'); }
-        // data: HVK → EMS (WAN), EMS → AIO #1 (COM4), AIO's daisy chain
-        const xd = xH + wH*0.7; LD(xd, yH, xd, yE + hE*0.3); LD(xd, yE + hE*0.3, xE, yE + hE*0.3); T('DATA', xd + 60, yE + hE*0.3 + 50, 'CAT 6A S/FTP (WAN)', 60, 0, 'links');
-        const xq = xA - 250; LD(xE + wF, yE + hE*0.6, xq, yE + hE*0.6); LD(xq, yE + hE*0.6, xq, yA(0) + 60); LD(xq, yA(0) + 60, xA, yA(0) + 60); T('DATA', xE + wF + 80, yE + hE*0.6 + 50, 'CAT 6A → AIO #1 COM4', 60, 0, 'links');
-        for(let k = 0; k < n - 1; k++){ const xc = xA + wA - 200; LD(xc, yA(k), xc, yA(k + 1) + hA); }
-        T('DATA', xA + wA + 80, yA(n - 1) + hA, 'daisy chain', 60, 0, 'links');
-        // PE: AIO's onderling, #1 → PE-rail FUSE (of HVK)
-        for(let k = 0; k < n - 1; k++){ const xp = xA + 200; LP(xp, yA(k), xp, yA(k + 1) + hA); }
-        { const yp = yA(0) + 30; LP(xA, yp, (NO_JB ? xH + wH : xF + wF), yp); T('PEL', xA - 120, yp - 160, 'PE / vereffening ' + (NO_JB ? '→ HVK' : '→ PE-rail FUSE'), 60, 0, 'eind'); }
-        // legenda
-        const yl = bot - 300; L2(x0, yl, x0 + 500, yl); T('SCHEMA', x0 + 600, yl - 30, 'vermogen', 65, 0, 'links'); LD(x0 + 1700, yl, x0 + 2200, yl); T('DATA', x0 + 2300, yl - 30, 'data CAT 6A', 65, 0, 'links'); LP(x0 + 3600, yl, x0 + 4100, yl); T('PEL', x0 + 4200, yl - 30, 'PE / vereffening', 65, 0, 'links');
-        y = yl - 300; } }
+      }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) - 60, Y(PL/2) - 130, '0,0', 55, 0, 'eind');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
@@ -2660,6 +2627,43 @@ const TEKEN2D = (() => {
     T('TEKST', tx, ty, (NO_JB ? 'AIO-opstelling (zonder FUSE-kast)' : 'AIO + FUSE kast') + ' - ' + N_AIO + ' x DELTerra C 125 kW - bovenaanzicht - maten in mm', 150, 0, 'links');
     T('TEKST', tx, ty - 230, (NO_JB ? 'zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit HVK' : 'FUSE kast, voeding n.t.b. (kabelberekening per project)') + ' - Fudura ' + new Date().toLocaleDateString('nl-NL'), 90, 0, 'links');
     return E; }
+  // ---------- blad 2: aansluitschema (principe) ----------
+  function schema(){
+    const E = [], L = (laag, x1, y1, x2, y2, stijl) => E.push({t: 'L', laag, x1, y1, x2, y2, stijl}), T = (laag, x, y, txt, h, rot, kleur) => E.push({t: 'T', laag, x, y, txt, h: h || 90, rot: rot || 0, kleur});
+    const R = (laag, xa, ya, xb, yb, stijl) => { L(laag, xa, ya, xb, ya, stijl); L(laag, xb, ya, xb, yb, stijl); L(laag, xb, yb, xa, yb, stijl); L(laag, xa, yb, xa, ya, stijl); };
+    let y = 0; const x0 = 0, L2 = (a, b, c, d, st) => L('SCHEMA', a, b, c, d, st), LD = (a, b, c, d) => L('DATA', a, b, c, d, 'streep'), LP = (a, b, c, d) => L('PEL', a, b, c, d, 'stip');
+        const BX = (laag, xa, yb, w, h, kop, regels) => { R(laag, xa, yb, xa + w, yb + h); T(laag, xa + 80, yb + h - 150, kop, 95, 0, 'links'); (regels || []).forEach((r, k) => T(laag, xa + 80, yb + h - 300 - k*135, r, 75, 0, 'links')); };
+        const n = N_AIO, rij = 520, top = y, hA = 380, xA = x0 + 6200, wA = 2600;                    // AIO-kolom rechts, één rij per AIO
+        const yA = k => top - 200 - k*rij;                                                            // onderkant van AIO-box k
+        const bot = yA(n - 1) - 700;                                                                  // onderkant van het schema (EMS eronder)
+        // HVK
+        const xH = x0, wH = 1500, yH = yA(n - 1), hH = yA(0) + hA - yH;
+        BX('SCHEMA', xH, yH, wH, hH, 'HVK (klant)', NO_JB ? ['per AIO een groep', 'gG n.t.b.'] : ['voeding FUSE kast', 'n.t.b. (kabelberekening)']);
+        // FUSE kast
+        const xF = x0 + 2500, wF = 2700;
+        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3: inkomend', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
+          const yM = yH + hH/2; L2(xH + wH, yM, xF, yM); T('SCHEMA', (xH + wH + xF)/2, yM + 60, 'voeding n.t.b.', 70); }
+        // AIO's
+        const xS = NO_JB ? xH + wH : xF + wF;
+        for(let k = 0; k < n; k++){ const yb = yA(k), ym = yb + hA/2;
+          BX('SCHEMA', xA, yb, wA, hA, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), ['QF0 Nader NDM3-250 4P 250 A']);
+          L2(xS, ym, xA, ym); T('SCHEMA', (xS + xA)/2, ym + 50, NO_JB ? AIOKAB.kort : 'SL2-' + (k + 1) + ' → 4 x 1x95 SS kl. 5', 65); }
+        // EMS-kast
+        const yE = bot, hE = 450, xE = xF;
+        BX('SCHEMA', xE, yE, wF, hE, 'EMS-kast (Pegeo KVSP1-413)', ['-HS OT16 · -F1 DS201 B10 30 mA · -P1 patchpaneel']);
+        { const xv = NO_JB ? xH + wH/2 : xF + wF*0.25; L2(xv, NO_JB ? yH : yH, xv, yE + hE); T('SCHEMA', xv + 60, (yH + yE + hE)/2, NO_JB ? '230 V YMvK 3G2,5' : '-F1 → YMvK 3G2,5 (230 V)', 65, 0, 'links'); }
+        // data: HVK → EMS (WAN), EMS → AIO #1 (COM4), AIO's daisy chain
+        const xd = xH + wH*0.7; LD(xd, yH, xd, yE + hE*0.3); LD(xd, yE + hE*0.3, xE, yE + hE*0.3); T('DATA', xd + 60, yE + hE*0.3 + 50, 'CAT 6A S/FTP (WAN)', 60, 0, 'links');
+        const xq = xA - 250; LD(xE + wF, yE + hE*0.6, xq, yE + hE*0.6); LD(xq, yE + hE*0.6, xq, yA(0) + 60); LD(xq, yA(0) + 60, xA, yA(0) + 60); T('DATA', xE + wF + 80, yE + hE*0.6 + 50, 'CAT 6A → AIO #1 COM4', 60, 0, 'links');
+        for(let k = 0; k < n - 1; k++){ const xc = xA + wA - 200; LD(xc, yA(k), xc, yA(k + 1) + hA); }
+        T('DATA', xA + wA + 80, yA(n - 1) + hA, 'daisy chain', 60, 0, 'links');
+        // PE: AIO's onderling, #1 → PE-rail FUSE (of HVK)
+        for(let k = 0; k < n - 1; k++){ const xp = xA + 200; LP(xp, yA(k), xp, yA(k + 1) + hA); }
+        { const yp = yA(0) + 30; LP(xA, yp, (NO_JB ? xH + wH : xF + wF), yp); T('PEL', xA - 120, yp - 160, 'PE / vereffening ' + (NO_JB ? '→ HVK' : '→ PE-rail FUSE'), 60, 0, 'eind'); }
+        // legenda
+        const yl = bot - 300; L2(x0, yl, x0 + 500, yl); T('SCHEMA', x0 + 600, yl - 30, 'vermogen', 65, 0, 'links'); LD(x0 + 1700, yl, x0 + 2200, yl); T('DATA', x0 + 2300, yl - 30, 'data CAT 6A', 65, 0, 'links'); LP(x0 + 3600, yl, x0 + 4100, yl); T('PEL', x0 + 4200, yl - 30, 'PE / vereffening', 65, 0, 'links');
+
+    return E; }
   const KLR = {SCHEMA: '#17212a', DATA: '#7a3fbf', PEL: '#2f9e44', DEUR: '#e06a1a', HEKWERK: '#3c4650', VLUCHTDEUR: '#169b48', ZONE: '#d4202a', STELCON: '#8a8f93', AIO: '#1b4f8a', FUSE: '#7a4a22', EMS: '#6b3fa0', SPARING: '#111', KABELSLEUF: '#9a7b4f', MAAT: '#1a4f9c', TEKST: '#17212a'};
   const ACI = {SCHEMA: 7, DATA: 6, PEL: 3, DEUR: 30, HEKWERK: 8, VLUCHTDEUR: 3, ZONE: 1, STELCON: 9, AIO: 5, FUSE: 30, EMS: 6, SPARING: 7, KABELSLEUF: 40, MAAT: 150, TEKST: 7};
   function svg(E){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; E.forEach(e => { const tw = e.t === 'T' && !e.rot ? String(e.txt).length*e.h*0.55 : 0, pts = e.t === 'L' ? [[e.x1, e.y1], [e.x2, e.y2]] : e.kleur === 'links' ? [[e.x, e.y], [e.x + tw, e.y]] : [[e.x - tw/2, e.y], [e.x + tw/2, e.y]]; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); });
@@ -2680,17 +2684,24 @@ const TEKEN2D = (() => {
     w(0, 'ENDSEC', 0, 'EOF'); return out.join('\r\n'); }
   const bestand = (inhoud, naam, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([inhoud], {type})); a.download = naam; document.body.appendChild(a); a.click(); a.remove(); };
   const naam = () => (NO_JB ? 'AIO_' : 'AIO-FUSE_') + N_AIO + 'xAIO_2D';
-  function open(){ const E = verzamel(), s = FudKader.wrap(svg(E.filter(e => e.laag !== 'TEKST')), {
+  function open(blad){ blad = blad || 1; const E = verzamel(), E2 = schema(), meta = {
       kop: (NO_JB ? 'AIO-opstelling (zonder FUSE kast)' : 'AIO + FUSE kast') + ' – ' + N_AIO + ' × Delta DELTerra C 125 kW', sub: 'Bovenaanzicht met sparingen, kernboringen, deuren en vluchtruimte – maten in mm',
       opdrachtgever: 'Fudura (standaard)', locatie: 'n.v.t. – per project inpassen', onderdeelLabel: 'Opstelling', station: N_AIO + ' × DELTerra C 125 kW / 261 kWh' + (NO_JB ? '' : ' · FUSE kast O&K OFK252082'),
       tekening: 'Opstelling AIO – bovenaanzicht', status: 'Concept', mmPerEenheid: 1,
       voet: [NO_JB ? 'Zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit de HVK.' : 'Voeding FUSE kast: n.t.b., per project uit de kabelberekening. Sparingen en kernboringen: hart t.o.v. 0,0 = hoek stelconrij.',
-        'Bron: Delta DELTerra C User Manual V1.6, O&K STEP FUSE kast, Fudura ontwerprichtlijnen. Maten in mm.']});
+        'Bron: Delta DELTerra C User Manual V1.6, O&K STEP FUSE kast, Fudura ontwerprichtlijnen. Maten in mm.'], blad: '1 van 2'};
+    const s1 = FudKader.wrap(svg(E.filter(e => e.laag !== 'TEKST')), meta);
+    const s2 = FudKader.wrap(svg(E2), Object.assign({}, meta, {sub: 'Aansluitschema (principe): vermogen, 230 V, data en PE-vereffening', tekening: 'Aansluitschema AIO + FUSE kast + EMS-kast', mmPerEenheid: 0, blad: '2 van 2',
+      voet: ['Principeschema, geen bedradingsschema. Voeding FUSE kast en groepen HVK: n.t.b., per project uit de kabelberekening.', 'Bron: Delta DELTerra C User Manual V1.6, O&K FUSE kast, EMS-kast Pegeo KVSP1-413 (zie EMS-pagina).']}));
+    const s = blad === 2 ? s2 : s1, Ecur = blad === 2 ? E2 : E;
     let d = document.getElementById('t2d');
     if(!d){ d = document.createElement('div'); d.id = 't2d'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:8px';
       d.innerHTML = '<div style="background:#fff;border-radius:10px;width:100%;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e3e6e8;font:13px system-ui,Arial"><b style="margin-right:auto">2D-tekening · bovenaanzicht · maten in mm <span style="font-weight:400;color:#5d6b73">· scroll = zoomen, slepen = schuiven, dubbelklik = passend</span></b><button id="t2dIn">+</button><button id="t2dUit">−</button><button id="t2dFit">Passend</button><button id="t2dDxf">Download DXF</button><button id="t2dSvg">Download SVG</button><button id="t2dPdf">Afdrukken / PDF</button><button id="t2dX">Sluiten</button></div><div id="t2dBody" style="overflow:auto;padding:8px;flex:1"></div></div>';
       document.body.appendChild(d); d.addEventListener('click', e => { if(e.target === d) d.style.display = 'none'; }); ['keydown', 'keyup'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
-      d.querySelector('#t2dX').onclick = () => d.style.display = 'none'; }
+      d.querySelector('#t2dX').onclick = () => d.style.display = 'none';
+      d.querySelector('#t2dIn').insertAdjacentHTML('beforebegin', '<button id="t2dB1">Blad 1 · opstelling</button><button id="t2dB2">Blad 2 · aansluitschema</button>'); }
+    d.querySelector('#t2dB1').onclick = () => open(1); d.querySelector('#t2dB2').onclick = () => open(2);
+    d.querySelector('#t2dB1').style.fontWeight = blad === 1 ? '700' : ''; d.querySelector('#t2dB2').style.fontWeight = blad === 2 ? '700' : '';
     d.querySelector('#t2dBody').innerHTML = s; const sv = d.querySelector('#t2dBody svg'); sv.style.width = '100%'; sv.style.height = '100%'; sv.style.display = 'block'; sv.style.cursor = 'grab';
     { const b = d.querySelector('#t2dBody'); b.style.flex = '1'; b.style.minHeight = '0'; b.style.overflow = 'hidden'; b.style.padding = '0';
       const vb0 = sv.getAttribute('viewBox').split(' ').map(Number); let vb = vb0.slice();
@@ -2704,11 +2715,11 @@ const TEKEN2D = (() => {
       sv.addEventListener('pointerup', () => { sl = null; sv.style.cursor = 'grab'; });
       sv.addEventListener('dblclick', () => { vb = vb0.slice(); zet(); });
       d.querySelector('#t2dIn').onclick = () => zoom(1/1.4); d.querySelector('#t2dUit').onclick = () => zoom(1.4); d.querySelector('#t2dFit').onclick = () => { vb = vb0.slice(); zet(); }; }
-    d.querySelector('#t2dDxf').onclick = () => bestand(dxf(E), naam() + '.dxf', 'application/dxf');
-    d.querySelector('#t2dSvg').onclick = () => bestand(s, naam() + '.svg', 'image/svg+xml');
-    d.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam() + '</title><style>@page{size:A3 landscape;margin:0}html,body{margin:0}svg{width:420mm;height:297mm;display:block}</style>' + s + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
+    d.querySelector('#t2dDxf').onclick = () => bestand(dxf(Ecur), naam() + (blad === 2 ? '_aansluitschema' : '') + '.dxf', 'application/dxf');
+    d.querySelector('#t2dSvg').onclick = () => bestand(s, naam() + (blad === 2 ? '_aansluitschema' : '') + '.svg', 'image/svg+xml');
+    d.querySelector('#t2dPdf').onclick = () => { const w = window.open('', '_blank'); if(!w) return; w.document.write('<!doctype html><title>' + naam() + '</title><style>@page{size:A3 landscape;margin:0}html,body{margin:0}svg{width:420mm;height:297mm;display:block;page-break-after:always}</style>' + s1 + s2 + '<script>setTimeout(()=>print(),300)<\/script>'); w.document.close(); };
     d.style.display = 'flex'; }
-  return {open, verzamel, svg, dxf};
+  return {open, verzamel, schema, svg, dxf};
 })();
 document.getElementById('b2D').addEventListener('click', () => TEKEN2D.open());
 // ---------- kabelberekening per configuratie (uitgangspunten · resultaten · disclaimer) ----------
