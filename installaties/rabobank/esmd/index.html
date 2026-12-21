@@ -144,7 +144,7 @@
   <details class="blok"><summary class="klein">Invoer aanpassen</summary><div class="fl">
     <label>Contractspanning Uc<select id="iUc"><option value="10.5" selected>10,5 kV (standaard netbeheerder)</option><option value="10">10 kV</option></select></label>
     <label>Spanningsvenster PCS<select id="iV"><option value="90">90–110 % (datasheet)</option><option value="85">85–115 % (te bevestigen)</option></select></label>
-    <label>Aftakstand CS-trafo<select id="iTap"><option value="-2">−2 · 10,25 kV</option><option value="-1">−1 · 10,50 kV</option><option value="0">0 · 10,75 kV</option><option value="1">+1 · 11,00 kV</option><option value="2">+2 · 11,25 kV</option></select></label>
+    <label>Aftakstand CS-trafo<select id="iTap"><option value="-2">−2 · 10,25 kV</option><option value="-1">−1 · 10,50 kV</option><option value="0" selected>0 · 10,75 kV</option><option value="1">+1 · 11,00 kV</option><option value="2">+2 · 11,25 kV</option></select></label>
     <label>Aantal systemen<select id="iN"><option value="3">3 (7,5 MVA)</option><option value="4">4 (10 MVA)</option></select></label>
     <label>Pmax begrensd [MW]<input id="iP" inputmode="decimal" placeholder="niet begrensd" style="width:120px"></label>
     <label>MS-kabel MS-inst. → trafo [m]<input id="iMs" inputmode="decimal" value="100" style="width:90px"></label>
@@ -259,21 +259,21 @@ function maxPlim(I){                                   // grootste begrenzing wa
   return Math.floor(lo*100)/100;
 }
 const fout = b => b.cases.filter(c => !c.ok).map(c => c.n + (c.f.length ? ' (' + c.f.join(', ') + ')' : '')).join(', ');
-// stappenplan naar 'haalbaar', vanaf de Fudura-standaard (datasheet-venster, stand −2, niet begrensd)
+// stappenplan naar 'haalbaar', vanaf de Fudura-standaard (datasheet-venster, stand 0, niet begrensd)
 function stappen(){
   const vast = { iUc:UC0, iN:$('iN').value, iMs:$('iMs').value, iLs:$('iLs').value };
   const R = o => LF.bereken(invoer({ ...vast, iP:'', ...o }));
-  const S = [], b0 = R({ iV:'90', iTap:'-2' });
-  S.push({ t:'Uitgangssituatie (Fudura-standaard)', u:'PCS-venster 90–110 % (datasheet WSTECH), aftakking −2 (10,25 kV), Pmax niet begrensd: ' + nl(b0.PmaxNat) + ' MW.', b:b0 , c:{ ...vast, iV:'90', iTap:'-2', iP:'' } });
-  let cfg = { iV:'90', iTap:'-2' };
+  const S = [], b0 = R({ iV:'90', iTap:'0' });
+  S.push({ t:'Uitgangssituatie (Fudura-standaard)', u:'PCS-venster 90–110 % (datasheet WSTECH), aftakking 0 (10,75 kV), Pmax niet begrensd: ' + nl(b0.PmaxNat) + ' MW.', b:b0 , c:{ ...vast, iV:'90', iTap:'0', iP:'' } });
+  let cfg = { iV:'90', iTap:'0' };
   if(!b0.ok){
-    const b1 = R({ iV:'85', iTap:'-2' });
+    const b1 = R({ iV:'85', iTap:'0' });
     if(b1.nOk > b0.nOk){ cfg.iV = '85'; S.push({ t:'Spanningsvenster PCS 85–115 % (587–793 V)', u:'WSTECH laten bevestigen en instellen; de datasheet noemt ±10 %. Omvormers op de NBNL-lijst zijn getoetst op 0,85 pu gedurende 20 min (Netcode art. 3.15 lid 9). Beveiliging U< / U> erop afstemmen.', b:b1, regel:1 , c:{ ...vast, ...cfg } }); }
     const huidig = R(cfg);
     const spanning = c => c.f.some(f => f === 'U laag' || f === 'U hoog');
     if(huidig.cases.some(c => !c.ok && spanning(c))){
       let best = null;
-      for(const t of ['-1', '0', '1', '2']){ const b = R({ ...cfg, iTap:t }); const nU = b.cases.filter(c => !c.ok && spanning(c)).length;
+      for(const t of ['-2', '-1', '1', '2']){ const b = R({ ...cfg, iTap:t }); const nU = b.cases.filter(c => !c.ok && spanning(c)).length;
         if(!best || nU < best.nU || (nU === best.nU && b.nOk > best.b.nOk)) best = { t, b, nU }; }
       if(best && best.nU < huidig.cases.filter(c => !c.ok && spanning(c)).length){
         cfg.iTap = best.t;
