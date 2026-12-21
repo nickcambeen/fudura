@@ -2533,7 +2533,8 @@ const TEKEN2D = (() => {
     const maat = (r, a, b, pos, txt) => { const v = Math.abs(b - a); if(v < 1) return; const t = txt || String(Math.round(v)), k = 60;
       if(r === 'h'){ L('MAAT', a, pos, b, pos); for(const q of [a, b]){ L('MAAT', q, pos - 120, q, pos + 120); L('MAAT', q - k, pos - k, q + k, pos + k); } T('MAAT', (a + b)/2, pos + 40, t, 80); }
       else { L('MAAT', pos, a, pos, b); for(const q of [a, b]){ L('MAAT', pos - 120, q, pos + 120, q); L('MAAT', pos - k, q - k, pos + k, q + k); } T('MAAT', pos - 40, (a + b)/2, t, 80, 90); } };
-    const keten = (r, pts, pos) => { const s = [...new Set(pts.map(q => Math.round(q*10)/10))].sort((p, q) => p - q); for(let i = 0; i < s.length - 1; i++) maat(r, s[i], s[i + 1], pos); };
+    // posities eerst op hele mm afronden, dan pas verschillen nemen: zo telt elke keten exact op tot het totaal
+    const keten = (r, pts, pos) => { const s = [...new Set(pts.map(q => Math.round(q)))].sort((p, q) => p - q); for(let i = 0; i < s.length - 1; i++) maat(r, s[i], s[i + 1], pos); };
     // stelconplaten
     PLATEN.forEach((g, k) => { const w = PLW[k]; RW('STELCON', g.position.x - w/2, -PL/2, g.position.x + w/2, PL/2); T('STELCON', X(g.position.x), Y(-PL/2) - 160, 'stelcon ' + mm(w) + ' x ' + mm(PL), 70); });
     // AIO's (metal base 1020 x 1420) met kast 1000 x 1420
