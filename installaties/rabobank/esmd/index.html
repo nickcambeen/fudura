@@ -314,6 +314,12 @@ function renderStappen(){
   return { st, P, ok:eind.ok, N };
 }
 function renderAlles(){
+  const open = [...document.querySelectorAll('#lfRes details, #wijz details')].map(d => d.open);
+  const zone = () => [...document.querySelectorAll('#lfRes details, #wijz details')];
+  renderAlles0();
+  const nu = zone(); if(nu.length === open.length) nu.forEach((d, i) => { if(open[i]) d.open = true; });
+}
+function renderAlles0(){
   const I = invoer(); let S;
   try { S = LF.suggesties(I); } catch(e){ $('lfRes').innerHTML = '<div class="let"><b>Kan niet rekenen</b>: ' + esc(e.message || e) + '</div>'; return; }
   const b = S.basis, f2 = LF.f2, iv = b.net.inv, f3 = x => (Math.round(x*1000)/1000).toFixed(3).replace('.', ',');
