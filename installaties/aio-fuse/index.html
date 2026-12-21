@@ -2521,6 +2521,7 @@ $t('tFP').addEventListener('change', e => zetFP(e.target.checked));
 function resetView(){ const u = new URL(location.href), q = new URLSearchParams(); ['n', 'jb', 'jbx'].forEach(k => { if(u.searchParams.get(k) !== null) q.set(k, u.searchParams.get(k)); }); u.search = q.toString(); location.replace(u.toString()); }
 document.getElementById('pReset').addEventListener('click', resetView);
 // ---------- 2D-tekening (bovenaanzicht) met alle maten: weergave als SVG + download DXF / SVG / afdrukken (PDF) ----------
+const SCHEMA_AAN = false;                                                          // aansluitschema op de 2D-tekening: tijdelijk uit (Nick 21-12), later verder
 const TEKEN2D = (() => {
   // wereld (1 = 100 mm) → tekening (mm): oorsprong = hek linksvoor, X naar rechts, Y naar achteren (voorkant onderaan)
   const X = x => Math.round((x - ZN.hx0)*1000)/10, Y = z => Math.round((ZN.hz1 - z)*1000)/10, mm = d => Math.round(Math.abs(d)*100);
@@ -2587,7 +2588,7 @@ const TEKEN2D = (() => {
       tabel('Boorgaten in kasten (plint, kap) – niet op de plattegrond', [['aantal', 0], ['component', 550], ['omschrijving', 2500]], Object.entries(OB).sort().map(([t, n]) => { const [c, o] = t.split('\u0001'); return [n + ' x', c, o]; }));
       // ---- aansluitschema als vooraanzicht (principe, niet op schaal): HVK · FUSE kast met Jean Müller-stroken · AIO #1..#n · EMS-kast
       //      vaste banen zodat niets door elkaar loopt: in de skid (boven → onder) AIO #1..#3, 230 V, data, PE; in de grond (boven → onder) voeding SL3, AIO #4/#5, 230 V, data HVK
-      { y -= 300; const x0 = tx, PW = (a, b, c, d) => L('SCHEMA', a, b, c, d), PD = (a, b, c, d) => L('DATA', a, b, c, d, 'streep'), PP = (a, b, c, d) => L('PEL', a, b, c, d, 'stip');
+      if(SCHEMA_AAN){ y -= 300; const x0 = tx, PW = (a, b, c, d) => L('SCHEMA', a, b, c, d), PD = (a, b, c, d) => L('DATA', a, b, c, d, 'streep'), PP = (a, b, c, d) => L('PEL', a, b, c, d, 'stip');
         const BX = (laag, xa, ya, xb, yb, st) => R(laag, xa, ya, xb, yb, st), tl = (laag, x, yy, t, h, an) => T(laag, x, yy, t, h || 60, 0, an || 'links');
         const poly = (f, pts) => { for(let i = 0; i < pts.length - 1; i++) f(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); };
         T('SCHEMA', x0, y, 'Aansluitschema (principe, vooraanzicht) – kabels via onderen', 115, 0, 'links');
@@ -2615,15 +2616,16 @@ const TEKEN2D = (() => {
           const x3 = XS[SLOTS.findIndex(q => q.t === 'SL3')]; poly(PW, [[hx0 + 750, yG], [hx0 + 750, G.sl3], [x3, G.sl3], [x3, FY(420)]]);
         }
         // AIO's: base 520 hoog getekend (niet op schaal) met vaste banen
-        const AWd = 1100, ax0 = NO_JB ? x0 + 2000 : FX(1400) + 10, AXb = k => ax0 + k*AWd, yB = yG + 520, yT = yB + 2250*1.08, dvx = k => AXb(k) + 280;
+        const AWd = 1100, ax0 = NO_JB ? x0 + 2000 : FX(1400) + 10, AXb = k => ax0 + k*AWd, yB = yG + 520, yT = yB + 2250*1.08, dvx = k => AXb(k) + 530;   // MCCB QF0 en doorvoer zitten ±midden in de AIO (model: klemmen 0–50 mm links van het hart)
         const S = {a: k => yG + 450 - k*55, v230: yG + 250, dat: yG + 170, pe: yG + 60};                     // banen in de skid
         for(let k = 0; k < N_AIO; k++){ const xa = AXb(k);
           BX('SCHEMA', xa, yG, xa + AWd, yB); BX('SCHEMA', xa + 10, yB, xa + AWd - 10, yT);
           tl('SCHEMA', xa + 60, yT - 130, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), 80);
-          BX('SCHEMA', xa + 120, yB + 330, xa + 440, yB + 650); tl('SCHEMA', xa + 140, yB + 570, 'QF0', 55); tl('SCHEMA', xa + 140, yB + 480, '250 A 4P', 45);
-          BX('SCHEMA', dvx(k) - 110, yB - 20, dvx(k) + 110, yB + 20); PW(dvx(k), yB + 20, dvx(k), yB + 330);
-          tl('SCHEMA', dvx(k) + 60, yB + 120, (NO_JB ? 'HVK' : 'strook ' + (SLOTS.findIndex(q => q.naar === k) + 1)) + ' · 4×1×95', 42);
-          if(k === 0){ BX('DATA', xa + 600, yB + 1050, xa + 1000, yB + 1350); tl('DATA', xa + 620, yB + 1280, 'controller', 45); tl('DATA', xa + 620, yB + 1200, 'COM4 EMS', 45); } }
+          BX('SCHEMA', dvx(k) - 160, yB + 260, dvx(k) + 160, yB + 560); tl('SCHEMA', dvx(k) - 140, yB + 490, 'QF0', 55); tl('SCHEMA', dvx(k) - 140, yB + 400, '250 A 4P', 45);
+          BX('SCHEMA', dvx(k) - 110, yB - 20, dvx(k) + 110, yB + 20); PW(dvx(k), yB + 20, dvx(k), yB + 260);
+          L('SCHEMA', xa, yB - 25, xa + AWd, yB - 25); for(const fx2 of [xa + 60, xa + AWd - 60]) BX('SCHEMA', fx2 - 40, yG, fx2 + 40, yB - 25); tl('SCHEMA', xa + AWd - 120, yG + 95, 'skid', 40, 'eind');
+          tl('SCHEMA', dvx(k) + 40, yB + 90, (NO_JB ? 'HVK' : 'strook ' + (SLOTS.findIndex(q => q.naar === k) + 1)) + ' · 4×1×95', 42);
+          if(k === 0){ BX('DATA', xa + 640, yB + 1050, xa + 1040, yB + 1350); tl('DATA', xa + 660, yB + 1280, 'controller', 45); tl('DATA', xa + 660, yB + 1200, 'COM4 EMS', 45); } }
         const xEnd = AXb(N_AIO), xK1 = xEnd + 90, xK2 = xEnd + 260;
         // kabels naar de AIO's
         for(let k = 0; k < N_AIO; k++){
@@ -2641,8 +2643,8 @@ const TEKEN2D = (() => {
         if(!NO_JB) poly(PW, [[FX(1000), FY(187)], [FX(1000), S.v230], [xK2 - 25, S.v230], [xK2 - 25, G.v230], [xS2 - 70, G.v230], [xS2 - 70, eyB + 250]]);
         // data HVK → EMS (baan dat in de grond), EMS → K1 → skid (baan dat) → AIO #1
         poly(PD, [[hx0 + 450, yG], [hx0 + 450, G.dat], [xS2, G.dat], [xS2, eyB + 250]]);
-        poly(PD, [[xS2 + 70, eyB + 250], [xS2 + 70, yG - 120], [xK1, yG - 120], [xK1, S.dat], [AXb(0) + 800, S.dat], [AXb(0) + 800, yB + 1050]]);
-        for(let k = 0; k < N_AIO - 1; k++) PD(AXb(k) + (k ? 700 : 1000), yB + 1200, AXb(k + 1) + 700, yB + 1200);
+        poly(PD, [[xS2 + 70, eyB + 250], [xS2 + 70, yG - 120], [xK1, yG - 120], [xK1, S.dat], [AXb(0) + 840, S.dat], [AXb(0) + 840, yB + 1050]]);
+        for(let k = 0; k < N_AIO - 1; k++) PD(AXb(k) + (k ? 760 : 1040), yB + 1200, AXb(k + 1) + 760, yB + 1200);
         // PE: PE-rail FUSE → plint → aardpunt AIO #1, bruggen tussen de bases (baan pe)
         if(!NO_JB) poly(PP, [[FX(500), FY(260)], [FX(500), S.pe], [AXb(0) + 40, S.pe]]);
         for(let k = 0; k < N_AIO - 1; k++) PP(AXb(k) + AWd - 40, S.pe, AXb(k + 1) + 40, S.pe);
