@@ -105,6 +105,7 @@
   .fl { display:flex; gap:12px; flex-wrap:wrap; align-items:end } .fl label { font-size:13px; color:var(--muted) } .fl select, .fl input { display:block; font:15px Barlow, system-ui, sans-serif; padding:6px; margin-top:2px; border:1px solid var(--lijn); border-radius:6px; background:var(--zacht); color:var(--fg) }
   ol.wijz { margin:6px 0 0; padding-left:22px; display:grid; gap:6px } ol.wijz li b { color:var(--fg) } .stap-n { font-size:13px; color:var(--muted) }
   details.blok { border:1px solid var(--lijn); border-radius:8px; padding:6px 12px; margin:6px 0; background:var(--kaart) } details summary { cursor:pointer } details.blok[open] summary { margin-bottom:6px }
+  #wijz tr.actief td { background:var(--zacht); } #wijz tr.actief td:first-child { box-shadow:inset 3px 0 0 var(--blauw); }
 </style>
 <script src="/tools/conformiteit/loadflow.js"></script>
 </head>
@@ -262,11 +263,11 @@ function stappen(){
   const vast = { iUc:UC0, iN:$('iN').value, iMs:$('iMs').value, iLs:$('iLs').value };
   const R = o => LF.bereken(invoer({ ...vast, iP:'', ...o }));
   const S = [], b0 = R({ iV:'90', iTap:'-2' });
-  S.push({ t:'Uitgangssituatie (Fudura-standaard)', u:'PCS-venster 90–110 % (datasheet WSTECH), aftakking −2 (10,25 kV), Pmax niet begrensd: ' + nl(b0.PmaxNat) + ' MW.', b:b0 });
+  S.push({ t:'Uitgangssituatie (Fudura-standaard)', u:'PCS-venster 90–110 % (datasheet WSTECH), aftakking −2 (10,25 kV), Pmax niet begrensd: ' + nl(b0.PmaxNat) + ' MW.', b:b0 , c:{ ...vast, iV:'90', iTap:'-2', iP:'' } });
   let cfg = { iV:'90', iTap:'-2' };
   if(!b0.ok){
     const b1 = R({ iV:'85', iTap:'-2' });
-    if(b1.nOk > b0.nOk){ cfg.iV = '85'; S.push({ t:'Spanningsvenster PCS 85–115 % (587–793 V)', u:'WSTECH laten bevestigen en instellen; de datasheet noemt ±10 %. Omvormers op de NBNL-lijst zijn getoetst op 0,85 pu gedurende 20 min (Netcode art. 3.15 lid 9). Beveiliging U< / U> erop afstemmen.', b:b1, regel:1 }); }
+    if(b1.nOk > b0.nOk){ cfg.iV = '85'; S.push({ t:'Spanningsvenster PCS 85–115 % (587–793 V)', u:'WSTECH laten bevestigen en instellen; de datasheet noemt ±10 %. Omvormers op de NBNL-lijst zijn getoetst op 0,85 pu gedurende 20 min (Netcode art. 3.15 lid 9). Beveiliging U< / U> erop afstemmen.', b:b1, regel:1 , c:{ ...vast, ...cfg } }); }
     const huidig = R(cfg);
     const spanning = c => c.f.some(f => f === 'U laag' || f === 'U hoog');
     if(huidig.cases.some(c => !c.ok && spanning(c))){
@@ -275,7 +276,7 @@ function stappen(){
         if(!best || nU < best.nU || (nU === best.nU && b.nOk > best.b.nOk)) best = { t, b, nU }; }
       if(best && best.nU < huidig.cases.filter(c => !c.ok && spanning(c)).length){
         cfg.iTap = best.t;
-        S.push({ t:'Aftakking CS-trafo op ' + TAPKV(+best.t) + ' (stand ' + (best.t > 0 ? '+' : '') + best.t + ')', u:'Houdt de spanning op de omvormer binnen het venster.', b:best.b, regel:1 });
+        S.push({ t:'Aftakking CS-trafo op ' + TAPKV(+best.t) + ' (stand ' + (best.t > 0 ? '+' : '') + best.t + ')', u:'Houdt de spanning op de omvormer binnen het venster.', b:best.b, regel:1 , c:{ ...vast, ...cfg } });
       }
     }
     { const nu = R(cfg);
@@ -283,14 +284,14 @@ function stappen(){
         const b5 = R({ ...cfg, iUc:'10.5' });
         if(b5.cases.filter(c => !c.ok && spanning(c)).length < nu.cases.filter(c => !c.ok && spanning(c)).length){
           vast.iUc = '10.5'; cfg.iUc = '10.5';
-          S.push({ t:'Contractspanning 10,5 kV (bevestigen bij Sweco/netbeheerder)', u:'De trafo heeft 5 standen (10,25–11,25 kV). Bij Uc = 10 kV en 0,85 pu netspanning (case 13) zakt de omvormerspanning onder 85 %, ook in de laagste stand. Bij 10,5 kV niet. Is Uc echt 10 kV, dan is een trafo met een lagere primaire spanning nodig (bijv. 10,5 kV ± 2 × 2,5 %).', b:b5, regel:1 });
+          S.push({ t:'Contractspanning 10,5 kV (bevestigen bij Sweco/netbeheerder)', u:'De trafo heeft 5 standen (10,25–11,25 kV). Bij Uc = 10 kV en 0,85 pu netspanning (case 13) zakt de omvormerspanning onder 85 %, ook in de laagste stand. Bij 10,5 kV niet. Is Uc echt 10 kV, dan is een trafo met een lagere primaire spanning nodig (bijv. 10,5 kV ± 2 × 2,5 %).', b:b5, regel:1 , c:{ ...vast, ...cfg } });
         }
       }
     }
     const b2 = R(cfg);
     if(!b2.ok){
       const P = maxPlim(invoer({ ...vast, ...cfg, iP:'' }));
-      if(P){ cfg.iP = String(P); S.push({ t:'Pmax begrenzen op ' + nl(P) + ' MW (in EMS/PCS)', u:'De omvormers kunnen ' + nl(b2.PmaxNat) + ' MW op het overdrachtspunt, maar bij vol vermogen met maximaal blindvermogen leveren (cases 2 en 8) zit de PCS aan zijn S-grens. Deze waarde geef je op als maximumcapaciteit in het ESMD.', b:R(cfg), regel:1 }); }
+      if(P){ cfg.iP = String(P); S.push({ t:'Pmax begrenzen op ' + nl(P) + ' MW (in EMS/PCS)', u:'De omvormers kunnen ' + nl(b2.PmaxNat) + ' MW op het overdrachtspunt, maar bij vol vermogen met maximaal blindvermogen leveren (cases 2 en 8) zit de PCS aan zijn S-grens. Deze waarde geef je op als maximumcapaciteit in het ESMD.', b:R(cfg), regel:1 , c:{ ...vast, ...cfg } }); }
     }
   }
   const eind = R(cfg);
@@ -303,8 +304,8 @@ function renderStappen(){
   const st = stappen(), eind = st.eind, P = eind.Pmax, regels = st.S.filter(x => x.regel);
   const kort = x => x.t.replace(/ \(Fudura-standaard\)/, '');
   $('wijz').innerHTML = '<h3 style="margin-top:0">Wijzigingen om het haalbaar te maken</h3>' +
-    '<div class="tabelwrap"><table><tr><th>#</th><th>Wijziging</th><th>Cases OK</th></tr>' +
-    st.S.map((x, k) => '<tr><td>' + k + '</td><td><b>' + kort(x) + '</b><details><summary class="klein">waarom</summary><div class="klein">' + x.u + (x.b.ok ? '' : ' Niet: ' + fout(x.b) + '.') + '</div></details></td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td></tr>').join('') +
+    '<p class="klein" style="margin:0 0 6px">De tabel hieronder toont eerst de Fudura-standaard. Klik op <b>Toepassen</b> om een wijziging (en de stappen ervoor) door te rekenen.</p><div class="tabelwrap"><table><tr><th>#</th><th>Wijziging</th><th>Cases OK</th><th></th></tr>' +
+    st.S.map((x, k) => '<tr' + (k === STAP ? ' class="actief"' : '') + '><td>' + k + '</td><td><b>' + kort(x) + '</b><details><summary class="klein">waarom</summary><div class="klein">' + x.u + (x.b.ok ? '' : ' Niet: ' + fout(x.b) + '.') + '</div></details></td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td><td style="text-align:right">' + (k === STAP ? '<span class="klein">getoond</span>' : '<button class="knop' + (k > STAP ? ' vol' : '') + '" onclick="toepassen(' + k + ')">' + (k === 0 ? 'Terug naar standaard' : k > STAP ? 'Toepassen' : 'Terug naar deze stap') + '</button>') + '</td></tr>').join('') +
     '</table></div>' + (st.alt ? '<p class="klein" style="margin:6px 0 0">Alternatief: 4e systeem → ≈ ' + nl(st.alt) + ' MW.</p>' : '');
   const N = $('iN').value;
   return { st, P, ok:eind.ok, N };
@@ -353,21 +354,22 @@ function renderAlles(){
   const W = renderStappen(), P = W.P, nS = $('iN').value;
   document.querySelectorAll('.nSys').forEach(e => e.textContent = nS);
   $('kPmax').textContent = '≈ ' + nl(P) + ' MW';
-  $('kPsub').textContent = (W.ok ? 'Alle 15 cases voldoen' : 'Nog niet alle cases voldoen') + ' met de wijzigingen hieronder. Omvormers vol: ' + nl(W.st.eind.PmaxNat) + ' MW.';
+  $('kPsub').textContent = (W.ok ? 'Haalbaar met de wijzigingen hieronder' : 'Nog niet alle cases voldoen') + '. Getoond in de tabel: ' + (b.ok ? 'alle ' + b.cases.length + ' cases voldoen' : b.nOk + ' van ' + b.cases.length + ' voldoen') + '.';
   $('kLet').innerHTML = '<b>' + (P >= 7.5 - 1e-6 ? '7,5 MW haalbaar.' : 'Net geen 7,5 MW: ≈ ' + nl(P) + ' MW op het overdrachtspunt.') + '</b> Omvormers vol ' + nl(W.st.eind.PmaxNat) + ' MW; begrensd omdat de PCS bij maximaal blindvermogen leveren (cases 2 en 8) aan zijn S-grens zit.';
   $('tPmax').textContent = '≈ ' + nl(P) + ' MW';
   $('tTap').textContent = (W.st.cfg.iTap > 0 ? '+' : '') + W.st.cfg.iTap + ' (' + TAPKV(+W.st.cfg.iTap) + ')';
   ST = { N:+nS, I, b, W };
 }
 let ST = {}, UC0 = '10.5';                              // uitgangs-contractspanning (keuze gebruiker), het stappenplan kan 10,5 kV voorstellen
-function standaardInvoer(){                            // zet de invoer op de haalbare configuratie uit het stappenplan
-  const st = stappen().cfg; if(st.iUc) $('iUc').value = st.iUc; $('iV').value = st.iV; $('iTap').value = st.iTap; $('iP').value = st.iP ? nl(+st.iP) : '';
-}
+let STAP = 0;                                          // welke stap uit 'Wijzigingen' de tabel nu toont (0 = Fudura-standaard, -1 = eigen invoer)
+function zetInvoer(c){ $('iUc').value = c.iUc; $('iV').value = c.iV; $('iTap').value = c.iTap; $('iP').value = c.iP ? nl(+c.iP) : ''; }
+function toepassen(k){ const st = stappen(); STAP = Math.min(k, st.S.length - 1); zetInvoer(st.S[STAP].c); renderAlles(); q('#lfRes').scrollIntoView({behavior:'smooth', block:'start'}); }
+function standaardInvoer(){ STAP = 0; zetInvoer(stappen().S[0].c); }
 $('iUc').onchange = () => { UC0 = $('iUc').value; standaardInvoer(); renderAlles(); };
 $('iN').onchange = () => { standaardInvoer(); renderAlles(); };
-['iV', 'iTap'].forEach(id => $(id).onchange = renderAlles);
-['iP', 'iMs', 'iLs'].forEach(id => $(id).onchange = renderAlles);
-$('iMax').onclick = () => { const P = maxPlim(invoer({ iP:'' })); $('iP').value = P ? nl(P) : ''; renderAlles(); };
+['iV', 'iTap', 'iP'].forEach(id => $(id).onchange = () => { STAP = -1; renderAlles(); });
+['iMs', 'iLs'].forEach(id => $(id).onchange = () => { standaardInvoer(); renderAlles(); });
+$('iMax').onclick = () => { const P = maxPlim(invoer({ iP:'' })); $('iP').value = P ? nl(P) : ''; STAP = -1; renderAlles(); };
 
 // ---- uit tools/conformiteit: vensters ----
 function svgVenster(o) {
