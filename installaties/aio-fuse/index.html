@@ -2599,12 +2599,12 @@ const TEKEN2D = (() => {
         BX('SCHEMA', xH, yH, wH, hH, 'HVK (klant)', NO_JB ? ['per AIO een groep', 'gG n.t.b.'] : ['voeding FUSE kast', 'n.t.b. (kabelberekening)']);
         // FUSE kast
         const xF = x0 + 2500, wF = 2700;
-        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3 inkomend: messen (6 × TM-3)', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
+        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3 inkomend: messen (6 × TM-3)', n + ' x SL2 gG 200 A (per AIO)', '-F0 S203-B10 3P+N: hulpvoeding', '-F1 DS201 B16 30 mA: 230 V EMS, wcd, licht']);
           const yM = yH + hH/2; L2(xH + wH, yM, xF, yM); T('SCHEMA', (xH + wH + xF)/2, yM + 60, 'voeding n.t.b.', 70); }
         // AIO's
         const xS = NO_JB ? xH + wH : xF + wF;
         for(let k = 0; k < n; k++){ const yb = yA(k), ym = yb + hA/2;
-          BX('SCHEMA', xA, yb, wA, hA, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), ['QF0 Nader NDM3-250 4P 250 A']);
+          BX('SCHEMA', xA, yb, wA, hA, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), ['hoofdschakelaar in de AIO: QF0 MCCB 4P 250 A (Nader NDM3-250)']);
           L2(xS, ym, xA, ym); T('SCHEMA', (xS + xA)/2, ym + 50, NO_JB ? AIOKAB.kort : 'SL2-' + (k + 1) + ' → 4 x 1x95 SS kl. 5', 65); }
         // EMS-kast
         const yE = bot, hE = 450, xE = xF;
