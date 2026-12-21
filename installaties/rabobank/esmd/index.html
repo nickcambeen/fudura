@@ -140,7 +140,7 @@
   <h2>Voorrekening blindvermogen (BLOS-opzet)</h2>
   <p class="klein">15 cases + Pmax zoals de BLOS-tool (NBNL CVD v2.0). Eigen voorcheck; het BLOS-rapport is het bewijs.</p>
   <div class="kaart fl">
-    <label>Contractspanning Uc<select id="iUc"><option value="10">10 kV (aanname)</option><option value="10.5">10,5 kV</option></select></label>
+    <label>Contractspanning Uc<select id="iUc"><option value="10.5" selected>10,5 kV (standaard netbeheerder)</option><option value="10">10 kV</option></select></label>
     <label>Spanningsvenster PCS<select id="iV"><option value="90">90–110 % (datasheet)</option><option value="85">85–115 % (te bevestigen)</option></select></label>
     <label>Aftakstand CS-trafo<select id="iTap"><option value="-2">−2 · 10,25 kV</option><option value="-1">−1 · 10,50 kV</option><option value="0">0 · 10,75 kV</option><option value="1">+1 · 11,00 kV</option><option value="2">+2 · 11,25 kV</option></select></label>
     <label>Aantal systemen<select id="iN"><option value="3">3 (7,5 MVA)</option><option value="4">4 (10 MVA)</option></select></label>
@@ -172,7 +172,7 @@
     <tr><td>Maximale opnamecapaciteit</td><td><b>≈ 7,6 MW</b></td><td><span class="st aanname">aanname</span></td><td>3 × 2,5 MW laden plus trafoverliezen ≈ 7,57 MW op 10 kV. Hulpvoeding loopt via de HVK (OVK) en zit niet in deze waarde.</td></tr>
     <tr><td>Max. op-/afregelsnelheid P</td><td>100 %/s</td><td><span class="st aanname">aanname</span></td><td>Standaardwaarde van de PCS-familie. Bevestigen bij WSTECH en of het EMS een helling begrenst.</td></tr>
     <tr><td>Maximale energie-inhoud</td><td><b>15,05 MWh</b></td><td><span class="st ok">ingevuld</span></td><td>3 × 5.015,96 kWh (REPT-datasheet), bruto aan batterijzijde.</td></tr>
-    <tr><td>Contractspanning Uc</td><td>10 kV</td><td><span class="st aanname">aanname</span></td><td>MS-aansluiting van de nieuwbouw; bevestigen bij Sweco/netbeheerder.</td></tr>
+    <tr><td>Contractspanning Uc</td><td>10,5 kV</td><td><span class="st ok">ingevuld</span></td><td>Standaard contractspanning van de netbeheerder bij een 10 kV-aansluiting; bevestigen in de aansluit- en transportovereenkomst.</td></tr>
     <tr><td>Isc/In en Isc</td><td>≈ 1,01 · ≈ 0,44 kA (op 10 kV)</td><td><span class="st aanname">aanname</span></td><td>WSTECH: I"k = 2 × 1.060 A per APS2500 op 690 V, In = 2.092 A. Drie omvormers teruggerekend naar 10 kV: 3 × 146 A ≈ 0,44 kA.</td></tr>
     <tr><td>Onderspanning U&lt;</td><td>–</td><td><span class="st open">open</span></td><td>Uit de beveiligingsinstellingen. Vertraging minimaal 2 s, anders afkeur.</td></tr>
     <tr><td>Overspanning U&gt;</td><td>–</td><td><span class="st open">open</span></td><td>Idem.</td></tr>
@@ -359,7 +359,7 @@ function renderAlles(){
   $('tTap').textContent = (W.st.cfg.iTap > 0 ? '+' : '') + W.st.cfg.iTap + ' (' + TAPKV(+W.st.cfg.iTap) + ')';
   ST = { N:+nS, I, b, W };
 }
-let ST = {}, UC0 = '10';                              // uitgangs-contractspanning (keuze gebruiker), het stappenplan kan 10,5 kV voorstellen
+let ST = {}, UC0 = '10.5';                              // uitgangs-contractspanning (keuze gebruiker), het stappenplan kan 10,5 kV voorstellen
 function standaardInvoer(){                            // zet de invoer op de haalbare configuratie uit het stappenplan
   const st = stappen().cfg; if(st.iUc) $('iUc').value = st.iUc; $('iV').value = st.iV; $('iTap').value = st.iTap; $('iP').value = st.iP ? nl(+st.iP) : '';
 }
