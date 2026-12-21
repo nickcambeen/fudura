@@ -249,13 +249,30 @@ function invoer(o = {}){
     tr:{ S:'2.5', U1:'10.75', U2:'0.69', uk:'6', Pk:'18.5', P0:'1.575', step:'2.326', tap:String(g('iTap')) },
     ls:{ type:'LS 3×240 Cu (3-fase, IT)', L:num(g('iLs')), n:'5', eigen:{} }, inv:{ ...OMV[g('iV')] } };
 }
-function maxPlim(I){                                   // grootste begrenzing waarbij alle cases voldoen (zoals de suggestie 'Begrens Pmax')
+const EISQ = p => p <= 0.2 ? 0.33*p/0.2 : p <= 0.93 ? 0.33 : 0.33*(1 - p)/0.07;
+const EISUP = u => u < 0.9 ? 0 : u < 0.95 ? 0.2 + 0.13*(u - 0.9)/0.05 : u <= 1.05 ? 0.33 : Math.max(0, 0.33*(1.1 - u)/0.05), EISUM = u => u < 0.9 ? 0 : u >= 0.95 ? 0.33 : 0.33*(u - 0.9)/0.05;
+function vOk(I){                                       // Q-P- en Q-U-venster omsluiten de eis
+  const V = LF.vensters(I);
+  return !V.pq.some(x => x.p > 0 && !(x.qp >= EISQ(x.p) - 1e-3 && -x.qm >= EISQ(x.p) - 1e-3)) &&
+         !V.uq.some(x => x.u >= 0.9 - 1e-9 && x.u <= 1.1 + 1e-9 && !(Math.max(x.qp || -9, x.qpR || -9) >= EISUP(x.u) - 1e-3 && -Math.min(x.qm || 9, x.qmR || 9) >= EISUM(x.u) - 1e-3));
+}
+function maxPlim(I){                                   // grootste begrenzing waarbij alle cases voldoen én beide vensters sluiten
   const b0 = LF.bereken({ ...I, Plim:'' }), t = P => LF.bereken({ ...I, Plim:String(P) }).ok;
-  if(b0.ok) return b0.PmaxNat;
-  let ok = null, fout = b0.PmaxNat;
-  for(let k = 1; k <= 60; k++){ const P = b0.PmaxNat*(1 - 0.005*k); if(t(P)){ ok = P; break; } fout = P; }
-  if(ok == null) return null;
-  let lo = ok, hi = fout; for(let k = 0; k < 20; k++){ const m = (lo + hi)/2; if(t(m)) lo = m; else hi = m; }
+  let P1;
+  if(b0.ok) P1 = b0.PmaxNat;
+  else {
+    let ok = null, fout = b0.PmaxNat;
+    for(let k = 1; k <= 60; k++){ const P = b0.PmaxNat*(1 - 0.005*k); if(t(P)){ ok = P; break; } fout = P; }
+    if(ok == null) return null;
+    let lo = ok, hi = fout; for(let k = 0; k < 20; k++){ const m = (lo + hi)/2; if(t(m)) lo = m; else hi = m; }
+    P1 = lo;
+  }
+  const v = P => t(P) && vOk({ ...I, Plim:String(P) });
+  if(v(P1)) return Math.floor(P1*100)/100;
+  let ok = null, fout = P1;
+  for(let k = 1; k <= 30; k++){ const P = P1*(1 - 0.005*k); if(v(P)){ ok = P; break; } fout = P; }
+  if(ok == null) return Math.floor(P1*100)/100;
+  let lo = ok, hi = fout; for(let k = 0; k < 8; k++){ const m = (lo + hi)/2; if(v(m)) lo = m; else hi = m; }
   return Math.floor(lo*100)/100;
 }
 const fout = b => b.cases.filter(c => !c.ok).map(c => c.n + (c.f.length ? ' (' + c.f.join(', ') + ')' : '')).join(', ');
@@ -292,7 +309,7 @@ function stappen(){
     const b2 = R(cfg);
     if(!b2.ok){
       const P = maxPlim(invoer({ ...vast, ...cfg, iP:'' }));
-      if(P){ cfg.iP = String(P); S.push({ t:'Pmax begrenzen op ' + nl(P) + ' MW (in EMS/PCS)', u:'De omvormers kunnen ' + nl(b2.PmaxNat) + ' MW op het overdrachtspunt, maar bij vol vermogen met maximaal blindvermogen leveren (cases 2 en 8) zit de PCS aan zijn S-grens. Deze waarde geef je op als maximumcapaciteit in het ESMD.', b:R(cfg), regel:1 , c:{ ...vast, ...cfg } }); }
+      if(P){ cfg.iP = String(P); S.push({ t:'Pmax begrenzen op ' + nl(P) + ' MW (in EMS/PCS)', u:'De omvormers kunnen ' + nl(b2.PmaxNat) + ' MW op het overdrachtspunt, maar bij vol vermogen met maximaal blindvermogen leveren (cases 2 en 8, en het Q-U-venster tussen 0,95 en 1,0 pu) zit de PCS aan zijn S-/stroomgrens. Deze waarde geef je op als maximumcapaciteit in het ESMD.', b:R(cfg), regel:1 , c:{ ...vast, ...cfg } }); }
     }
   }
   const eind = R(cfg);
