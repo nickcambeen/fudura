@@ -2599,7 +2599,7 @@ const TEKEN2D = (() => {
         BX('SCHEMA', xH, yH, wH, hH, 'HVK (klant)', NO_JB ? ['per AIO een groep', 'gG n.t.b.'] : ['voeding FUSE kast', 'n.t.b. (kabelberekening)']);
         // FUSE kast
         const xF = x0 + 2500, wF = 2700;
-        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3: inkomend', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
+        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3 inkomend: messen (6 × TM-3)', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
           const yM = yH + hH/2; L2(xH + wH, yM, xF, yM); T('SCHEMA', (xH + wH + xF)/2, yM + 60, 'voeding n.t.b.', 70); }
         // AIO's
         const xS = NO_JB ? xH + wH : xF + wF;
