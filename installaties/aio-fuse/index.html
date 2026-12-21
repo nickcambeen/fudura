@@ -2028,7 +2028,7 @@ let PE_GOOT = null;
       tip(kabel(KAB, [a, V(a.x, a.y - 0.2, a.z), V(a.x + 0.15, yd, a.z), V(b.x - 0.15, yd, b.z), V(b.x, b.y - 0.2, b.z), b], rT, ader.PE, 0.1, 8), 'Aarding ' + naam + ' · 50 mm² gn/ge · brug rechter aardpunt kast #' + (i + 1) + ' → linker aardpunt kast #' + (i + 2) + ' · ' + KS50); } };
   let startR = null, startF = null;
   if(!NO_JB){
-    const yh = KS - 0.6, gat = xl => { const tt = '🔩 BOREN · gat Ø40 in de RVS-zijplaat van de plint (' + (xl < 0 ? 'achterzijde' : 'voorzijde') + ') + doorvoertule · aarding 50 mm² naar de PE-rail · ontbramen, tule tegen schuren'; tip(cyl(KG, 0.22, 0.56, M(0x111214, {roughness: 0.8}), xl, yh, zF2, 'x', 16), tt); cyl(KG, 0.26, 0.03, M(0x2a2d30), xl + Math.sign(xl)*0.29, yh, zF2, 'x', 16); };   // geboord gat + doorvoertule
+    const yh = KS - 0.6, gat = xl => { const tt = '🔩 BOREN · gat Ø40 in de RVS-zijplaat van de plint, ' + (xl < 0 ? 'kant achterzijde AIO-rij' : 'kant deurzijde AIO-rij') + ' + doorvoertule · aarding 50 mm² PE-rail FUSE → ' + (xl < 0 ? 'achterste' : 'voorste') + ' aardpunt AIO #1 · ontbramen, tule tegen schuren'; tip(cyl(KG, 0.22, 0.56, M(0x111214, {roughness: 0.8}), xl, yh, zF2, 'x', 16), tt); cyl(KG, 0.26, 0.03, M(0x2a2d30), xl + Math.sign(xl)*0.29, yh, zF2, 'x', 16); };   // geboord gat + doorvoertule
     const xa = JX(135), xb2 = JX(818);
     railLug(xa, yPEr, rT, 'PE'); railLug(xb2, yPEr, rT, 'PE');
     gat(-KW/2 + 0.26); gat(KW/2 - 0.26);
@@ -2058,7 +2058,7 @@ let PE_GOOT = null;
   { const lR = ringLug(KG, V(-KW/2 + 0.12, KS + 0.9, z1), '+x');                                      // aardbout M8 romp, binnenzijde linkerwand
     tip(kabel(KAB, [W(V(xb, yPEr - 0.4, z1)), W(V(xb, KS + 0.3, z1)), W(V(xw, KS + 0.3, z1)), W(V(lR.x, lR.y - 0.25, lR.z)), W(lR)], 0.06, ader.PE, 0.15, 6), 'Vereffening romp FUSE kast · 16 mm² gn/ge · PE-rail → aardbout M8 linkerwand' + ' · ' + KS16); }
   { const xp = -KW/2 + 0.52, lP = ringLug(KG, V(xp + 0.01, KS - 0.6, z2), '+x');                         // aardbout M8 door de linker zijplaat van de RVS-plint (buiten: moer + draadeind)
-    tip(cyl(KG, 0.032, 0.55, matZink, xp - 0.26, KS - 0.6, z2, 'x', 10), '🔩 BOREN · gat Ø9 in de linker zijplaat van de plint · aardbout M8 vereffening plint'); cyl(KG, 0.072, 0.05, matZink, -KW/2 - 0.03, KS - 0.6, z2, 'x', 6);
+    tip(cyl(KG, 0.032, 0.55, matZink, xp - 0.26, KS - 0.6, z2, 'x', 10), '🔩 BOREN · gat Ø9 in de RVS-zijplaat van de plint, kant achterzijde AIO-rij · aardbout M8 vereffening plint'); cyl(KG, 0.072, 0.05, matZink, -KW/2 - 0.03, KS - 0.6, z2, 'x', 6);
     railLug(xb - 0.35, yPEr, 0.06, 'PE');                                                            // plint: eigen ader vanaf de PE-rail (geen Y op de rompbout)
     tip(kabel(KAB, [W(V(xb - 0.35, yPEr - 0.4, z2)), W(V(xb - 0.35, KS + 0.15, z2)), W(V(xp + 0.3, KS + 0.15, z2)), W(V(xp + 0.3, lP.y - 0.35, z2)), W(V(lP.x, lP.y - 0.25, lP.z)), W(lP)], 0.06, ader.PE, 0.15, 6), 'Vereffening RVS-plint FUSE kast · 16 mm² gn/ge · PE-rail → aardbout M8 linker zijplaat' + ' · ' + KS16); }
   doors.filter(d => d.naam === 'FUSE kast').forEach(d => { const sx = Math.sign(d.m.position.x) || 1, y = 2.2;                   // aardband 6 mm² met kabelschoenen: deurbout ↔ aardbout romp (vlak bij het scharnier)
@@ -2570,7 +2570,7 @@ const TEKEN2D = (() => {
     // overige boorgaten (in kasten, plint, cover plate, kap) uit de hoverteksten
     const OB = {}, comp = o => { if(/afdekkap/.test(o.userData.tip || '')) return 'afdekkap kopse kant skid'; const bb = new THREE.Box3().setFromObject(o), x = (bb.min.x + bb.max.x)/2;   // component uit de positie: FUSE kast · AIO-skid · afdekkap kopse kant · EMS-kast
       return x < XA(0) - AW/2 ? 'FUSE kast (O&K)' : x > SXE - 4.72 - 0.05 ? 'EMS-kast' : x > SX1 - 0.05 ? 'afdekkap kopse kant skid' : 'AIO #' + (Math.min(N_AIO - 1, Math.max(0, Math.floor((x - (XA(0) - AW/2))/AW))) + 1); };
-    HOVER.forEach(o => { const t = o.userData.tip || ''; if(!t.startsWith('🔩 BOREN') || /stelcon/.test(t) || (NO_JB && /plint/.test(t)) || !zicht(o)) return; const k = comp(o) + '\u0001' + t.replace('🔩 BOREN · ', '').split(' · ')[0].slice(0, 110); OB[k] = (OB[k] || 0) + 1; });
+    HOVER.forEach(o => { const t = o.userData.tip || ''; if(!t.startsWith('🔩 BOREN') || /stelcon/.test(t) || (NO_JB && /plint/.test(t)) || !zicht(o)) return; const k = comp(o) + '\u0001' + t.replace('🔩 BOREN · ', '').split(' · ').slice(0, 2).join(' · ').slice(0, 150); OB[k] = (OB[k] || 0) + 1; });
     // sparingen genummerd + tabel met maat en positie (hart) t.o.v. hoek links-voor van de stelconrij
     sp.sort((p, q) => p.x - q.x || q.z - p.z); const SPT = [];
     sp.forEach((q, k) => { const nr = 'S' + (k + 1), dx = mm(q.x - PX0), dy = mm(PL/2 - q.z), ai = Math.floor((q.x - (XA(0) - AW/2))/AW), wat = q.wat ? q.wat : q.x > SXE - 4.72 - 0.2 ? 'kabelinvoer EMS-kast' : (!NO_JB && q.x < XA(0) - AW/2) ? (q.w*q.d > 3 ? 'voeding FUSE (YMvKas)' : q.w < 0.6 ? '230 V FUSE' : 'kabels AIO #4/#5 (grond) → FUSE') : q.w < 0.6 ? (q.x > XA(N_AIO - 1) ? 'data / 230 V naar EMS-kast' : 'data / 230 V vanuit HVK') : 'voeding AIO #' + (ai + 1);
@@ -2586,7 +2586,41 @@ const TEKEN2D = (() => {
         rijen.forEach(r => { r.forEach((c, j) => T('SPARING', tx + kols[j][1], y, String(c), th, 0, 'links')); y -= rh; }); y -= rh*1.2; };
       tabel('Sparingen stelcon (maten in mm, hart t.o.v. 0,0 = hoek stelconrij)', [['nr', 0], ['b x d', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], SPT);
       tabel('Kernboringen stelcon 140 mm (hart t.o.v. 0,0)', [['nr', 0], ['Ø', 550], ['x', 1750], ['y', 2500], ['waarvoor', 3250]], KBT);
-      tabel('Boorgaten in kasten (plint, kap) – niet op de plattegrond', [['aantal', 0], ['component', 550], ['omschrijving', 2500]], Object.entries(OB).sort().map(([t, n]) => { const [c, o] = t.split('\u0001'); return [n + ' x', c, o]; })); }
+      tabel('Boorgaten in kasten (plint, kap) – niet op de plattegrond', [['aantal', 0], ['component', 550], ['omschrijving', 2500]], Object.entries(OB).sort().map(([t, n]) => { const [c, o] = t.split('\u0001'); return [n + ' x', c, o]; }));
+      // ---- aansluitschema (principe) onder de tabellen: vermogen zwart, data paars gestreept, PE groen ----
+      { y -= 250; const x0 = tx, L2 = (a, b, c, d, st) => L('SCHEMA', a, b, c, d, st), LD = (a, b, c, d) => L('DATA', a, b, c, d, 'streep'), LP = (a, b, c, d) => L('PEL', a, b, c, d, 'stip');
+        const BX = (laag, xa, yb, w, h, kop, regels) => { R(laag, xa, yb, xa + w, yb + h); T(laag, xa + 80, yb + h - 150, kop, 95, 0, 'links'); (regels || []).forEach((r, k) => T(laag, xa + 80, yb + h - 300 - k*135, r, 75, 0, 'links')); };
+        T('SCHEMA', x0, y, 'Aansluitschema (principe)', 115, 0, 'links'); y -= 250;
+        const n = N_AIO, rij = 520, top = y, hA = 380, xA = x0 + 6200, wA = 2600;                    // AIO-kolom rechts, één rij per AIO
+        const yA = k => top - 200 - k*rij;                                                            // onderkant van AIO-box k
+        const bot = yA(n - 1) - 700;                                                                  // onderkant van het schema (EMS eronder)
+        // HVK
+        const xH = x0, wH = 1500, yH = yA(n - 1), hH = yA(0) + hA - yH;
+        BX('SCHEMA', xH, yH, wH, hH, 'HVK (klant)', NO_JB ? ['per AIO een groep', 'gG n.t.b.'] : ['voeding FUSE kast', 'n.t.b. (kabelberekening)']);
+        // FUSE kast
+        const xF = x0 + 2500, wF = 2700;
+        if(!NO_JB){ BX('SCHEMA', xF, yH, wF, hH, 'FUSE kast (O&K OFK252082)', ['SL3: inkomend', n + ' x SL2 gG 200 A (per AIO)', 'S203-B10 3P+N · -F1 DS201 B16 30 mA']);
+          const yM = yH + hH/2; L2(xH + wH, yM, xF, yM); T('SCHEMA', (xH + wH + xF)/2, yM + 60, 'voeding n.t.b.', 70); }
+        // AIO's
+        const xS = NO_JB ? xH + wH : xF + wF;
+        for(let k = 0; k < n; k++){ const yb = yA(k), ym = yb + hA/2;
+          BX('SCHEMA', xA, yb, wA, hA, 'AIO #' + (k + 1) + (k === 0 ? ' (master)' : ''), ['QF0 Nader NDM3-250 4P 250 A']);
+          L2(xS, ym, xA, ym); T('SCHEMA', (xS + xA)/2, ym + 50, NO_JB ? AIOKAB.kort : 'SL2-' + (k + 1) + ' → 4 x 1x95 SS kl. 5', 65); }
+        // EMS-kast
+        const yE = bot, hE = 450, xE = xF;
+        BX('SCHEMA', xE, yE, wF, hE, 'EMS-kast (Pegeo KVSP1-413)', ['-HS OT16 · -F1 DS201 B10 30 mA · -P1 patchpaneel']);
+        { const xv = NO_JB ? xH + wH/2 : xF + wF*0.25; L2(xv, NO_JB ? yH : yH, xv, yE + hE); T('SCHEMA', xv + 60, (yH + yE + hE)/2, NO_JB ? '230 V YMvK 3G2,5' : '-F1 → YMvK 3G2,5 (230 V)', 65, 0, 'links'); }
+        // data: HVK → EMS (WAN), EMS → AIO #1 (COM4), AIO's daisy chain
+        const xd = xH + wH*0.7; LD(xd, yH, xd, yE + hE*0.3); LD(xd, yE + hE*0.3, xE, yE + hE*0.3); T('DATA', xd + 60, yE + hE*0.3 + 50, 'CAT 6A S/FTP (WAN)', 60, 0, 'links');
+        const xq = xA - 250; LD(xE + wF, yE + hE*0.6, xq, yE + hE*0.6); LD(xq, yE + hE*0.6, xq, yA(0) + 60); LD(xq, yA(0) + 60, xA, yA(0) + 60); T('DATA', xE + wF + 80, yE + hE*0.6 + 50, 'CAT 6A → AIO #1 COM4', 60, 0, 'links');
+        for(let k = 0; k < n - 1; k++){ const xc = xA + wA - 200; LD(xc, yA(k), xc, yA(k + 1) + hA); }
+        T('DATA', xA + wA + 80, yA(n - 1) + hA, 'daisy chain', 60, 0, 'links');
+        // PE: AIO's onderling, #1 → PE-rail FUSE (of HVK)
+        for(let k = 0; k < n - 1; k++){ const xp = xA + 200; LP(xp, yA(k), xp, yA(k + 1) + hA); }
+        { const yp = yA(0) + 30; LP(xA, yp, (NO_JB ? xH + wH : xF + wF), yp); T('PEL', xA - 120, yp - 160, 'PE / vereffening ' + (NO_JB ? '→ HVK' : '→ PE-rail FUSE'), 60, 0, 'eind'); }
+        // legenda
+        const yl = bot - 300; L2(x0, yl, x0 + 500, yl); T('SCHEMA', x0 + 600, yl - 30, 'vermogen', 65, 0, 'links'); LD(x0 + 1700, yl, x0 + 2200, yl); T('DATA', x0 + 2300, yl - 30, 'data CAT 6A', 65, 0, 'links'); LP(x0 + 3600, yl, x0 + 4100, yl); T('PEL', x0 + 4200, yl - 30, 'PE / vereffening', 65, 0, 'links');
+        y = yl - 300; } }
     // hoek-referentie
     L('SPARING', X(PX0) - 150, Y(PL/2), X(PX0) + 150, Y(PL/2)); L('SPARING', X(PX0), Y(PL/2) - 150, X(PX0), Y(PL/2) + 150); T('SPARING', X(PX0) - 60, Y(PL/2) - 130, '0,0', 55, 0, 'eind');
     sp.forEach(q => { RW('SPARING', q.x - q.w/2, q.z - q.d/2, q.x + q.w/2, q.z + q.d/2); L('SPARING', X(q.x - q.w/2), Y(q.z - q.d/2), X(q.x + q.w/2), Y(q.z + q.d/2)); L('SPARING', X(q.x - q.w/2), Y(q.z + q.d/2), X(q.x + q.w/2), Y(q.z - q.d/2)); });
@@ -2626,8 +2660,8 @@ const TEKEN2D = (() => {
     T('TEKST', tx, ty, (NO_JB ? 'AIO-opstelling (zonder FUSE-kast)' : 'AIO + FUSE kast') + ' - ' + N_AIO + ' x DELTerra C 125 kW - bovenaanzicht - maten in mm', 150, 0, 'links');
     T('TEKST', tx, ty - 230, (NO_JB ? 'zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit HVK' : 'FUSE kast, voeding n.t.b. (kabelberekening per project)') + ' - Fudura ' + new Date().toLocaleDateString('nl-NL'), 90, 0, 'links');
     return E; }
-  const KLR = {DEUR: '#e06a1a', HEKWERK: '#3c4650', VLUCHTDEUR: '#169b48', ZONE: '#d4202a', STELCON: '#8a8f93', AIO: '#1b4f8a', FUSE: '#7a4a22', EMS: '#6b3fa0', SPARING: '#111', KABELSLEUF: '#9a7b4f', MAAT: '#1a4f9c', TEKST: '#17212a'};
-  const ACI = {DEUR: 30, HEKWERK: 8, VLUCHTDEUR: 3, ZONE: 1, STELCON: 9, AIO: 5, FUSE: 30, EMS: 6, SPARING: 7, KABELSLEUF: 40, MAAT: 150, TEKST: 7};
+  const KLR = {SCHEMA: '#17212a', DATA: '#7a3fbf', PEL: '#2f9e44', DEUR: '#e06a1a', HEKWERK: '#3c4650', VLUCHTDEUR: '#169b48', ZONE: '#d4202a', STELCON: '#8a8f93', AIO: '#1b4f8a', FUSE: '#7a4a22', EMS: '#6b3fa0', SPARING: '#111', KABELSLEUF: '#9a7b4f', MAAT: '#1a4f9c', TEKST: '#17212a'};
+  const ACI = {SCHEMA: 7, DATA: 6, PEL: 3, DEUR: 30, HEKWERK: 8, VLUCHTDEUR: 3, ZONE: 1, STELCON: 9, AIO: 5, FUSE: 30, EMS: 6, SPARING: 7, KABELSLEUF: 40, MAAT: 150, TEKST: 7};
   function svg(E){ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; E.forEach(e => { const tw = e.t === 'T' && !e.rot ? String(e.txt).length*e.h*0.55 : 0, pts = e.t === 'L' ? [[e.x1, e.y1], [e.x2, e.y2]] : e.kleur === 'links' ? [[e.x, e.y], [e.x + tw, e.y]] : [[e.x - tw/2, e.y], [e.x + tw/2, e.y]]; pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); });
     const m = 400; x0 -= m; y0 -= m; x1 += m; y1 += m; const H = y1 + y0;                       // SVG: y omlaag → spiegelen
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
