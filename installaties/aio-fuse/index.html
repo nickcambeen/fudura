@@ -2649,7 +2649,7 @@ const TEKEN2D = (() => {
         BX('SCHEMA', ex0 + 80, eyB + 250, ex1 - 80, eyB + 1000); tl('SCHEMA', ex0 + 100, eyB + 940, 'Moducenter', 42); tl('SCHEMA', ex0 + 100, eyB + 870, '-HS · -F1 B10 30 mA', 38); tl('DATA', ex0 + 100, eyB + 800, '-P1 patchpaneel', 38);
         PW(xS2 - 80, yG, xS2 - 80, yG - 140); PW(xS2 + 80, yG, xS2 + 80, yG - 140); tl('SCHEMA', xS2 + 120, yG - 120, 'S2 invoer', 45);
         // 230 V: -F1 (VMS43) → plint → goot 5 skid → kopse kant → K2 → grond → S2 → EMS
-        if(!NO_JB){ const y5 = yG + 440; poly(PW, [[FX(1000), FY(187)], [FX(1000), y5], [xK2 - 20, y5], [xK2 - 20, yG - 470], [xS2 - 30, yG - 470], [xS2 - 30, eyB + 250]]); tl('SCHEMA', AXb(2) + 40, y5 + 20, '230 V: -F1 → YMvK 3G2,5 → EMS (goot 5, K2, S2)', 42); }
+        if(!NO_JB){ const y5 = yG + 440; poly(PW, [[FX(1000), FY(187)], [FX(1000), y5], [xK2 - 20, y5], [xK2 - 20, yG - 470], [xS2 - 30, yG - 470], [xS2 - 30, eyB + 250]]); tl('SCHEMA', AXb(2) + 40, y5 + 20, '230 V: -F1 → YMvK 3G2,5 (L + N + PE, PE van de N/PE-hakenrail) → EMS (goot 5, K2, S2)', 42); }
         // data: HVK → grond achter de rij → S2 → EMS (-P1); EMS → S2 → K1 → goot DATA → AIO #1 controller
         poly(PD, [[hx0 + 450, yG], [hx0 + 450, yG - 680], [xS2 + 30, yG - 680], [xS2 + 30, eyB + 250]]); tl('DATA', hx0 + 510, yG - 640, 'CAT 6A HVK → EMS (WAN): door de grond achter de rij, via S2', 45);
         poly(PD, [[xS2, eyB + 250], [xS2, yG - 90], [xK1, yG - 90], [xK1, yG + 400], [AXb(0) + 800, yG + 400], [AXb(0) + 800, yB + 1050]]); tl('DATA', AXb(3) + 40, yG + 410, 'CAT 6A EMS → AIO #1 (goot DATA)', 42);
