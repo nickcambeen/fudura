@@ -2088,7 +2088,7 @@ CAT = 'pen';
     tip(kabel(KAB, [V(px + 0.05, -0.8, pz + 0.18), V(px, -1.2, pz - 0.6), V(g.x, -1.4, zb - 0.6), V(g.x, -0.6, zb), V(g.x, PL_H, zb), V(g.x, g.y - 0.2, g.z), V(g.x + 0.05, g.y, g.z)], 0.085, ader.PE, 0.6, 8), 'Aardpen → achterlus: 50 mm² gn/ge · aardpen 1,5 m, Ra < 4 Ω'); }
   const t = sprite('aardpen 1,5 m · 50 mm² → ' + (NO_JB ? 'achterlus' : 'PE-rail FUSE') + ' · Ra < 4 Ω', V(px, 2.0, pz + 2), 0.55, '#3fa34d'); scene.add(t); LABELS.push(t); }
 CAT = null;
-{ const t = sprite((NO_JB ? 'voeding per AIO: ' + AIOKAB.txt + ' vanuit de HVK' : 'voeding FUSE kast: ' + VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + ') door sparing stelconplaat'), W(V(-2.5, 2.0, KD/2 + 150)), 0.75, '#c0281f'); scene.add(t); LABELS.push(t); }
+{ const t = sprite((NO_JB ? 'voeding per AIO: ' + AIOKAB.txt + ' vanuit de HVK' : 'voeding FUSE kast: n.t.b. per project (indicatief getekend: ' + VKAB.n + ' × ' + VKAB.txt + ') door sparing stelconplaat'), W(V(-2.5, 2.0, KD/2 + 150)), 0.75, '#c0281f'); scene.add(t); LABELS.push(t); }
 
 // ---------- EMS-buitenkast: Pegeo KVSP1-413/SVD (785 × 1364 × 472) naast de FUSE kast aan de voorzijde, met de EMS Groot (Moducenter 640 × 760) erin ----------
 // 230 V YMvK 3G2,5 vanaf de onderste VMS-kast van de FUSE kast (groep -F1), data CAT 6A S/FTP door de grond naar AIO #1 (master, kanaal DATA)
@@ -2624,7 +2624,7 @@ const TEKEN2D = (() => {
     // titel
     const tx = X(ZN.hx1) + 2200, ty = Y(ZN.hz0) + 1500;   // titel rechtsboven naast de tekening
     T('TEKST', tx, ty, (NO_JB ? 'AIO-opstelling (zonder FUSE-kast)' : 'AIO + FUSE kast') + ' - ' + N_AIO + ' x DELTerra C 125 kW - bovenaanzicht - maten in mm', 150, 0, 'links');
-    T('TEKST', tx, ty - 230, (NO_JB ? 'zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit HVK' : 'FUSE kast, voeding ' + VKAB.n + ' x ' + VKAB.txt + ' (gG ' + VKAB.gG + ')') + ' - Fudura ' + new Date().toLocaleDateString('nl-NL'), 90, 0, 'links');
+    T('TEKST', tx, ty - 230, (NO_JB ? 'zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit HVK' : 'FUSE kast, voeding n.t.b. (kabelberekening per project)') + ' - Fudura ' + new Date().toLocaleDateString('nl-NL'), 90, 0, 'links');
     return E; }
   const KLR = {DEUR: '#e06a1a', HEKWERK: '#3c4650', VLUCHTDEUR: '#169b48', ZONE: '#d4202a', STELCON: '#8a8f93', AIO: '#1b4f8a', FUSE: '#7a4a22', EMS: '#6b3fa0', SPARING: '#111', KABELSLEUF: '#9a7b4f', MAAT: '#1a4f9c', TEKST: '#17212a'};
   const ACI = {DEUR: 30, HEKWERK: 8, VLUCHTDEUR: 3, ZONE: 1, STELCON: 9, AIO: 5, FUSE: 30, EMS: 6, SPARING: 7, KABELSLEUF: 40, MAAT: 150, TEKST: 7};
@@ -2648,9 +2648,9 @@ const TEKEN2D = (() => {
   const naam = () => (NO_JB ? 'AIO_' : 'AIO-FUSE_') + N_AIO + 'xAIO_2D';
   function open(){ const E = verzamel(), s = FudKader.wrap(svg(E.filter(e => e.laag !== 'TEKST')), {
       kop: (NO_JB ? 'AIO-opstelling (zonder FUSE kast)' : 'AIO + FUSE kast') + ' – ' + N_AIO + ' × Delta DELTerra C 125 kW', sub: 'Bovenaanzicht met sparingen, kernboringen, deuren en vluchtruimte – maten in mm',
-      opdrachtgever: 'Fudura (standaard)', locatie: 'n.v.t. – per project inpassen', station: N_AIO + ' × DELTerra C 125 kW / 261 kWh' + (NO_JB ? '' : ' · FUSE kast O&K OFK252082'),
+      opdrachtgever: 'Fudura (standaard)', locatie: 'n.v.t. – per project inpassen', onderdeelLabel: 'Opstelling', station: N_AIO + ' × DELTerra C 125 kW / 261 kWh' + (NO_JB ? '' : ' · FUSE kast O&K OFK252082'),
       tekening: 'Opstelling AIO – bovenaanzicht', status: 'Concept', mmPerEenheid: 1,
-      voet: [NO_JB ? 'Zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit de HVK.' : 'Voeding FUSE kast: ' + VKAB.n + ' × ' + VKAB.txt + ' (gG ' + VKAB.gG + '). Sparingen en kernboringen: hart t.o.v. 0,0 = hoek stelconrij.',
+      voet: [NO_JB ? 'Zonder FUSE kast: per AIO ' + AIOKAB.txt + ' vanuit de HVK.' : 'Voeding FUSE kast: n.t.b., per project uit de kabelberekening. Sparingen en kernboringen: hart t.o.v. 0,0 = hoek stelconrij.',
         'Bron: Delta DELTerra C User Manual V1.6, O&K STEP FUSE kast, Fudura ontwerprichtlijnen. Maten in mm.']});
     let d = document.getElementById('t2d');
     if(!d){ d = document.createElement('div'); d.id = 't2d'; d.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(20,26,32,.55);display:flex;align-items:center;justify-content:center;padding:8px';

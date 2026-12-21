@@ -21,7 +21,7 @@
     let o = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" font-family="DejaVu Sans, Verdana, Arial, sans-serif">`;
     o += `<rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="400" height="277" fill="none" stroke="${ZW}" stroke-width="${pt(1.0)}"/>`;
     o += T(20, H - 275, m.kop || '', 14, {bold: true}) + T(20, H - 268, m.sub || '', 9, {col: GRIJS});
-    const rijen = [['Opdrachtgever', m.opdrachtgever || 'Fudura'], ['Locatie', m.locatie || 'n.v.t.'], ['Station', m.station || ''], ['Tekening', m.tekening || ''],
+    const rijen = [['Opdrachtgever', m.opdrachtgever || 'Fudura'], ['Locatie', m.locatie || 'n.v.t.'], [m.onderdeelLabel || 'Station', m.station || ''], ['Tekening', m.tekening || ''],
       ['Status', m.status || 'Concept'], ['Getekend', m.getekend || 'N. Cambeen, Fudura'], ['Datum', m.datum || vandaag],
       ['Formaat / blad', 'A3 / ' + (m.blad || '1 van 1') + (schaal ? '   ·   schaal ca. ' + schaal : '')]];
     const x0 = 230, w = 180, h = 6, y0 = 10, n = rijen.length, top = y0 + h*n + 10, Y = y => H - y;
