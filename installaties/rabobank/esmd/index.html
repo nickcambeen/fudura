@@ -106,6 +106,7 @@
   ol.wijz { margin:6px 0 0; padding-left:22px; display:grid; gap:6px } ol.wijz li b { color:var(--fg) } .stap-n { font-size:13px; color:var(--muted) }
   details.blok { border:1px solid var(--lijn); border-radius:8px; padding:6px 12px; margin:6px 0; background:var(--kaart) } details summary { cursor:pointer } details.blok[open] summary { margin-bottom:6px }
   #wijz tr.actief td { background:var(--zacht); } #wijz tr.actief td:first-child { box-shadow:inset 3px 0 0 var(--blauw); }
+  .alleenprint { display:none } #wijz .uitleg { display:none } #wijz tr:hover .uitleg { display:block }
 </style>
 <script src="/tools/conformiteit/loadflow.js"></script>
 </head>
@@ -119,14 +120,15 @@
 
   <div class="balk"><button class="knop vol" id="exportPdf">Conclusiedocument (PDF)</button><button class="knop" onclick="print()">Pagina afdrukken</button><span class="klein">Opgesteld 18 december 2026 · Fudura team PER</span></div>
 
-  <div id="secConc"><h2>Conclusie</h2>
+  <div id="secConc"><div class="kaart" style="margin:0 0 12px"><b>Waarom een ESMD?</b> Een batterij van deze grootte mag pas op het net als de netbeheerder heeft gezien dat hij zich netjes gedraagt. Hij moet blijven draaien als de netspanning schommelt, en hij moet het net helpen met blindvermogen. In het ESMD laat je met berekeningen en tests zien dat dat lukt. Zonder goedgekeurd ESMD geen aansluiting.</div>
+  <h2>Conclusie</h2>
   <div class="rij">
-    <div class="kaart"><div class="klein">Soort document</div><div class="getal">ESMD</div><div class="klein">Alleen opslag, geen nieuwe opwek: geen PGMD.</div></div>
-    <div class="kaart"><div class="klein">Type opslageenheid</div><div class="getal">Type B</div><div class="klein">1–50 MW. Voor opslag telt alleen het vermogen.</div></div>
+    <div class="kaart"><div class="klein">Soort document</div><div class="getal">ESMD</div></div>
+    <div class="kaart"><div class="klein">Type opslageenheid</div><div class="getal">Type B</div></div>
     <div class="kaart"><div class="klein">Max. productiecapaciteit op het overdrachtspunt</div><div class="getal" id="kPmax">–</div><div class="klein" id="kPsub"></div></div>
-    <div class="kaart"><div class="klein">Testen op locatie</div><div class="getal">Ja</div><div class="klein">Pmax ≥ 5 MW: LFSM-O, LFSM-U, blindvermogen, wederinschakeling.</div></div>
+    <div class="kaart"><div class="klein">Testen op locatie</div><div class="getal">Ja</div><div class="klein">Pmax ≥ 5 MW</div></div>
   </div>
-  <div class="let" id="kLet"></div>
+  <div id="kLet" hidden></div>
   <div class="kaart" id="wijz"></div>
   <details class="kaart" style="margin-top:12px"><summary><b>Toelichting ESMD</b> (bijlagen, BLOS, hulpvoeding)</summary>
     <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
@@ -138,9 +140,8 @@
     </ul>
   </details>
   </div>
-  <h2>Voorrekening blindvermogen (BLOS-opzet)</h2>
-  <p class="klein">15 cases + Pmax zoals de BLOS-tool (NBNL CVD v2.0). Eigen voorcheck; het BLOS-rapport is het bewijs.</p>
-  <div class="kaart fl">
+  <h2>BLOS-tabel <span class="klein" style="font-weight:400">15 cases + Pmax</span></h2>
+  <details class="blok"><summary class="klein">Invoer aanpassen</summary><div class="fl">
     <label>Contractspanning Uc<select id="iUc"><option value="10.5" selected>10,5 kV (standaard netbeheerder)</option><option value="10">10 kV</option></select></label>
     <label>Spanningsvenster PCS<select id="iV"><option value="90">90–110 % (datasheet)</option><option value="85">85–115 % (te bevestigen)</option></select></label>
     <label>Aftakstand CS-trafo<select id="iTap"><option value="-2">−2 · 10,25 kV</option><option value="-1">−1 · 10,50 kV</option><option value="0">0 · 10,75 kV</option><option value="1">+1 · 11,00 kV</option><option value="2">+2 · 11,25 kV</option></select></label>
@@ -149,10 +150,10 @@
     <label>MS-kabel MS-inst. → trafo [m]<input id="iMs" inputmode="decimal" value="100" style="width:90px"></label>
     <label>LS-kabel trafo → PCS [m]<input id="iLs" inputmode="decimal" value="10" style="width:90px"></label>
     <button class="knop" id="iMax">Pmax: grootste waarde waarbij alles voldoet</button>
-  </div>
+  </div></details>
   <div class="blos-uit" style="margin-top:12px"><div id="lfRes"></div></div>
 
-  <div id="secWaarden"><h2>Waarden voor het ESMD-formulier</h2>
+  <div id="secWaarden"><details class="blok"><summary><h2 style="display:inline">ESMD-formulier</h2></summary><h2 class="alleenprint">Waarden voor het ESMD-formulier</h2>
   <p class="klein">Klik een blok open. <span class="st ok">ingevuld</span> = vast of uit datasheet, <span class="st aanname">aanname</span> = indicatief, te bevestigen, <span class="st open">open</span> = nog niet bekend.</p>
 
   <details class="blok"><summary><h3 style="display:inline">Algemene gegevens</h3></summary>
@@ -215,8 +216,8 @@
     <tr><td>Aangeslotene</td><td>Rabobank</td><td><span class="st aanname">aanname</span></td><td>De eigenaar dient in en tekent; Fudura levert de gegevens.</td></tr>
   </table></div></details>
 
-  </div>
-  <div id="secOpen"><h2>Open punten</h2>
+  </details></div>
+  <div id="secOpen"><details class="blok"><summary><h2 style="display:inline">Open punten</h2></summary>
   <div class="tabelwrap"><table>
     <tr><th>Wat</th><th>Van wie</th><th>Nodig voor</th></tr>
     <tr><td>Is 7,5 MW op het aansluitpunt een harde eis, of volstaat de begrensde Pmax uit de conclusie? Anders een 4e systeem.</td><td>Rabobank / Sweco</td><td>Aantal systemen, Pmax</td></tr>
@@ -227,7 +228,7 @@
     <tr><td>Gebruiksdoel en aansturing (EMS, eventuele aggregator)</td><td>Rabobank</td><td>Vraagsturing, parkregelaar</td></tr>
   </table></div>
 
-  </div>
+  </details></div>
   <footer>Indicatieve voorrekening door Fudura (team PER), 18 december 2026. Geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh.</footer>
 </div>
 <script>
@@ -303,9 +304,9 @@ function stappen(){
 function renderStappen(){
   const st = stappen(), eind = st.eind, P = eind.Pmax, regels = st.S.filter(x => x.regel);
   const kort = x => x.t.replace(/ \(Fudura-standaard\)/, '');
-  $('wijz').innerHTML = '<h3 style="margin-top:0">Wijzigingen om het haalbaar te maken</h3>' +
-    '<p class="klein" style="margin:0 0 6px">De tabel hieronder toont eerst de Fudura-standaard. Klik op <b>Toepassen</b> om een wijziging (en de stappen ervoor) door te rekenen.</p><div class="tabelwrap"><table><tr><th>#</th><th>Wijziging</th><th>Cases OK</th><th></th></tr>' +
-    st.S.map((x, k) => '<tr' + (k === STAP ? ' class="actief"' : '') + '><td>' + k + '</td><td><b>' + kort(x) + '</b><details><summary class="klein">waarom</summary><div class="klein">' + x.u + (x.b.ok ? '' : ' Niet: ' + fout(x.b) + '.') + '</div></details></td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td><td style="text-align:right">' + (k === STAP ? '<span class="klein">getoond</span>' : '<button class="knop' + (k > STAP ? ' vol' : '') + '" onclick="toepassen(' + k + ')">' + (k === 0 ? 'Terug naar standaard' : k > STAP ? 'Toepassen' : 'Terug naar deze stap') + '</button>') + '</td></tr>').join('') +
+  $('wijz').innerHTML = '<h3 style="margin-top:0">Om het groen te krijgen</h3>' +
+    '<div class="tabelwrap"><table><tr><th>#</th><th>Wijziging</th><th>Cases OK</th><th></th></tr>' +
+    st.S.map((x, k) => '<tr' + (k === STAP ? ' class="actief"' : '') + '><td>' + k + '</td><td><b>' + kort(x) + '</b><div class="klein uitleg">' + x.u + '</div></td><td><span class="st ' + (x.b.ok ? 'ok' : 'open') + '">' + x.b.nOk + '/' + x.b.cases.length + '</span></td><td style="text-align:right">' + (k === STAP ? '<span class="klein">getoond</span>' : '<button class="knop' + (k > STAP ? ' vol' : '') + '" onclick="toepassen(' + k + ')">' + (k === 0 ? 'Terug naar standaard' : k > STAP ? 'Toepassen' : 'Terug naar deze stap') + '</button>') + '</td></tr>').join('') +
     '</table></div>' + (st.alt ? '<p class="klein" style="margin:6px 0 0">Alternatief: 4e systeem → ≈ ' + nl(st.alt) + ' MW.</p>' : '');
   const N = $('iN').value;
   return { st, P, ok:eind.ok, N };
@@ -342,19 +343,15 @@ function renderAlles(){
     ${R('Belasting transformator (p.u.)', c => [f2(c.r.info.Btr), c.r.info.Btr > 1 ? 'o' : ''])}
     ${R('Belasting LS-kabel omvormer (p.u.)', c => [isFinite(c.r.info.Bls) ? f2(c.r.info.Bls) : '–', c.r.info.Bls > 1 ? 'o' : ''])}
   </table></div>
-  <div class="legenda"><span class="sw d"></span>Doelwaarde NBNL CVD <span class="sw g"></span>Voldoet, binnen grenzen omvormer <span class="sw r"></span>Voldoet niet / boven grenswaarde omvormer <span class="sw o"></span>Overschrijding kabel of trafo (info)</div>
-  <div class="rij" style="margin-top:10px">
-    <div class="kaart"><div class="klein">Pmax op het overdrachtspunt</div><div class="getal">${f2(b.Pmax)} MW</div><div class="klein">${b.Pmax < b.PmaxNat - 1e-6 ? 'Begrensd; omvormers vol: ' + f2(b.PmaxNat) + ' MW' : 'Omvormers vol bij U = 1, cos φ = 1'}</div></div>
-    <div class="kaart"><div class="klein">Oordeel</div><div class="oordeel" style="color:var(--${b.ok ? 'groen' : 'rood'})">${b.ok ? 'Alle ' + b.cases.length + ' cases voldoen' : (b.cases.length - b.nOk) + ' van ' + b.cases.length + ' cases voldoen niet'}</div><div class="klein">Aftakstand ${b.tapTR > 0 ? '+' : ''}${b.tapTR} (${TAPKV(b.tapTR)}) · Uc ${nl(+I.Uc, 1)} kV · PCS ${Math.round(iv.umin*100)}–${Math.round(iv.umax*100)} %</div></div>
-  </div>
-  <div id="lfVensters"></div>
-  <div id="lfSugg">${S.lijst.length ? `<h3>Zo krijg je het groen (met deze invoer)</h3>${S.lijst.filter(x => x.soort === 'regel').map(x => `<div class="let"><b>${x.titel}.</b> ${x.uitleg}</div>`).join('')}<ol class="sugg">${S.lijst.map((x, i) => x.soort === 'regel' ? '' : `<li><span class="nr">${S.lijst.slice(0, i + 1).filter(y => y.soort !== 'regel').length}</span><div><b>${x.titel}</b><span>${x.uitleg}</span>${x.kost ? `<em class="kost">${x.kost}</em>` : ''}</div></li>`).join('')}</ol>` : ''}</div>`;
+  <div class="legenda"><span class="sw d"></span>doel <span class="sw g"></span>voldoet <span class="sw r"></span>voldoet niet <span class="sw o"></span>kabel/trafo (info)</div>
+  <details class="blok"><summary class="klein">Q-P- en Q-U-venster</summary><div id="lfVensters"></div></details>
+`;
   renderVensters(I);
   // conclusie en formulier bijwerken
   const W = renderStappen(), P = W.P, nS = $('iN').value;
   document.querySelectorAll('.nSys').forEach(e => e.textContent = nS);
   $('kPmax').textContent = '≈ ' + nl(P) + ' MW';
-  $('kPsub').textContent = (W.ok ? 'Haalbaar met de wijzigingen hieronder' : 'Nog niet alle cases voldoen') + '. Getoond in de tabel: ' + (b.ok ? 'alle ' + b.cases.length + ' cases voldoen' : b.nOk + ' van ' + b.cases.length + ' voldoen') + '.';
+  $('kPsub').textContent = 'met de wijzigingen hieronder (vol: ' + nl(W.st.eind.PmaxNat) + ' MW)';
   $('kLet').innerHTML = '<b>' + (P >= 7.5 - 1e-6 ? '7,5 MW haalbaar.' : 'Net geen 7,5 MW: ≈ ' + nl(P) + ' MW op het overdrachtspunt.') + '</b> Omvormers vol ' + nl(W.st.eind.PmaxNat) + ' MW; begrensd omdat de PCS bij maximaal blindvermogen leveren (cases 2 en 8) aan zijn S-grens zit.';
   $('tPmax').textContent = '≈ ' + nl(P) + ' MW';
   $('tTap').textContent = (W.st.cfg.iTap > 0 ? '+' : '') + W.st.cfg.iTap + ' (' + TAPKV(+W.st.cfg.iTap) + ')';
@@ -442,7 +439,7 @@ try { fetch('/icon-192.png').then(r => r.ok ? r.blob() : null).then(b => { if(!b
 const CSSBLOS = '  table.bres { font-size:11.5px; width:100%; table-layout:fixed; } table.bres th, table.bres td { padding:3px 2px; white-space:nowrap; text-align:right; border-bottom:1px solid var(--lijn); overflow:hidden; text-overflow:clip; font-variant-numeric:tabular-nums; }\n  table.bres tr > th:first-child { width:22%; white-space:normal; line-height:1.2; padding-right:6px; }\n  table.bres tr.titel th:not(:first-child) { font-size:12px; padding:3px 1px; white-space:normal; }\n  table.bres tr.sub th { white-space:normal; }\n  table.bres .info-knop { width:15px; height:15px; font-size:10px; line-height:13px; padding:0; margin-left:1px; vertical-align:1px; }\n  .blos-uit .tabelwrap:has(table.bres) { overflow-x:visible; }\n  table.bres tr > th:first-child { text-align:left; font:500 12.5px Barlow, system-ui, sans-serif; text-transform:none; letter-spacing:0; color:var(--fg); background:var(--kaart); position:sticky; left:0; }\n  table.bres tr.titel th { text-align:center; } table.bres tr.titel th:first-child { background:var(--blauw); color:#fff; }\n  table.bres tr.sub th { background:var(--zacht); font:700 12.5px "Barlow Semi Condensed", Arial, sans-serif; text-transform:none; letter-spacing:0; text-align:left; }\n  .info-knop { width:22px; height:22px; border-radius:50%; border:1px solid var(--blauw); background:var(--kaart); color:var(--blauw); font:700 13px/20px "Barlow Semi Condensed", Arial, sans-serif; cursor:pointer; padding:0; }\n  .info-knop[aria-expanded="true"] { background:var(--blauw); color:#fff; }\n  tr.ci td { background:var(--zacht); text-align:left !important; white-space:normal !important; font-size:13.5px; } .ciwrap p { margin:0 0 4px; } .ciwrap ol { margin:0; padding-left:20px; display:grid; gap:3px; }\n  table.bres th .klein-i { width:17px; height:17px; line-height:15px; font-size:11px; margin-left:2px; border-color:#fff; color:#fff; background:transparent; } table.bres th .klein-i[aria-expanded="true"] { background:#fff; color:var(--blauw); }\n  table.lft td .info-knop { width:20px; height:20px; line-height:18px; font-size:12px; margin-right:4px; }\n  .vision-auto { border-left:4px solid var(--oranje); margin-top:12px; }\n  .visioninfo { margin:0 0 12px; font-size:14px; } .visioninfo h4 { margin:0 0 6px; font:700 16px "Barlow Semi Condensed", Arial, sans-serif; } .visioninfo ol { margin:0 0 6px; padding-left:20px; display:grid; gap:6px; }\n  .vgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:12px; }\n  .why { margin-top:8px; font-size:13.5px; line-height:1.45; background:var(--zacht); border-left:3px solid var(--rood); border-radius:6px; padding:8px 10px; } .why ul { margin:4px 0 6px; padding-left:18px; }\n  .vgrid h4 { margin:0 0 4px; font:700 15px "Barlow Semi Condensed", Arial, sans-serif; } .vgrid .vo { margin:4px 0 0; font-weight:600; font-size:14px; }\n  svg.venster { width:100%; height:auto; display:block; } svg.venster text { font:11px Barlow, system-ui, sans-serif; fill:var(--muted); } svg.venster .asl { fill:var(--fg); font-size:12px; }\n  svg.venster .rast { stroke:var(--lijn); stroke-width:1; } svg.venster .as { stroke:var(--muted); stroke-width:1; } svg.venster .eis { fill:color-mix(in srgb, var(--blauw) 22%, transparent); stroke:var(--blauw); stroke-width:1.5; }\n  :root { --c-g:#d3eedb; --c-g-t:#11502a; --c-r:#f9cfcb; --c-r-t:#7a1712; --c-o:#fbdcbc; --c-o-t:#6e2c06; --c-d:#d7e4f4; --c-d-t:#173a63; }\n  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-g:#1d4a30; --c-g-t:#d2f7de; --c-r:#7a221d; --c-r-t:#ffe1dd; --c-o:#6e3a10; --c-o-t:#ffe6cc; --c-d:#1d3756; --c-d-t:#d6e6ff; } }\n  :root[data-theme="dark"] { --c-g:#1d4a30; --c-g-t:#d2f7de; --c-r:#7a221d; --c-r-t:#ffe1dd; --c-o:#6e3a10; --c-o-t:#ffe6cc; --c-d:#1d3756; --c-d-t:#d6e6ff; }\n  td.g { background:var(--c-g); color:var(--c-g-t); } td.r { background:var(--c-r); color:var(--c-r-t); font-weight:700; } td.o { background:var(--c-o); color:var(--c-o-t); } td.d { background:var(--c-d); color:var(--c-d-t); }\n  .sw.d { background:var(--c-d); border:1px solid var(--c-d-t); } .sw.g { background:var(--c-g); border:1px solid var(--c-g-t); } .sw.r { background:var(--c-r); border:1px solid var(--c-r-t); } .sw.o { background:var(--c-o); border:1px solid var(--c-o-t); }\n  .legenda { font-size:12.5px; color:var(--muted); margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }\n  .legenda .sw { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:-6px; vertical-align:middle; }\n  table.lft { font-size:14px; } table.lft td, table.lft th { padding:6px 8px; text-align:right; white-space:nowrap; } table.lft td:first-child, table.lft th:first-child, table.lft td:nth-child(2) { text-align:left; }\n  .oordeel { font:700 22px "Barlow Semi Condensed", Arial, sans-serif; }\n  .sugg { display:grid; gap:8px; margin:0; padding:0; list-style:none; }\n  .sugg li { background:var(--kaart); border:1px solid var(--lijn); border-left:4px solid var(--blauw); border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }\n  .sugg .nr { flex:none; width:26px; height:26px; border-radius:50%; background:var(--blauw); color:#fff; font:700 14px/26px "Barlow Semi Condensed", Arial, sans-serif; text-align:center; }\n  .sugg .kost { display:block; font-style:normal; font-size:12.5px; color:var(--oranje); margin-top:2px; }\n  .sugg li div { flex:1; min-width:220px; } .sugg li b { display:block; } .sugg li span { color:var(--muted); font-size:14px; }\n  :root{--blauw:#1b4f8a;--zacht:#f2f5f6;--lijn:#d3d9dc;--muted:#5d6b73;--fg:#1b2a36;--kaart:#fff;--rood:#b3261e;--groen:#2f7d46;--oranje:#c25a12}\n  table.bres{font-size:6.6pt;table-layout:fixed} table.bres th, table.bres td{padding:0.6mm 0.4mm;text-transform:none;letter-spacing:0} table.bres tr>th:first-child{width:24%;font-size:6.8pt;position:static}\n  .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;page-break-inside:avoid} .vgrid h4{margin:0 0 1mm;font-size:9pt} .vgrid .vo{font-size:8.5pt;font-weight:700;margin:1mm 0 0} svg.venster{width:100%} svg.venster text{font-size:9px;fill:#5d6b73} .why{font-size:8pt;background:#f2f5f6;border-left:2px solid #b3261e;padding:1.5mm 2mm;margin-top:1.5mm} .legenda{font-size:7.5pt;color:#5d6b73;margin-top:1.5mm} .legenda .sw{display:inline-block;width:3mm;height:3mm;margin:0 1mm 0 2mm;vertical-align:middle} .rij .oordeel{font-size:13pt;font-weight:700} .why ul{margin:1mm 0;padding-left:4mm}\n  #wijz{page-break-inside:auto} ol.wijz{margin:1.5mm 0 0;padding-left:5mm} ol.wijz li{margin:0 0 1.5mm} .stap-n{color:#5d6b73;font-size:8.5pt}';
 $('exportPdf').onclick = () => {
   const w = window.open('', '_blank'); if(!w){ alert('Pop-up geblokkeerd: sta pop-ups toe voor deze site.'); return; }
-  const kloon = id => { const d = $(id).cloneNode(true); d.querySelectorAll('button, input, select').forEach(e => e.remove()); d.querySelectorAll('details').forEach(e => e.setAttribute('open', '')); return d.innerHTML; };
+  const kloon = id => { const d = $(id).cloneNode(true); d.querySelectorAll('button, input, select').forEach(e => e.remove()); d.querySelectorAll('details').forEach(e => e.setAttribute('open', '')); d.querySelectorAll('summary h2').forEach(e => e.closest('summary').remove()); d.querySelectorAll('.alleenprint').forEach(e => e.classList.remove('alleenprint')); return d.innerHTML; };
   const d = new Date().toLocaleDateString('nl-NL'), tapT = $('iTap').selectedOptions[0].textContent;
   const css = `@page{size:A4;margin:16mm 14mm 18mm}body{font:10.5pt/1.4 Arial,sans-serif;color:#1b2a36;margin:0}
   h1{font-size:20pt;margin:0 0 2mm}h1 span{color:#1b4f8a}h2{font-size:13.5pt;margin:0 0 2mm;padding-top:5mm;color:#1b4f8a;page-break-after:avoid}h3{font-size:11pt;margin:4mm 0 1.5mm;page-break-after:avoid}
