@@ -68,7 +68,7 @@
     <div class="info" id="modInfo"></div>
   </details>
   <details open><summary>Bekijken</summary>
-    <div class="knoprij"><button id="bOverzicht">overzicht</button><button id="bFront">vooraanzicht</button><button id="bOpen">kappen eraf</button><button id="bNet">netwerk / 24 V</button><button id="bVoed">230 V / voeding</button><button id="bOnder">kabelinvoer</button></div>
+    <div class="knoprij"><button id="bOverzicht">overzicht</button><button id="bFront">vooraanzicht</button><button id="bOpen">kappen eraf</button><button id="bNet">netwerk / 24 V</button><button id="bVoed">230 V / voeding</button><button id="bOnder">kabelinvoer</button><button id="b2D" style="border-color:#1b4f8a;color:#1b4f8a;font-weight:600">2D-tekening</button></div>
   </details>
   <details open><summary>Kleuren bedrading</summary>
     <div class="info" style="line-height:1.9">
@@ -110,6 +110,7 @@
     </ul>
   </details>
 </div>
+<script src="/tools/kader.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // EMS-kast "EMS Groot" (O&K OFK260437) — binnen aan de wand of buiten in de Pegeo-veldkast KVSP1-413/SVD (O&K OFK260960)
@@ -1086,6 +1087,48 @@ function animate(){ requestAnimationFrame(animate); const t = performance.now(),
   LBLOBJ.forEach(l => { l.s.position.copy(emsW(l.p.x, l.p.y, l.p.z)); });
   updateCam(); renderer.render(scene, camera); }
 animate();
+
+// ============ 2D-TEKENING: vooraanzicht (kappen dicht) + indeling (kappen eraf), orthografisch gerenderd, in het Fudura-kader ============
+async function emsTekening(){
+  const knop = $t('b2D'); knop.disabled = true; knop.textContent = 'bezig…';
+  const oud = MODUS, lab = LABELS.map(l => l.visible), bg = scene.background, kap = DEKSELS.map(d => d.doel);
+  if(MODUS !== 'binnen') zetModus('binnen');
+  LABELS.forEach(l => l.visible = false); LBLOBJ.forEach(l => { if(l.s) l.s.visible = false; });
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const zet = open => DEKSELS.forEach(d => { d.doel = d.hoek = open ? d.open : d.dicht; });
+  const bv = BINNEN.visible; BINNEN.visible = false;                                   // muur weg: witte achtergrond
+  zet(false); await frame();
+  EMS.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(BINNEN.visible ? EMS : EMS), c = box.getCenter(V(0, 0, 0)), sz = box.getSize(V(0, 0, 0));
+  const k = 10;                                                                   // wereld → mm
+  const wmm = Math.round(sz.x*k), hmm = Math.round(sz.y*k), PXMM = 3;            // 3 px per mm
+  const shot = () => { const m = 6, oc = new THREE.OrthographicCamera(-sz.x/2 - m, sz.x/2 + m, sz.y/2 + m, -sz.y/2 - m, 1, 5000); oc.position.set(c.x, c.y, box.max.z + 800); oc.lookAt(c.x, c.y, c.z);
+    const pw = Math.round((sz.x + 2*m)*k*PXMM), ph = Math.round((sz.y + 2*m)*k*PXMM);
+    renderer.setPixelRatio(1); renderer.setSize(pw, ph, false); scene.background = new THREE.Color(0xffffff); renderer.render(scene, oc);
+    const url = renderer.domElement.toDataURL('image/png'); scene.background = bg; return {url, w: (sz.x + 2*m)*k, h: (sz.y + 2*m)*k}; };
+  const dicht = shot(); zet(true); await frame(); const open = shot();
+  DEKSELS.forEach((d, i) => d.doel = kap[i]); LABELS.forEach((l, i) => l.visible = lab[i]); LBLOBJ.forEach(l => { if(l.s) l.s.visible = $t('tLabel').checked; });
+  BINNEN.visible = bv; if(oud !== 'binnen') zetModus(oud); resize();
+  // binnentekening in mm
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const gap = 260, W1 = dicht.w, H1 = dicht.h, x2 = W1 + gap, xL = x2 + open.w + gap, fs = 15;
+  let g = `<image x="0" y="0" width="${W1}" height="${H1}" href="${dicht.url}"/><image x="${x2}" y="0" width="${open.w}" height="${open.h}" href="${open.url}"/>`;
+  g += `<text x="${W1/2}" y="${H1 + 60}" font-size="${fs*1.2}" text-anchor="middle" font-weight="700">Vooraanzicht (kappen dicht)</text><text x="${x2 + open.w/2}" y="${H1 + 60}" font-size="${fs*1.2}" text-anchor="middle" font-weight="700">Indeling (kappen eraf)</text>`;
+  const maat = (xa, ya, xb, yb, t, hor) => { g += `<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="#1a4f9c" stroke-width="1.6"/>`; for(const [x, y] of [[xa, ya], [xb, yb]]) g += hor ? `<line x1="${x}" y1="${y - 14}" x2="${x}" y2="${y + 14}" stroke="#1a4f9c" stroke-width="1.6"/>` : `<line x1="${x - 14}" y1="${y}" x2="${x + 14}" y2="${y}" stroke="#1a4f9c" stroke-width="1.6"/>`;
+    g += hor ? `<text x="${(xa + xb)/2}" y="${ya - 8}" font-size="${fs}" text-anchor="middle" fill="#1a4f9c">${t}</text>` : `<text x="${xa - 8}" y="${(ya + yb)/2}" font-size="${fs}" text-anchor="middle" fill="#1a4f9c" transform="rotate(-90 ${xa - 8} ${(ya + yb)/2})">${t}</text>`; };
+  const comp = [...document.querySelectorAll('#paneel details')].find(d => /Componenten/.test(d.querySelector('summary').textContent));
+  const regels = comp ? [...comp.querySelectorAll('li')].map(li => li.textContent.trim()) : [];
+  g += `<text x="${xL}" y="20" font-size="${fs*1.2}" font-weight="700">Componenten</text>`;
+  let yy = 60; const brk = (t, n) => { const w = t.split(' '), out = []; let r = ''; w.forEach(x => { if((r + ' ' + x).length > n){ out.push(r); r = x; } else r = r ? r + ' ' + x : x; }); if(r) out.push(r); return out; };
+  regels.forEach((t, i) => { brk(t, 62).forEach((r, j) => { g += `<text x="${xL + (j ? 22 : 0)}" y="${yy}" font-size="${fs}">${j ? '' : '• '}${esc(r)}</text>`; yy += fs*1.45; }); yy += 6; });
+  const TW = xL + 62*fs*0.56, TH = Math.max(H1 + 90, yy);
+  const binnen = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -80 ${TW + 120} ${TH + 100}" font-family="DejaVu Sans, Arial, sans-serif">${g}</svg>`;
+  const svgK = FudKader.wrap(binnen, {kop: 'EMS-kast Groot – Moducenter 640 × 760 mm', sub: 'Vooraanzicht en indeling · 2 × MC43 (boven) + 2 × MC33 (onder) · inbouw in veldkast Pegeo KVSP1-413 (1364 × 785 × 472)', opdrachtgever: 'Fudura (standaard)', locatie: 'n.v.t.', onderdeelLabel: 'Kast',
+    station: 'Moducenter 2 × MC43 + 2 × MC33 · buiten: veldkast Pegeo KVSP1-413', tekening: 'EMS-kast – aanzicht en indeling', status: 'Concept', mmPerEenheid: 1,
+    voet: ['Opbouw volgens de gebouwde kast (foto) en de componentgegevens; bedrading zie 3D-model (klik op een draad: van → naar).', 'Bron: O&K OFK260437 / OFK260960, datasheets ABB, Mean Well, Phoenix Contact, Teltonika, Huawei. Maten in mm.']});
+  FudKader.toon([{naam: 'EMS-kast_2D', titel: 'EMS-kast · 2D-tekening', svg: svgK}]);
+  knop.disabled = false; knop.textContent = '2D-tekening';
+}
+$t('b2D').addEventListener('click', emsTekening);
 
 // ============ MOBIEL: aanraakbediening + pijltjes om te lopen ============
 // 1 vinger: draaien (of rondkijken in loopmodus) · 2 vingers: knijpen = zoomen (lopen = vooruit/achteruit), slepen = schuiven
