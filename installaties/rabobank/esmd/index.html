@@ -129,7 +129,6 @@
     <div class="kaart"><div class="klein">Testen op locatie</div><div class="getal">Ja</div><div class="klein">Pmax ≥ 5 MW</div></div>
   </div>
   <div id="kLet" hidden></div>
-  <div class="kaart" id="wijz"></div>
   <details class="kaart" style="margin-top:12px"><summary><b>Toelichting ESMD</b> (bijlagen, BLOS, hulpvoeding)</summary>
     <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
       <li><b>Eén ESMD voor het hele systeem.</b> De <span class="nSys">3</span> omvormers achter één overdrachtspunt vormen samen één opslageenheid.</li>
@@ -152,6 +151,7 @@
     <button class="knop" id="iMax">Pmax: grootste waarde waarbij alles voldoet</button>
   </div></details>
   <div class="blos-uit" style="margin-top:12px"><div id="lfRes"></div></div>
+  <div class="kaart" id="wijz" style="margin-top:12px"></div>
 
   <div id="secWaarden"><details class="blok"><summary><h2 style="display:inline">ESMD-formulier</h2></summary><h2 class="alleenprint">Waarden voor het ESMD-formulier</h2>
   <p class="klein">Klik een blok open. <span class="st ok">ingevuld</span> = vast of uit datasheet, <span class="st aanname">aanname</span> = indicatief, te bevestigen, <span class="st open">open</span> = nog niet bekend.</p>
@@ -464,7 +464,7 @@ $('exportPdf').onclick = () => {
   ${kloon('secConc')}
   <div style="break-before:page;page-break-before:always"><h2>Voorrekening blindvermogen (BLOS-opzet)</h2>
   <p class="klein">13 load flow cases NBNL CVD v2.0 (p. 82) + punten 3 en 4 (0,4 Pmax) + Pmax-case, zoals de BLOS-tool. Eigen voorcheck; de BLOS-tool geeft het rapport voor bijlage 2.</p>
-  ${res.innerHTML}</div>
+  ${res.innerHTML}${kloon('wijz')}</div>
   <div style="break-before:page;page-break-before:always">${kloon('secWaarden')}</div>
   ${kloon('secOpen')}
   <div class="voet">Indicatieve voorrekening, geen vervanging van de BLOS- of Vision-berekening voor bijlage 2. Bronnen: Systeemcode elektriciteit, NBNL ESM-verificatiedocument v2.0, NBNL-lijst opslageenheden type B (2-9-2026), datasheets WSTECH APS en REPT 5 MWh.</div>
