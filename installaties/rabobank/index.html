@@ -3217,8 +3217,8 @@ const FOTO = (() => {
       // ventilatieroosters onder in de wanden
       for(const dx of [-6.2, 6.2]) doos(8, 0.5, 2.4, M(0x3a4045, 0.7, 0.3), dx, 2.2, D/2 + 0.2, st);
     }
-    // lange kast ca. 3,0 x 0,8 m, h 1,8 m (wegzijde, links op de plaat), vier deuren
-    const ks = new THREE.Group(); { const c = op(0.27, 0.70); ks.position.set(c[0], 1.2, c[1]); ks.rotation.y = -hoek; g.add(ks);
+    // lange kast ca. 3,0 x 0,8 m, h 1,8 m (westkant van de plaat, haaks op de weg), vier deuren
+    const ks = new THREE.Group(); { const c = op(0.15, 0.55); ks.position.set(c[0], 1.2, c[1]); ks.rotation.y = -hoek + Math.PI/2; g.add(ks);   // haaks op de busbaan, deuren naar het westen (Google-bovenaanzicht + foto)
       const W = 30, D = 8, H = 18;
       doos(W, D, 1.2, M(0x2b3035), 0, 0, 0, ks);                                // sokkel
       doos(W, D, H - 1.2, mKast, 0, 1.2, 0, ks);
