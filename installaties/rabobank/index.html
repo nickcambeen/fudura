@@ -145,7 +145,7 @@
     <div class="knopGrid" id="varKnoppen"><button data-var="7.5">7,5 MW · 3 rijen</button><button data-var="10">10 MW · 4 rijen (ESMD)</button></div>
     <label title="OVK (O&amp;K FUSE-kast OFK252082) voor de hulpvoeding van de containers en de EMS-kasten, gevoed vanuit de HVK van de klant">OVK aux-voeding <input type="checkbox" id="tFuse"></label>
     <button id="t2D" class="pBreed" style="border-color:#1b4f8a;color:#1b4f8a">2D-tekening maken</button>
-    <div class="pInfo">Rabobank hoofdkantoor Utrecht (nieuwbouw), aanvraag via Sweco. 3 × (CS EOS 2.500 kVA + PCS 2,5 MW + REPT 5 MWh). Geen CS AUX: de hulpvoeding komt uit een OVK langs het hek, gevoed vanuit de HVK van de klant (groep ca. 250 A, aanname). Trafo's gevoed vanuit de centrale MS-installatie van de klant (buiten scope). Beoogde plek: grasveld bij de busbaan, Croeselaan 18 (zet "Luchtfoto" aan).</div>
+    <div class="pInfo">Rabobank hoofdkantoor Utrecht (nieuwbouw), aanvraag via Sweco. 3 × (CS EOS 2.500 kVA + PCS 2,5 MW + REPT 5 MWh). Geen CS AUX: de hulpvoeding komt uit een OVK langs het hek, gevoed vanuit de HVK van de klant (groep ca. 250 A, aanname). Trafo's gevoed vanuit de centrale MS-installatie van de klant (buiten scope). Beoogde plek: grasveld Rabostraat / Valeriusbaan (busbaan), ca. 335 m² bruto, 305 m² zonder het trafohuisje, ca. 11,5 m breed (ingemeten 22-12). Zet "Luchtfoto" aan.</div>
   </details>
   <details open><summary>Luchtfoto (locatie)</summary>
     <label title="Luchtfoto PDOK (8 cm) onder de opstelling">Luchtfoto tonen <input type="checkbox" id="tFoto"></label>
@@ -155,6 +155,11 @@
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0" class="knoprij">
         <button data-f="n">↑ 1 m</button><button data-f="z">↓ 1 m</button><button data-f="w">← 1 m</button><button data-f="o">→ 1 m</button>
         <button data-f="l">⟲ 5°</button><button data-f="r">⟳ 5°</button><button data-f="l1">⟲ 1°</button><button data-f="r1">⟳ 1°</button>
+      </div>
+      <div class="rij2" style="margin:4px 0">
+        <label title="Grasveld en trafohuisje, ingemeten in Google Maps (Nick, 22-12)">Locatie ingemeten <input type="checkbox" id="lLoc" checked></label>
+        <label title="BRK kadastrale percelen (PDOK)">Kadaster <input type="checkbox" id="lBrk" checked></label>
+        <label title="BAG-panden (PDOK)">BAG-panden <input type="checkbox" id="lBag" checked></label>
       </div>
       <label>Doorzichtig <input type="range" id="fotoOp" min="0.3" max="1" step="0.05" value="1" style="width:110px"></label>
       <div class="pInfo" id="fotoStand" style="margin-top:3px"></div>
@@ -3136,8 +3141,8 @@ SIM.t = 12;
 // ============ LUCHTFOTO (PDOK, Web Mercator-tegels) onder de opstelling ============
 const FOTO = (() => {
   const Z = 19, R = 6378137, groep = new THREE.Group(); groep.visible = false; scene.add(groep);
-  let st = { lat:52.08736, lon:5.10962, rot:0, nieuw:true };
-  try { const o = JSON.parse(localStorage.getItem('raboFoto') || 'null'); if(o && isFinite(o.lat)) st = o; } catch(e){}
+  let st = { lat:52.086005, lon:5.111140, rot:31 };
+  try { const o = JSON.parse(localStorage.getItem('raboFoto2') || 'null'); if(o && isFinite(o.lat)) st = o; } catch(e){}
   const bron = [
     (z, x, y) => 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/' + z + '/' + x + '/' + y + '.jpeg',
     (z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x ];
@@ -3161,11 +3166,56 @@ const FOTO = (() => {
       const e = ((tx + 0.5)*256 - c.x)*mpp*10, nn = -((ty + 0.5)*256 - c.y)*mpp*10;  // oost / noord in dm
       pl.position.set(e, 0, -nn); pl.renderOrder = -1; groep.add(pl);
     }
+    lagen();
     plaats();
   }
+  // ---- kaartlagen: ingemeten locatie, kadaster (BRK) en BAG-panden (PDOK OGC API) ----
+  const LOC = { veld:[[52.085901,5.110975],[52.085975,5.110908],[52.085991,5.110941],[52.086009,5.110931],[52.086110,5.111208],[52.086074,5.111359],[52.086028,5.111300],[52.085959,5.111146],[52.085992,5.111114],[52.085959,5.111023],[52.085925,5.111050]],
+                huis:[[52.085959,5.111023],[52.085992,5.111114],[52.085959,5.111146],[52.085925,5.111050]] };
+  const lagenGroep = { loc:new THREE.Group(), brk:new THREE.Group(), bag:new THREE.Group() };
+  const GEO = { brk:null, bag:null, bezig:false };
+  const lok = (lat, lon) => { const mpp = 2*Math.PI*R*Math.cos(st.lat*Math.PI/180)/(256*2**Z), a = pix(st.lat, st.lon), b = pix(lat, lon); return [(b.x - a.x)*mpp*10, (b.y - a.y)*mpp*10]; };  // [x oost, z zuid] in dm
+  function lint(pts, breed, kleur, y, dicht){             // vlak lint over het maaiveld (lijnen zijn in WebGL 1 px)
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color:kleur, depthWrite:false, transparent:true, opacity:0.95 });
+    const n = dicht ? pts.length : pts.length - 1;
+    for(let i = 0; i < n; i++){ const p = pts[i], q = pts[(i + 1)%pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if(L < 1e-6) continue;
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(L, breed), m); b.rotation.x = -Math.PI/2; b.rotation.z = -Math.atan2(q[1] - p[1], q[0] - p[0]);
+      b.position.set((p[0] + q[0])/2, y, (p[1] + q[1])/2); b.renderOrder = 2; g.add(b); }
+    return g;
+  }
+  function vlak(pts, kleur, op, y){ const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1]))); const me = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color:kleur, transparent:true, opacity:op, depthWrite:false, side:THREE.DoubleSide }));
+    me.rotation.x = -Math.PI/2; me.position.y = y; me.renderOrder = 1; return me; }
+  function blok(pts, h, kleur, op){ const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1]))); const geo = new THREE.ExtrudeGeometry(sh, { depth:h, bevelEnabled:false });
+    const me = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:kleur, transparent:op < 1, opacity:op, roughness:0.8 })); me.rotation.x = -Math.PI/2;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color:0x39434a })); e.rotation.x = -Math.PI/2; const g = new THREE.Group(); g.add(me, e); return g; }
+  function ringen(geom){ if(!geom) return []; if(geom.type === 'Polygon') return [geom.coordinates[0]]; if(geom.type === 'MultiPolygon') return geom.coordinates.map(c => c[0]); return []; }
+  async function haal(){
+    if(GEO.bezig || (GEO.brk && GEO.bag)) return; GEO.bezig = true;
+    const d = 0.0018, bb = [st.lon - d*1.6, st.lat - d, st.lon + d*1.6, st.lat + d].map(v => v.toFixed(6)).join(',');
+    const get = async u => { try { const r = await fetch(u); if(!r.ok) throw 0; return await r.json(); } catch(e){ return { features:[] }; } };
+    [GEO.brk, GEO.bag] = await Promise.all([
+      get('https://api.pdok.nl/kadaster/brk-kadastrale-kaart/ogc/v1/collections/perceel/items?f=json&limit=500&bbox=' + bb),
+      get('https://api.pdok.nl/lv/bag/ogc/v1/collections/pand/items?f=json&limit=500&bbox=' + bb) ]);
+    GEO.bezig = false; lagen();
+  }
+  function lagen(){
+    for(const k in lagenGroep){ const g = lagenGroep[k]; g.clear(); groep.add(g); }
+    // ingemeten grasveld + trafohuisje
+    const veld = LOC.veld.map(p => lok(...p)), huis = LOC.huis.map(p => lok(...p));
+    lagenGroep.loc.add(vlak(veld, 0xd8322a, 0.10, 0.6), lint(veld, 3.0, 0xd8322a, 0.8, true));
+    const hb = blok(huis, 27, 0x8d969c, 1); hb.position.y = 0.5; lagenGroep.loc.add(hb);
+    // BRK
+    if(GEO.brk) for(const f of GEO.brk.features) for(const r of ringen(f.geometry)) lagenGroep.brk.add(lint(r.map(c => lok(c[1], c[0])), 1.6, 0xf2c81e, 0.7, true));
+    // BAG
+    if(GEO.bag) for(const f of GEO.bag.features) for(const r of ringen(f.geometry)){ const pts = r.map(c => lok(c[1], c[0])); if(pts.length < 3) continue;
+      const g = blok(pts, 60, 0xc9d3da, 0.35); g.position.y = 0.4; lagenGroep.bag.add(g); lagenGroep.bag.add(lint(pts, 1.2, 0x5d7a92, 0.75, true)); }
+    zichtLagen();
+  }
+  function zichtLagen(){ const z = id => { const e = document.getElementById(id); return !e || e.checked; };
+    lagenGroep.loc.visible = z('lLoc'); lagenGroep.brk.visible = z('lBrk'); lagenGroep.bag.visible = z('lBag'); }
   function plaats(){                                     // noord = −z van de foto; de opstelling draait t.o.v. noord
     const M = midden(); groep.position.set(M.x, 0.3, M.z); groep.rotation.y = -st.rot*Math.PI/180;
-    try { localStorage.setItem('raboFoto', JSON.stringify(st)); } catch(e){}
+    try { localStorage.setItem('raboFoto2', JSON.stringify(st)); } catch(e){}
     const el = document.getElementById('fotoStand');
     if(el) el.innerHTML = 'Midden opstelling: <b>' + st.lat.toFixed(6) + ', ' + st.lon.toFixed(6) + '</b> · draaiing ' + st.rot + '°';
   }
@@ -3182,13 +3232,14 @@ const FOTO = (() => {
     } catch(e){ alert('Adres niet gevonden. Plak de coördinaten uit Google Maps.'); }
   }
   window.FOTO = null;
-  return { groep, st, bouw, plaats, schuif, zoek, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
+  return { groep, st, bouw, plaats, schuif, zoek, haal, zichtLagen, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
 })();
 window.FOTO = FOTO;
 {
   const cb = document.getElementById('tFoto'), bed = document.getElementById('fotoBed');
-  cb.onchange = () => { FOTO.groep.visible = cb.checked; bed.style.display = cb.checked ? '' : 'none'; ground.visible = !cb.checked; if(cb.checked && !FOTO.groep.children.length){ if(FOTO.st.nieuw){ delete FOTO.st.nieuw; FOTO.zoek('Croeselaan 18, Utrecht').then(() => { document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6); }); } else FOTO.bouw(); } };
-  if(!FOTO.st.nieuw) document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6);
+  cb.onchange = () => { FOTO.groep.visible = cb.checked; bed.style.display = cb.checked ? '' : 'none'; ground.visible = !cb.checked; if(cb.checked && !FOTO.groep.children.length){ FOTO.bouw(); FOTO.haal(); } };
+  ['lLoc', 'lBrk', 'lBag'].forEach(id => document.getElementById(id).onchange = () => FOTO.zichtLagen());
+  document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6);
   document.getElementById('fotoZoek').onclick = () => FOTO.zoek(document.getElementById('fotoQ').value);
   document.getElementById('fotoQ').onkeydown = e => { if(e.key === 'Enter') FOTO.zoek(e.target.value); };
   document.getElementById('fotoOp').oninput = e => FOTO.zet(+e.target.value);
