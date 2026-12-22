@@ -3274,6 +3274,28 @@ const FOTO = (() => {
     const rh = (l, b) => [[-l, -b], [l, -b], [l, b], [-l, b]].map(([x, y]) => [c3.u + x*du[0] + y*dv[0], c3.v + x*du[1] + y*dv[1]]);
     g.add(lint(uvP([[1.50 - 4.5, 1.0 - 4.5], [16.56 + 4.5, 1.0 - 4.5], [16.56 + 4.5, 3.44 + 4.5], [1.50 - 4.5, 3.44 + 4.5]]), 1.4, 0xe8901a, 1.1, true));
     g.add(lint(uvP(rh(3.03 + 4.5, 1.22 + 4.5)), 1.4, 0xe8901a, 1.1, true));
+    // hekwerk 2,0 m op de rand van het veld (= erfgrens volgens inmeting)
+    const VUV = [[-3.61,11.86],[-3.30,2.43],[-0.45,2.07],[0,0],[22.03,0.12],[28.82,8.88],[22.73,11.19],[9.74,12.35],[9.76,8.07],[2.53,8.01],[2.16,12.21]];
+    const hp = uvP(VUV), mPaal = new THREE.MeshStandardMaterial({ color:0x3b4a3f, roughness:0.6, metalness:0.4 });
+    for(let i = 0; i < hp.length; i++){ const p = hp[i], q = hp[(i + 1)%hp.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+      const pan = new THREE.Mesh(new THREE.PlaneGeometry(L, 20), matHekGaas); pan.position.set((p[0] + q[0])/2, 10, (p[1] + q[1])/2); pan.rotation.y = -ang; g.add(pan);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(L, 0.5, 0.5), mPaal); rail.position.set((p[0] + q[0])/2, 20, (p[1] + q[1])/2); rail.rotation.y = -ang; g.add(rail);
+      const n = Math.max(1, Math.ceil(L/25)); for(let k = 0; k <= n; k++){ const t = k/n, pl = new THREE.Mesh(new THREE.BoxGeometry(0.7, 20.5, 0.7), mPaal); pl.position.set(p[0] + t*(q[0] - p[0]), 10.25, p[1] + t*(q[1] - p[1])); g.add(pl); } }
+    // erfgrens 2,5 m naar binnen (rood): inwendige offset van de veldcontour
+    { let A = 0; for(let i = 0; i < VUV.length; i++){ const p = VUV[i], q = VUV[(i + 1)%VUV.length]; A += p[0]*q[1] - q[0]*p[1]; }
+      const sg = A > 0 ? 1 : -1, d = 2.5, N = VUV.length, lijnen = [];
+      for(let i = 0; i < N; i++){ const p = VUV[i], q = VUV[(i + 1)%N], L = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -sg*(q[1] - p[1])/L, ny = sg*(q[0] - p[0])/L;
+        lijnen.push([[p[0] + nx*d, p[1] + ny*d], [q[0] + nx*d, q[1] + ny*d]]); }
+      const snij = (a, b) => { const [p1, p2] = a, [p3, p4] = b, d1 = [p2[0] - p1[0], p2[1] - p1[1]], d2 = [p4[0] - p3[0], p4[1] - p3[1]], den = d1[0]*d2[1] - d1[1]*d2[0];
+        if(Math.abs(den) < 1e-9) return p2; const t = ((p3[0] - p1[0])*d2[1] - (p3[1] - p1[1])*d2[0])/den; return [p1[0] + t*d1[0], p1[1] + t*d1[1]]; };
+      const off = lijnen.map((l, i) => snij(lijnen[(i - 1 + N)%N], l));
+      g.add(lint(uvP(off), 1.0, 0xd8322a, 1.2, true)); }
+    // toelichting
+    const tag = (txt, u, v, w, kl) => { const q = lokC(geo(u, v)), sp = tagSprite(txt, q[0], 46, q[1], w, kl); g.add(sp); };
+    tag('PGS 37-1 M52: 4,5 m vrij rond cluster → over parkeerplaats en busbaan', 4, -7, 190, '#c2571a');
+    tag('Erfgrens 2,5 m (rode lijn binnen het hek): containers op ~1 m', 22, -3.5, 160, '#b3261e');
+    tag('MS-deur CS 1 valt buiten het veld · dicht bij water', -1, 16, 150, '#b3261e');
+    tag('Busbaan: CS 2/3 op 0,6–1,0 m, aanrijdbeveiliging nodig', 18, 16, 150, '#b3261e');
   }
   function ringen(geom){ if(!geom) return []; if(geom.type === 'Polygon') return [geom.coordinates[0]]; if(geom.type === 'MultiPolygon') return geom.coordinates.map(c => c[0]); return []; }
   async function haal(){
