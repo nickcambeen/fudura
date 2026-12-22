@@ -3247,18 +3247,22 @@ const FOTO = (() => {
   // a = hoek in graden van de lokale x-as t.o.v. u (richting v positief)
   const SCH = {
     bc:  [ { u:4.53, v:2.22, a:0 }, { u:13.53, v:2.22, a:0 }, { u:23.58, v:5.91, a:52.2 } ],          // deuren (lokaal +z) naar het gangpad
-    pcs: [ { u:-0.31, v:6.07, a:-90 }, { u:13.24, v:6.07, a:-90 }, { u:18.11, v:6.07, a:-90 } ],     // lange zijde langs u, deuren naar container en station
+    pcs: [ { u:-0.31, v:6.43, a:0 }, { u:13.24, v:6.43, a:0 }, { u:18.11, v:6.43, a:0 } ],           // lange zijde langs v: DC-kant naar de container, AC-kant naar het station; deuren op de lange zijden (±u)
     cs:  [ { u:-0.30, v:9.94, a:0 }, { u:13.235, v:9.87, a:90 }, { u:18.105, v:9.87, a:-90 } ]       // a=0: LS-deur naar de PCS (−v); ±90: LS-deur naar het gedeelde gangpad
   };
-  const ZONES = [   // [u1, v1, u2, v2, kleur, label]
+  const ZONES = [   // [u1, v1, u2, v2, kleur]
     [1.50, 3.44, 16.56, 5.44, 0x2f9e44],                 // gangpad containerdeuren / DC (2,0 m)
-    [-1.30, 6.70, 0.68, 8.50, 0x2f9e44],                 // PCS 1 → LS-deur CS 1 (1,8 m)
+    [-2.94, 5.44, -0.94, 7.42, 0x2f9e44],                // PCS 1 deurzijde west (APS 2,0 m)
+    [0.32, 5.44, 2.32, 7.42, 0x2f9e44],                  // PCS 1 deurzijde oost
+    [-1.47, 7.42, 0.87, 8.50, 0xe8901a],                 // PCS 1 → LS-deur CS 1: 1,1 m (Alfen 1,85 m)
     [-1.47, 11.37, 0.87, 13.37, 0xd8322a],               // MS-deur CS 1 (2,0 m): valt buiten het veld
+    [10.61, 5.44, 12.61, 7.42, 0x2f9e44],                // PCS 2 deurzijde west
+    [13.87, 5.44, 17.48, 7.42, 0x2f9e44],                // tussen PCS 2 en PCS 3: 3,6 m (2 × deurzijde, gedeeld)
+    [18.74, 5.44, 20.74, 7.42, 0x2f9e44],                // PCS 3 deurzijde oost
     [9.80, 8.70, 11.80, 11.04, 0x2f9e44],                // MS-deur CS 2 (2,0 m tot het huisje)
     [14.67, 8.70, 16.67, 11.04, 0x2f9e44],               // gedeeld LS-gangpad CS 2 / CS 3 (2,0 m)
     [19.54, 8.70, 21.54, 11.04, 0x2f9e44],               // MS-deur CS 3 (2,0 m)
-    [11.80, 11.04, 19.54, 12.14, 0xe8901a],              // zijkant CS 2/3 → rand busbaan: 0,6–1,0 m (Alfen 1,10 m)
-    [12.25, 6.70, 19.10, 8.70, 0x2f9e44]                 // PCS 2/3 → station (2,0 m)
+    [11.80, 11.04, 19.54, 12.14, 0xe8901a]               // zijkant CS 2/3 → rand busbaan: 0,6–1,0 m (Alfen 1,10 m)
   ];
   function schets(lokC){
     const g = lagenGroep.sch, M = modellen(), zet = (obj, d) => { const q = lokC(geo(d.u, d.v)); obj.position.set(q[0], 0, q[1]); obj.rotation.y = BASIS - d.a*Math.PI/180; g.add(obj); };
