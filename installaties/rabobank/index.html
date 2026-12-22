@@ -3192,6 +3192,42 @@ const FOTO = (() => {
   function blok(pts, h, kleur, op){ const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], -p[1]))); const geo = new THREE.ExtrudeGeometry(sh, { depth:h, bevelEnabled:false });
     const me = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color:kleur, transparent:op < 1, opacity:op, roughness:0.8 })); me.rotation.x = -Math.PI/2;
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color:0x39434a })); e.rotation.x = -Math.PI/2; const g = new THREE.Group(); g.add(me, e); return g; }
+  // bestaand trafohuisje + lange kast op de betonplaat (naar foto Nick 22-12; maten geschat)
+  function bestaand(h){                                  // h = [p10, p9, p8, p11] in dm: p10→p9 langs de plaat (7,2 m), p10→p11 dwars (4,2 m)
+    const g = new THREE.Group(), A = h[0], ux = [h[1][0] - A[0], h[1][1] - A[1]], vx = [h[3][0] - A[0], h[3][1] - A[1]];
+    const Lu = Math.hypot(...ux), Lv = Math.hypot(...vx), hoek = Math.atan2(ux[1], ux[0]);
+    const op = (a, b) => [A[0] + a*ux[0] + b*vx[0], A[1] + a*ux[1] + b*vx[1]];
+    const M = (c, r = 0.85, m = 0.05) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:m });
+    const mWand = M(0x5b636a), mDeur = M(0xb9c1c6, 0.7, 0.15), mDak = M(0x6b7379, 0.8), mKast = M(0x3e464d, 0.6, 0.25), mBeton = M(0xa9aca8, 0.95, 0), mGeel = M(0xf2c81e, 0.6, 0);
+    const doos = (w, d, hh, mat, x, y, z, par) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), mat); b.position.set(x, y + hh/2, z); b.castShadow = true; (par || g).add(b); return b; };
+    // betonplaat over de hele contour van het huisje
+    const plaat = new THREE.Group(); { const c = op(0.5, 0.5); plaat.position.set(c[0], 0, c[1]); plaat.rotation.y = -hoek; doos(Lu, Lv, 1.2, mBeton, 0, 0, 0, plaat); g.add(plaat); }
+    // compactstation ca. 2,6 x 2,3 m, h 2,45 m (veldzijde, rechts op de plaat)
+    const st = new THREE.Group(); { const c = op(0.62, 0.40); st.position.set(c[0], 1.2, c[1]); st.rotation.y = -hoek; g.add(st);
+      const W = 26, D = 23, H = 23.5;
+      doos(W, D, H, mWand, 0, 0, 0, st);
+      doos(W + 2.4, D + 2.4, 1.0, mDak, 0, H, 0, st);                       // dakplaat met overstek
+      doos(W + 0.6, D + 0.6, 0.6, mDak, 0, H - 0.6, 0, st);
+      // deuren: twee lichte deuren op de lange zijde (veldzijde) en één op de kopse kant
+      for(const dx of [-6.2, 6.2]){ doos(11.2, 0.4, 20.5, mDeur, dx, 1.2, -D/2 - 0.2, st);
+        doos(0.6, 0.8, 1.6, M(0x2a2f33, 0.4, 0.6), dx + (dx < 0 ? 4.6 : -4.6), 10, -D/2 - 0.6, st); }   // greep
+      doos(0.4, 11, 20.5, mDeur, W/2 + 0.2, 1.2, 2.5, st);
+      doos(1.4, 0.3, 1.4, mGeel, -9, 18.5, -D/2 - 0.45, st);                  // waarschuwingsbordje
+      // ventilatieroosters onder in de wanden
+      for(const dx of [-6.2, 6.2]) doos(8, 0.5, 2.4, M(0x3a4045, 0.7, 0.3), dx, 2.2, D/2 + 0.2, st);
+    }
+    // lange kast ca. 3,0 x 0,8 m, h 1,8 m (wegzijde, links op de plaat), vier deuren
+    const ks = new THREE.Group(); { const c = op(0.27, 0.70); ks.position.set(c[0], 1.2, c[1]); ks.rotation.y = -hoek; g.add(ks);
+      const W = 30, D = 8, H = 18;
+      doos(W, D, 1.2, M(0x2b3035), 0, 0, 0, ks);                                // sokkel
+      doos(W, D, H - 1.2, mKast, 0, 1.2, 0, ks);
+      doos(W + 0.8, D + 0.8, 0.5, M(0x4a535a, 0.6, 0.3), 0, H, 0, ks);          // dakkap
+      for(let i = 0; i < 4; i++){ const x = -W/2 + W/8 + i*W/4;
+        doos(W/4 - 0.5, 0.25, H - 2.4, M(0x464f56, 0.55, 0.3), x, 1.8, -D/2 - 0.12, ks);
+        doos(0.5, 0.6, 1.8, M(0x1f2327, 0.4, 0.6), x + W/8 - 1.4, 9, -D/2 - 0.4, ks); }
+    }
+    return g;
+  }
   function ringen(geom){ if(!geom) return []; if(geom.type === 'Polygon') return [geom.coordinates[0]]; if(geom.type === 'MultiPolygon') return geom.coordinates.map(c => c[0]); return []; }
   async function haal(){
     if(GEO.bezig || (GEO.brk && GEO.bag)) return; GEO.bezig = true;
@@ -3209,7 +3245,7 @@ const FOTO = (() => {
     const veld = LOC.veld.map(lokC), huis = LOC.huis.map(lokC);
     { const el = document.getElementById('locOff'); if(el) el.textContent = (st.locE || st.locN) ? 'oost ' + (st.locE || 0).toFixed(2).replace('.', ',') + ' m, noord ' + (st.locN || 0).toFixed(2).replace('.', ',') + ' m' : 'niet verschoven'; }
     lagenGroep.loc.add(vlak(veld, 0xd8322a, 0.10, 0.6), lint(veld, 3.0, 0xd8322a, 0.8, true));
-    const hb = blok(huis, 27, 0x8d969c, 1); hb.position.y = 0.5; lagenGroep.loc.add(hb);
+    lagenGroep.loc.add(bestaand(huis));
     // BRK
     if(GEO.brk) for(const f of GEO.brk.features) for(const r of ringen(f.geometry)) lagenGroep.brk.add(lint(r.map(c => lok(c[1], c[0])), 1.6, 0xf2c81e, 0.7, true));
     // BAG
