@@ -163,7 +163,7 @@
       </div>
       <div class="pInfo" style="margin:2px 0">Rode contour bijschuiven (Google-foto ligt iets verschoven t.o.v. PDOK): <span id="locOff"></span></div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0 4px" class="knoprij">
-        <button data-c="n">↑</button><button data-c="z">↓</button><button data-c="w">←</button><button data-c="o">→</button><button data-c="0" title="Terug naar de ingemeten coördinaten">0</button>
+        <button data-c="n">↑</button><button data-c="z">↓</button><button data-c="w">←</button><button data-c="o">→</button><button data-c="0" title="Terug naar de vaste uitlijning (oost −0,86 m, noord −0,52 m)">0</button>
       </div>
       <label>Doorzichtig <input type="range" id="fotoOp" min="0.3" max="1" step="0.05" value="1" style="width:110px"></label>
       <div class="pInfo" id="fotoStand" style="margin-top:3px"></div>
@@ -3145,8 +3145,8 @@ SIM.t = 12;
 // ============ LUCHTFOTO (PDOK, Web Mercator-tegels) onder de opstelling ============
 const FOTO = (() => {
   const Z = 19, R = 6378137, groep = new THREE.Group(); groep.visible = false; scene.add(groep);
-  let st = { lat:52.086005, lon:5.111140, rot:31 };
-  try { const o = JSON.parse(localStorage.getItem('raboFoto2') || 'null'); if(o && isFinite(o.lat)) st = o; } catch(e){}
+  let st = { lat:52.086024, lon:5.111190, rot:31, locE:-0.86, locN:-0.52 };   // uitgelijnd door Nick 22-12
+  try { const o = JSON.parse(localStorage.getItem('raboFoto3') || 'null'); if(o && isFinite(o.lat)) st = o; } catch(e){}
   const bron = [
     (z, x, y) => 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/' + z + '/' + x + '/' + y + '.jpeg',
     (z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x ];
@@ -3221,7 +3221,7 @@ const FOTO = (() => {
     lagenGroep.loc.visible = z('lLoc'); lagenGroep.brk.visible = z('lBrk'); lagenGroep.bag.visible = z('lBag'); }
   function plaats(){                                     // noord = −z van de foto; de opstelling draait t.o.v. noord
     const M = midden(); groep.position.set(M.x, 0.3, M.z); groep.rotation.y = -st.rot*Math.PI/180;
-    try { localStorage.setItem('raboFoto2', JSON.stringify(st)); } catch(e){}
+    try { localStorage.setItem('raboFoto3', JSON.stringify(st)); } catch(e){}
     const el = document.getElementById('fotoStand');
     if(el) el.innerHTML = 'Midden opstelling: <b>' + st.lat.toFixed(6) + ', ' + st.lon.toFixed(6) + '</b> · draaiing ' + st.rot + '°';
   }
@@ -3252,7 +3252,7 @@ window.FOTO = FOTO;
   const rad = () => FOTO.st.rot*Math.PI/180;
   document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     const f = b.dataset.c, r = rad(), st = FOTO.st, d = 0.5;
-    if(f === '0'){ st.locE = 0; st.locN = 0; }
+    if(f === '0'){ st.locE = -0.86; st.locN = -0.52; }
     else { const v = { n:[0, -d], z:[0, d], w:[-d, 0], o:[d, 0] }[f], dx = v[0], dz = v[1];
       st.locE = (st.locE || 0) + dx*Math.cos(r) + dz*Math.sin(r); st.locN = (st.locN || 0) - (-dx*Math.sin(r) + dz*Math.cos(r)); }
     FOTO.lagen(); FOTO.plaats();
