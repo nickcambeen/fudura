@@ -161,6 +161,10 @@
         <label title="BRK kadastrale percelen (PDOK)">Kadaster <input type="checkbox" id="lBrk" checked></label>
         <label title="BAG-panden (PDOK)">BAG-panden <input type="checkbox" id="lBag" checked></label>
       </div>
+      <div class="pInfo" style="margin:2px 0">Rode contour bijschuiven (Google-foto ligt iets verschoven t.o.v. PDOK): <span id="locOff"></span></div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0 4px" class="knoprij">
+        <button data-c="n">↑</button><button data-c="z">↓</button><button data-c="w">←</button><button data-c="o">→</button><button data-c="0" title="Terug naar de ingemeten coördinaten">0</button>
+      </div>
       <label>Doorzichtig <input type="range" id="fotoOp" min="0.3" max="1" step="0.05" value="1" style="width:110px"></label>
       <div class="pInfo" id="fotoStand" style="margin-top:3px"></div>
     </div>
@@ -3201,7 +3205,9 @@ const FOTO = (() => {
   function lagen(){
     for(const k in lagenGroep){ const g = lagenGroep[k]; g.clear(); groep.add(g); }
     // ingemeten grasveld + trafohuisje
-    const veld = LOC.veld.map(p => lok(...p)), huis = LOC.huis.map(p => lok(...p));
+    const oE = (st.locE || 0)*10, oN = (st.locN || 0)*10, lokC = p => { const q = lok(...p); return [q[0] + oE, q[1] - oN]; };
+    const veld = LOC.veld.map(lokC), huis = LOC.huis.map(lokC);
+    { const el = document.getElementById('locOff'); if(el) el.textContent = (st.locE || st.locN) ? 'oost ' + (st.locE || 0).toFixed(2).replace('.', ',') + ' m, noord ' + (st.locN || 0).toFixed(2).replace('.', ',') + ' m' : 'niet verschoven'; }
     lagenGroep.loc.add(vlak(veld, 0xd8322a, 0.10, 0.6), lint(veld, 3.0, 0xd8322a, 0.8, true));
     const hb = blok(huis, 27, 0x8d969c, 1); hb.position.y = 0.5; lagenGroep.loc.add(hb);
     // BRK
@@ -3232,7 +3238,7 @@ const FOTO = (() => {
     } catch(e){ alert('Adres niet gevonden. Plak de coördinaten uit Google Maps.'); }
   }
   window.FOTO = null;
-  return { groep, st, bouw, plaats, schuif, zoek, haal, zichtLagen, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
+  return { groep, st, bouw, plaats, schuif, zoek, haal, zichtLagen, lagen, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
 })();
 window.FOTO = FOTO;
 {
@@ -3244,6 +3250,13 @@ window.FOTO = FOTO;
   document.getElementById('fotoQ').onkeydown = e => { if(e.key === 'Enter') FOTO.zoek(e.target.value); };
   document.getElementById('fotoOp').oninput = e => FOTO.zet(+e.target.value);
   const rad = () => FOTO.st.rot*Math.PI/180;
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    const f = b.dataset.c, r = rad(), st = FOTO.st, d = 0.5;
+    if(f === '0'){ st.locE = 0; st.locN = 0; }
+    else { const v = { n:[0, -d], z:[0, d], w:[-d, 0], o:[d, 0] }[f], dx = v[0], dz = v[1];
+      st.locE = (st.locE || 0) + dx*Math.cos(r) + dz*Math.sin(r); st.locN = (st.locN || 0) - (-dx*Math.sin(r) + dz*Math.cos(r)); }
+    FOTO.lagen(); FOTO.plaats();
+  });
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     const f = b.dataset.f, r = rad();
     // pijlen werken in schermrichting van de opstelling: ↑ = langs −z van de opstelling
