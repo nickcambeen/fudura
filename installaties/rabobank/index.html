@@ -160,6 +160,7 @@
         <label title="Grasveld en trafohuisje, ingemeten in Google Maps (Nick, 22-12)">Locatie ingemeten <input type="checkbox" id="lLoc" checked></label>
         <label title="BRK kadastrale percelen (PDOK)">Kadaster <input type="checkbox" id="lBrk" checked></label>
         <label title="BAG-panden (PDOK)">BAG-panden <input type="checkbox" id="lBag" checked></label>
+        <label title="Indeling volgens schets Nick 22-12: 2 containers langs de Rabostraat, 1 schuin in de oostpunt, PCS + compactstation per systeem. Groen = vrije ruimte ok, rood = knelpunt, oranje = PGS-zone 4,5 m">Schets Nick <input type="checkbox" class="oranje" id="lSch"></label>
       </div>
       <div class="pInfo" style="margin:2px 0">Rode contour bijschuiven (Google-foto ligt iets verschoven t.o.v. PDOK): <span id="locOff"></span></div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0 4px" class="knoprij">
@@ -3176,7 +3177,7 @@ const FOTO = (() => {
   // ---- kaartlagen: ingemeten locatie, kadaster (BRK) en BAG-panden (PDOK OGC API) ----
   const LOC = { veld:[[52.085901,5.110975],[52.085975,5.110908],[52.085991,5.110941],[52.086009,5.110931],[52.086110,5.111208],[52.086074,5.111359],[52.086028,5.111300],[52.085959,5.111146],[52.085992,5.111114],[52.085959,5.111023],[52.085925,5.111050]],
                 huis:[[52.085959,5.111023],[52.085992,5.111114],[52.085959,5.111146],[52.085925,5.111050]] };
-  const lagenGroep = { loc:new THREE.Group(), brk:new THREE.Group(), bag:new THREE.Group() };
+  const lagenGroep = { loc:new THREE.Group(), brk:new THREE.Group(), bag:new THREE.Group(), sch:new THREE.Group() };
   const GEO = { brk:null, bag:null, bezig:false };
   const lok = (lat, lon) => { const mpp = 2*Math.PI*R*Math.cos(st.lat*Math.PI/180)/(256*2**Z), a = pix(st.lat, st.lon), b = pix(lat, lon); return [(b.x - a.x)*mpp*10, (b.y - a.y)*mpp*10]; };  // [x oost, z zuid] in dm
   function lint(pts, breed, kleur, y, dicht){             // vlak lint over het maaiveld (lijnen zijn in WebGL 1 px)
@@ -3228,6 +3229,48 @@ const FOTO = (() => {
     }
     return g;
   }
+  // ---- indeling volgens schets Nick (22-12): veldstelsel u langs de Rabostraat (vanaf hoek 4), v loodrecht naar de busbaan, in m ----
+  const B59 = 59*Math.PI/180, BASIS = 31*Math.PI/180, P4 = [52.086009, 5.110931];
+  const geo = (u, v) => { const e = u*Math.sin(B59) + v*Math.cos(B59), n = u*Math.cos(B59) - v*Math.sin(B59);
+    return [P4[0] + n/111320, P4[1] + e/(111320*Math.cos(P4[0]*Math.PI/180))]; };
+  let MOD = null;
+  function maak(fn){ const n0 = scene.children.length; fn(); const nieuw = scene.children.slice(n0), inn = new THREE.Group(); nieuw.forEach(c => inn.add(c));
+    const c = new THREE.Box3().setFromObject(inn).getCenter(new THREE.Vector3()); inn.position.set(-c.x, 0, -c.z); const g = new THREE.Group(); g.add(inn); return g; }
+  function modellen(){
+    if(MOD) return MOD;
+    const mt = meshTarget; meshTarget = null;
+    MOD = { bc:[0, 1, 2].map(i => maak(() => batContainer(0, 0, 'BC' + (i + 1), true))),
+            pcs:[0, 1, 2].map(() => maak(() => buildPCS(0, 0))),
+            cs:[0, 1, 2].map(() => maak(() => placeCS({ x1:0, x2:0, y1:0, y2:0 }, false))) };
+    meshTarget = mt; return MOD;
+  }
+  // a = hoek in graden van de lokale x-as t.o.v. u (richting v positief)
+  const SCH = {
+    bc:  [ { u:4.53, v:2.22, a:0 }, { u:13.53, v:2.22, a:0 }, { u:23.58, v:5.91, a:52.2 } ],          // deuren (lokaal +z) naar het gangpad
+    pcs: [ { u:-0.31, v:6.07, a:-90 }, { u:13.24, v:6.07, a:-90 }, { u:18.11, v:6.07, a:-90 } ],     // lange zijde langs u, deuren naar container en station
+    cs:  [ { u:-0.30, v:9.94, a:0 }, { u:13.235, v:9.87, a:90 }, { u:18.105, v:9.87, a:-90 } ]       // a=0: LS-deur naar de PCS (−v); ±90: LS-deur naar het gedeelde gangpad
+  };
+  const ZONES = [   // [u1, v1, u2, v2, kleur, label]
+    [1.50, 3.44, 16.56, 5.44, 0x2f9e44],                 // gangpad containerdeuren / DC (2,0 m)
+    [-1.30, 6.70, 0.68, 8.50, 0x2f9e44],                 // PCS 1 → LS-deur CS 1 (1,8 m)
+    [-1.47, 11.37, 0.87, 13.37, 0xd8322a],               // MS-deur CS 1 (2,0 m): valt buiten het veld
+    [9.80, 8.70, 11.80, 11.04, 0x2f9e44],                // MS-deur CS 2 (2,0 m tot het huisje)
+    [14.67, 8.70, 16.67, 11.04, 0x2f9e44],               // gedeeld LS-gangpad CS 2 / CS 3 (2,0 m)
+    [19.54, 8.70, 21.54, 11.04, 0x2f9e44],               // MS-deur CS 3 (2,0 m)
+    [11.80, 11.04, 19.54, 12.14, 0xe8901a],              // zijkant CS 2/3 → rand busbaan: 0,6–1,0 m (Alfen 1,10 m)
+    [12.25, 6.70, 19.10, 8.70, 0x2f9e44]                 // PCS 2/3 → station (2,0 m)
+  ];
+  function schets(lokC){
+    const g = lagenGroep.sch, M = modellen(), zet = (obj, d) => { const q = lokC(geo(d.u, d.v)); obj.position.set(q[0], 0, q[1]); obj.rotation.y = BASIS - d.a*Math.PI/180; g.add(obj); };
+    M.bc.forEach((o, i) => zet(o, SCH.bc[i])); M.pcs.forEach((o, i) => zet(o, SCH.pcs[i])); M.cs.forEach((o, i) => zet(o, SCH.cs[i]));
+    const uvP = pts => pts.map(p => lokC(geo(p[0], p[1])));
+    for(const z of ZONES){ const r = uvP([[z[0], z[1]], [z[2], z[1]], [z[2], z[3]], [z[0], z[3]]]); g.add(vlak(r, z[4], 0.38, 0.9), lint(r, 0.8, z[4], 1.0, true)); }
+    // PGS 37-1 M52: 4,5 m rond het cluster (containers) — oranje omtrek
+    const c3 = SCH.bc[2], ca = c3.a*Math.PI/180, du = [Math.cos(ca), Math.sin(ca)], dv = [-Math.sin(ca), Math.cos(ca)];
+    const rh = (l, b) => [[-l, -b], [l, -b], [l, b], [-l, b]].map(([x, y]) => [c3.u + x*du[0] + y*dv[0], c3.v + x*du[1] + y*dv[1]]);
+    g.add(lint(uvP([[1.50 - 4.5, 1.0 - 4.5], [16.56 + 4.5, 1.0 - 4.5], [16.56 + 4.5, 3.44 + 4.5], [1.50 - 4.5, 3.44 + 4.5]]), 1.4, 0xe8901a, 1.1, true));
+    g.add(lint(uvP(rh(3.03 + 4.5, 1.22 + 4.5)), 1.4, 0xe8901a, 1.1, true));
+  }
   function ringen(geom){ if(!geom) return []; if(geom.type === 'Polygon') return [geom.coordinates[0]]; if(geom.type === 'MultiPolygon') return geom.coordinates.map(c => c[0]); return []; }
   async function haal(){
     if(GEO.bezig || (GEO.brk && GEO.bag)) return; GEO.bezig = true;
@@ -3251,10 +3294,11 @@ const FOTO = (() => {
     // BAG
     if(GEO.bag) for(const f of GEO.bag.features) for(const r of ringen(f.geometry)){ const pts = r.map(c => lok(c[1], c[0])); if(pts.length < 3) continue;
       const g = blok(pts, 60, 0xc9d3da, 0.35); g.position.y = 0.4; lagenGroep.bag.add(g); lagenGroep.bag.add(lint(pts, 1.2, 0x5d7a92, 0.75, true)); }
+    if(document.getElementById('lSch') && document.getElementById('lSch').checked) schets(lokC);
     zichtLagen();
   }
   function zichtLagen(){ const z = id => { const e = document.getElementById(id); return !e || e.checked; };
-    lagenGroep.loc.visible = z('lLoc'); lagenGroep.brk.visible = z('lBrk'); lagenGroep.bag.visible = z('lBag'); }
+    lagenGroep.loc.visible = z('lLoc'); lagenGroep.brk.visible = z('lBrk'); lagenGroep.bag.visible = z('lBag'); lagenGroep.sch.visible = z('lSch'); }
   function plaats(){                                     // noord = −z van de foto; de opstelling draait t.o.v. noord
     const M = midden(); groep.position.set(M.x, 0.3, M.z); groep.rotation.y = -st.rot*Math.PI/180;
     try { localStorage.setItem('raboFoto3', JSON.stringify(st)); } catch(e){}
@@ -3281,6 +3325,16 @@ window.FOTO = FOTO; window.MAAT = { W, HT };
   const cb = document.getElementById('tFoto'), bed = document.getElementById('fotoBed');
   cb.onchange = () => { FOTO.groep.visible = cb.checked; bed.style.display = cb.checked ? '' : 'none'; ground.visible = !cb.checked; if(cb.checked && !FOTO.groep.children.length){ FOTO.bouw(); FOTO.haal(); } };
   ['lLoc', 'lBrk', 'lBag'].forEach(id => document.getElementById(id).onchange = () => FOTO.zichtLagen());
+  { const verborgen = [];
+    document.getElementById('lSch').onchange = e => {
+      if(e.target.checked){
+        verborgen.length = 0;
+        scene.children.forEach(o => { if(o === FOTO.groep || o.isLight || o === ground || !o.visible) return; verborgen.push(o); o.visible = false; });
+        FOTO.lagen();
+      } else { verborgen.forEach(o => o.visible = true); verborgen.length = 0; }
+      FOTO.zichtLagen();
+    };
+  }
   document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6);
   document.getElementById('fotoZoek').onclick = () => FOTO.zoek(document.getElementById('fotoQ').value);
   document.getElementById('fotoQ').onkeydown = e => { if(e.key === 'Enter') FOTO.zoek(e.target.value); };
