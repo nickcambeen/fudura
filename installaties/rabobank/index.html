@@ -145,7 +145,20 @@
     <div class="knopGrid" id="varKnoppen"><button data-var="7.5">7,5 MW · 3 rijen</button><button data-var="10">10 MW · 4 rijen (ESMD)</button></div>
     <label title="OVK (O&amp;K FUSE-kast OFK252082) voor de hulpvoeding van de containers en de EMS-kasten, gevoed vanuit de HVK van de klant">OVK aux-voeding <input type="checkbox" id="tFuse"></label>
     <button id="t2D" class="pBreed" style="border-color:#1b4f8a;color:#1b4f8a">2D-tekening maken</button>
-    <div class="pInfo">Rabobank hoofdkantoor Utrecht (nieuwbouw), aanvraag via Sweco. 3 × (CS EOS 2.500 kVA + PCS 2,5 MW + REPT 5 MWh). Geen CS AUX: de hulpvoeding komt uit een OVK langs het hek, gevoed vanuit de HVK van de klant (groep ca. 250 A, aanname). Trafo's gevoed vanuit de centrale MS-installatie van de klant (buiten scope). Plek op het terrein nog niet bekend: geen luchtfoto.</div>
+    <div class="pInfo">Rabobank hoofdkantoor Utrecht (nieuwbouw), aanvraag via Sweco. 3 × (CS EOS 2.500 kVA + PCS 2,5 MW + REPT 5 MWh). Geen CS AUX: de hulpvoeding komt uit een OVK langs het hek, gevoed vanuit de HVK van de klant (groep ca. 250 A, aanname). Trafo's gevoed vanuit de centrale MS-installatie van de klant (buiten scope). Beoogde plek: grasveld bij de busbaan, Croeselaan 18 (zet "Luchtfoto" aan).</div>
+  </details>
+  <details open><summary>Luchtfoto (locatie)</summary>
+    <label title="Luchtfoto PDOK (8 cm) onder de opstelling">Luchtfoto tonen <input type="checkbox" id="tFoto"></label>
+    <div id="fotoBed" style="display:none">
+      <div class="pInfo" style="margin:4px 0">Plak coördinaten uit Google Maps (rechtsklik op de plek → coördinaten kopiëren) of zoek een adres. Dat punt komt in het midden van de opstelling.</div>
+      <div style="display:flex;gap:4px;margin:3px 0"><input id="fotoQ" value="" style="flex:1;min-width:0;font:12px system-ui;padding:4px 6px;border:1px solid #c3ccd2;border-radius:5px"><button class="pKnop" id="fotoZoek" style="width:auto;padding:0 8px;font-size:12px">ga</button></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:4px 0" class="knoprij">
+        <button data-f="n">↑ 1 m</button><button data-f="z">↓ 1 m</button><button data-f="w">← 1 m</button><button data-f="o">→ 1 m</button>
+        <button data-f="l">⟲ 5°</button><button data-f="r">⟳ 5°</button><button data-f="l1">⟲ 1°</button><button data-f="r1">⟳ 1°</button>
+      </div>
+      <label>Doorzichtig <input type="range" id="fotoOp" min="0.3" max="1" step="0.05" value="1" style="width:110px"></label>
+      <div class="pInfo" id="fotoStand" style="margin-top:3px"></div>
+    </div>
   </details>
   <details open><summary>Bekijken</summary>
     <div class="knopGrid"><button data-v="0">overzicht</button><button data-v="b">bovenaanzicht</button><button data-v="c">containers</button><button data-v="1">CS EOS</button><button data-v="j">ladderbaan</button><button data-v="v">DC-kabels</button></div>
@@ -3119,6 +3132,75 @@ function simStap(){
 }
 window.simStap = simStap;
 SIM.t = 12;
+
+// ============ LUCHTFOTO (PDOK, Web Mercator-tegels) onder de opstelling ============
+const FOTO = (() => {
+  const Z = 19, R = 6378137, groep = new THREE.Group(); groep.visible = false; scene.add(groep);
+  let st = { lat:52.08736, lon:5.10962, rot:0, nieuw:true };
+  try { const o = JSON.parse(localStorage.getItem('raboFoto') || 'null'); if(o && isFinite(o.lat)) st = o; } catch(e){}
+  const bron = [
+    (z, x, y) => 'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/' + z + '/' + x + '/' + y + '.jpeg',
+    (z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x ];
+  const pix = (lat, lon) => { const n = 256*2**Z, s = Math.sin(lat*Math.PI/180); return { x:(lon + 180)/360*n, y:(0.5 - Math.log((1 + s)/(1 - s))/(4*Math.PI))*n }; };
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+  const midden = () => new THREE.Vector3(XH/2, 0, ZW/2);
+  let tegels = null, tc = null, opac = 1;
+  const mats = [];
+  function bouw(){
+    groep.clear(); mats.length = 0;
+    const mpp = 2*Math.PI*R*Math.cos(st.lat*Math.PI/180)/(256*2**Z);   // m per pixel op deze breedte
+    const c = pix(st.lat, st.lon), tx0 = Math.floor(c.x/256), ty0 = Math.floor(c.y/256), N = 4;
+    for(let dx = -N; dx <= N; dx++) for(let dy = -N; dy <= N; dy++){
+      const tx = tx0 + dx, ty = ty0 + dy, m = 256*mpp*10;                  // tegelmaat in dm
+      const mat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:opac < 1, opacity:opac, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1 });
+      mats.push(mat);
+      const laad = i => loader.load(bron[i](Z, tx, ty), t => { t.encoding = THREE.sRGBEncoding; mat.map = t; mat.needsUpdate = true; }, undefined, () => { if(i + 1 < bron.length) laad(i + 1); });
+      laad(0);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(m, m), mat);
+      pl.rotation.x = -Math.PI/2;
+      const e = ((tx + 0.5)*256 - c.x)*mpp*10, nn = -((ty + 0.5)*256 - c.y)*mpp*10;  // oost / noord in dm
+      pl.position.set(e, 0, -nn); pl.renderOrder = -1; groep.add(pl);
+    }
+    plaats();
+  }
+  function plaats(){                                     // noord = −z van de foto; de opstelling draait t.o.v. noord
+    const M = midden(); groep.position.set(M.x, 0.3, M.z); groep.rotation.y = -st.rot*Math.PI/180;
+    try { localStorage.setItem('raboFoto', JSON.stringify(st)); } catch(e){}
+    const el = document.getElementById('fotoStand');
+    if(el) el.innerHTML = 'Midden opstelling: <b>' + st.lat.toFixed(6) + ', ' + st.lon.toFixed(6) + '</b> · draaiing ' + st.rot + '°';
+  }
+  function schuif(oost, noord){                         // opstelling verschuiven in meters (in de richting van de foto)
+    st.lat += noord/111320; st.lon += oost/(111320*Math.cos(st.lat*Math.PI/180)); bouw();
+  }
+  async function zoek(q){
+    const m = q.match(/(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)/);
+    if(m){ st.lat = +m[1].replace(',', '.'); st.lon = +m[2].replace(',', '.'); bouw(); return; }
+    try {
+      const r = await fetch('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=centroide_ll&q=' + encodeURIComponent(q));
+      const d = await r.json(), p = d.response.docs[0].centroide_ll.match(/POINT\(([\d.]+) ([\d.]+)\)/);
+      st.lon = +p[1]; st.lat = +p[2]; bouw();
+    } catch(e){ alert('Adres niet gevonden. Plak de coördinaten uit Google Maps.'); }
+  }
+  window.FOTO = null;
+  return { groep, st, bouw, plaats, schuif, zoek, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
+})();
+window.FOTO = FOTO;
+{
+  const cb = document.getElementById('tFoto'), bed = document.getElementById('fotoBed');
+  cb.onchange = () => { FOTO.groep.visible = cb.checked; bed.style.display = cb.checked ? '' : 'none'; ground.visible = !cb.checked; if(cb.checked && !FOTO.groep.children.length){ if(FOTO.st.nieuw){ delete FOTO.st.nieuw; FOTO.zoek('Croeselaan 18, Utrecht').then(() => { document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6); }); } else FOTO.bouw(); } };
+  if(!FOTO.st.nieuw) document.getElementById('fotoQ').value = FOTO.st.lat.toFixed(6) + ', ' + FOTO.st.lon.toFixed(6);
+  document.getElementById('fotoZoek').onclick = () => FOTO.zoek(document.getElementById('fotoQ').value);
+  document.getElementById('fotoQ').onkeydown = e => { if(e.key === 'Enter') FOTO.zoek(e.target.value); };
+  document.getElementById('fotoOp').oninput = e => FOTO.zet(+e.target.value);
+  const rad = () => FOTO.st.rot*Math.PI/180;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const f = b.dataset.f, r = rad();
+    // pijlen werken in schermrichting van de opstelling: ↑ = langs −z van de opstelling
+    const stap = (dx, dz) => FOTO.schuif(dx*Math.cos(r) + dz*Math.sin(r), -(-dx*Math.sin(r) + dz*Math.cos(r)));
+    if(f === 'n') stap(0, -1); if(f === 'z') stap(0, 1); if(f === 'w') stap(-1, 0); if(f === 'o') stap(1, 0);
+    if(f[0] === 'l' || f[0] === 'r'){ FOTO.st.rot = (FOTO.st.rot + (f[0] === 'r' ? 1 : -1)*(f.length > 1 ? 1 : 5) + 360) % 360; FOTO.plaats(); }
+  });
+}
 
 function animate(){
   requestAnimationFrame(animate);
