@@ -142,7 +142,7 @@
   <div id="pKop"><h3><a href="../../" style="color:#1b4f8a;text-decoration:none" title="Hoofdmenu">&lsaquo; menu</a> &nbsp;Rabobank Utrecht</h3><button class="pKnop" id="pDicht" title="Paneel sluiten">&times;</button></div>
   <div class="pSub" id="varSub">EOS 7,5 MW / 15 MWh – indicatieve opstelling</div>
   <details open><summary>Variant</summary>
-    <div class="knopGrid" id="varKnoppen"><button data-var="7.5">7,5 MW · 3 rijen</button><button data-var="10">10 MW · 4 rijen (ESMD)</button></div>
+    <div class="knopGrid" id="varKnoppen"><button data-var="2.5">2,5 MW · 1 rij</button><button data-var="5">5 MW · 2 rijen</button><button data-var="7.5">7,5 MW · 3 rijen</button><button data-var="10">10 MW · 4 rijen (ESMD)</button></div>
     <label title="OVK (O&amp;K FUSE-kast OFK252082) voor de hulpvoeding van de containers en de EMS-kasten, gevoed vanuit de HVK van de klant">OVK aux-voeding <input type="checkbox" id="tFuse"></label>
     <button id="t2D" class="pBreed" style="border-color:#1b4f8a;color:#1b4f8a">2D-tekening maken</button>
     <div class="pInfo">Rabobank hoofdkantoor Utrecht (nieuwbouw), aanvraag via Sweco. 3 × (CS EOS 2.500 kVA + PCS 2,5 MW + REPT 5 MWh). Geen CS AUX: de hulpvoeding komt uit een OVK langs het hek, gevoed vanuit de HVK van de klant (groep ca. 250 A, aanname). Trafo's gevoed vanuit de centrale MS-installatie van de klant (buiten scope). Beoogde plek: grasveld Rabostraat / Valeriusbaan (busbaan), ca. 335 m² bruto, 305 m² zonder het trafohuisje, ca. 11,5 m breed (ingemeten 22-12). Zet "Luchtfoto" aan.</div>
@@ -1065,7 +1065,7 @@ const hekH = 25;
 // ============ STANDAARDOPSTELLING iwell Containerized (maten in meters, overgenomen van Getec) ============
 const VARS = {
   // Rabobank: per rij 1 PCS APS2500 met 1 REPT 5 MWh-container (0,5 C); 10 MW = ESMD-variant met een 4e rij
-  '7.5': {N: 3, nBC: 1, pcs: 'APS2500'}, '10': {N: 4, nBC: 1, pcs: 'APS2500'}
+  '2.5': {N: 1, nBC: 1, pcs: 'APS2500'}, '5': {N: 2, nBC: 1, pcs: 'APS2500'}, '7.5': {N: 3, nBC: 1, pcs: 'APS2500'}, '10': {N: 4, nBC: 1, pcs: 'APS2500'}
 };
 const VAR = (() => { const v = new URLSearchParams(location.search).get('v'); return v in VARS ? v : '7.5'; })();
 const NBC = VARS[VAR].nBC, NRIJ = VARS[VAR].N;
@@ -3240,7 +3240,7 @@ const FOTO = (() => {
   window.FOTO = null;
   return { groep, st, bouw, plaats, schuif, zoek, haal, zichtLagen, lagen, zet(o){ opac = o; mats.forEach(m => { m.opacity = o; m.transparent = o < 1; m.needsUpdate = true; }); } };
 })();
-window.FOTO = FOTO;
+window.FOTO = FOTO; window.MAAT = { W, HT };
 {
   const cb = document.getElementById('tFoto'), bed = document.getElementById('fotoBed');
   cb.onchange = () => { FOTO.groep.visible = cb.checked; bed.style.display = cb.checked ? '' : 'none'; ground.visible = !cb.checked; if(cb.checked && !FOTO.groep.children.length){ FOTO.bouw(); FOTO.haal(); } };
