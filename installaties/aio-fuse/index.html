@@ -2122,9 +2122,8 @@ const EMSV = (function(){
     const wg = new THREE.Group(); wg.position.copy(L3(150, 0, 60)); M3.add(wg); const zw = M(0x1c1d1f); cyl(wg, 14, 5, zw, 0, -2.5, 0, null, 6); cyl(wg, 11, 10, zw, 0, -10, 0, null, 6); cyl(wg, 12, 4, zw, 0, 3, 0, null, 6);
     kabel(M3, [V(-70, -650, -20), V(-70, 130, -20), L3(150, -120, 60), L3(150, -10, 60)], 3.4, catM, 60, 8);
     kabel(M3, [L3(150, -14, 60), L3(150, 6, 60), L3(150, 30, 46), L3(170, 30, 46), L3(185, 34, 46), L3(185, 80, 40), L3(185, 92, 34)], 3.3, catM, 10, 8); };
-  setTimeout(() => { GLB('models/ems.glb', sc => { M3.add(sc); fixEmsCat(sc); }); GLB('models/emsdeur.glb', sc => { sc.position.set(-392.5, 0, -236); piv.add(sc); sc.traverse(o => { if(o.isMesh){ o.userData.deur = dr; KLIK.push(o); } }); }); }, 300);
-  // deuraarding veldkast (6 mm² gn/ge, uit het EMS-model): ringkabelschoenen op deurbout en kastbout
-  ringLug(piv, V(-60, 220, -4), '-z', 70); ringLug(M3, V(380.5, 190, 156), '-x', 70);
+  setTimeout(() => { GLB('models/ems.glb', sc => { M3.add(sc); fixEmsCat(sc); }); GLB('models/emsdeur.glb', sc => { sc.position.set(-392.5, 0, -236); piv.add(sc); sc.traverse(o => { if(o.isMesh){ const im = o.material.map && o.material.map.image; if(im && im.width <= 32){ o.visible = false; return; }   /* gn/ge deuraarding uit het EMS-model weg */ o.userData.deur = dr; KLIK.push(o); } }); }); }, 300);
+  // geen deuraarding: de veldkast is van polyester (klasse II) (Nick, 22-12)
   // kabels
   const K2 = new THREE.Group(); KAB.add(K2);
   // kopse kant: kabels aan het einde van de skid recht omlaag door een sparing in de stelcon, onder de plaat door en onder de EMS-kast omhoog (niets los over de plaat)

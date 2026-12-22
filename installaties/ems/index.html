@@ -954,7 +954,7 @@ const PW = 785, PH = 1364, PD = 472, PS = 12;
     for(let k = 0; k < 3; k++){ const x = -160 + k*90; const ring = new THREE.Mesh(new THREE.TorusGeometry(19, 4, 10, 28), rubber); ring.rotation.x = Math.PI/2; ring.position.set(x, yb + 3, -20); PG.add(ring);
       const kegel = new THREE.Mesh(new THREE.CylinderGeometry(k < 2 ? (k ? 5.5 : 7) : 3, 17, 16, 28, 1, true), rubber); kegel.position.set(x, yb + 11, -20); PG.add(kegel);
       if(k === 2) cyl(PG, 3, 1, rubber, x, yb + 19, -20, null, 16); } }
-  // deur (scharnier rechts, handgreep links) met dichting, driepuntsluiting, documentenvak en deuraarding
+  // deur (scharnier rechts, handgreep links) met dichting, driepuntsluiting en documentenvak
   const piv = new THREE.Group(); piv.position.set(PW/2, 0, PD/2); PG.add(piv);
   const deur = new THREE.Group(); deur.position.x = -PW/2; piv.add(deur);
   rbox(deur, PW - 4, PH - 40, 16, 8, polyester, 0, PH/2 + 10, 8); box(deur, PW - 60, PH - 120, 3, M(0xc4c7c1, {roughness: 0.7}), 0, PH/2 + 10, -1.5);
@@ -970,8 +970,7 @@ const PW = 785, PH = 1364, PD = 472, PS = 12;
     g.strokeRect(6, 6, W - 12, H - 12); g.font = 'bold 12px Arial'; g.fillStyle = '#111'; g.fillText('EMS Groot · schema', 14, 24); for(let k = 0; k < 9; k++){ g.beginPath(); g.moveTo(16, 50 + k*24); g.lineTo(W - 16, 50 + k*24); g.stroke(); g.strokeRect(30 + (k % 4)*44, 40 + k*24, 18, 14); } }), 40, PH/2 + 150, -26.6, Math.PI);
   // scharnieren en deurstopper
   for(const y of [140, PH/2 + 10, PH - 120]){ cyl(deur, 7, 50, M(0x9fa39c), PW/2 - 6, y, 10, null, 12); box(deur, 18, 50, 10, M(0x9fa39c), PW/2 - 16, y, 14); }
-  // deuraarding (groen-geel 6 mm²) van de deur naar de kast
-  kabel(deur, [V(PW/2 - 60, 220, -4), V(PW/2 - 40, 200, -40), V(PW/2 - 12, 190, -80)], 3, ader.PE, 10);
+  // geen deuraarding: polyester veldkast (klasse II) hoeft niet geaard te worden (Nick, 22-12)
   // waarschuwingsbord en typeplaat buitenzijde
   const bord = ctex(256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2c400'; g.beginPath(); g.moveTo(128, 20); g.lineTo(236, 200); g.lineTo(20, 200); g.closePath(); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 9; g.stroke();
     g.fillStyle = '#111'; g.beginPath(); g.moveTo(138, 70); g.lineTo(108, 135); g.lineTo(130, 135); g.lineTo(116, 182); g.lineTo(152, 115); g.lineTo(130, 115); g.lineTo(146, 70); g.closePath(); g.fill(); g.font = 'bold 26px Arial'; g.textAlign = 'center'; g.fillText('EMS', 128, 240); });
