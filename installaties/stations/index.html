@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standaard stations · Type 1, 2, 3A, 3B · 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #dfe4e2; font-family: system-ui, sans-serif; overflow: hidden; }
+  #wrap { position: fixed; inset: 0; cursor: grab; touch-action: none; }
+  #titel { position: fixed; left: 16px; top: 12px; max-width: calc(100vw - 340px); font: 600 16px/1.3 system-ui, sans-serif; color: #1d2830;
+    background: rgba(255,255,255,.9); padding: 8px 14px; border-radius: 8px; }
+  #titel span { display: block; font-weight: 400; font-size: 12px; color: #5f6d76; }
+  #terug { position: fixed; left: 16px; bottom: 14px; font: 600 12px system-ui; color: #1b4f8a; background: rgba(255,255,255,.9); padding: 6px 10px; border-radius: 7px; text-decoration: none; }
+  #paneel{position:fixed;top:14px;right:14px;z-index:31;width:290px;max-height:calc(100vh - 28px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid #d5dce1;border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px rgba(20,33,45,.14);box-sizing:border-box}
+  #paneel h3{margin:0 0 2px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#46545c}
+  .pSub{font-size:11px;color:#6b7a83;margin:0 0 8px;line-height:1.4}
+  .pLbl{font:600 10px system-ui,sans-serif;color:#8a979e;text-transform:uppercase;letter-spacing:.05em;margin:8px 0 4px}
+  .knopGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .knopGrid button{font:600 12px system-ui,sans-serif;padding:6px 4px;border:1px solid #c3ccd2;border-radius:7px;background:#fff;color:#2f3b43;cursor:pointer;text-align:center;line-height:1.25}
+  .knopGrid button small{display:block;font-weight:400;font-size:10.5px;color:inherit;opacity:.8}
+  .knopGrid button:hover{background:#eef3f7;border-color:#9fb0bc}
+  .knopGrid button.aan{background:#1b4f8a;border-color:#1b4f8a;color:#fff}
+  .knopGrid button:disabled{opacity:.4;cursor:default}
+  .rij2{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  #paneel label{display:flex;align-items:center;justify-content:space-between;padding:4px 0;cursor:pointer;gap:6px;font-size:12.5px;white-space:nowrap}
+  #paneel input[type=checkbox]{appearance:none;width:26px;height:15px;border-radius:8px;background:#c3ccd2;position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+  #paneel input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  #paneel input[type=checkbox]:checked{background:#1b4f8a}
+  #paneel input[type=checkbox]:checked::after{left:13px}
+  table.spec{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:2px}
+  table.spec td{padding:3px 0;border-top:1px solid #eef1f3;vertical-align:top}
+  table.spec td:first-child{color:#6b7a83;padding-right:8px;white-space:nowrap}
+  .pBreed{margin:8px 0 0;width:100%;padding:7px;border:1px solid #1b4f8a;border-radius:7px;background:#fff;color:#1b4f8a;font:600 12px system-ui,sans-serif;cursor:pointer}
+  .pBreed:hover{background:#eef3f7}
+  #tip{position:fixed;pointer-events:none;background:rgba(29,40,48,.9);color:#fff;font:12px system-ui;padding:4px 8px;border-radius:5px;display:none;z-index:40}
+  @media (max-width:640px){ #paneel{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:48vh} #titel{max-width:calc(100vw - 32px)} #terug{display:none} }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="titel">Standaard stations<span id="sub">Fudura type 1, 2, 3A en 3B</span></div>
+<a id="terug" href="/#installaties">← Installaties</a>
+<div id="tip"></div>
+<div id="paneel">
+  <h3>Stationstype</h3>
+  <p class="pSub">Fudura-standaard (V24). Klik op een deur om hem te openen.</p>
+  <div class="knopGrid" id="typeKnoppen">
+    <button data-t="1a">Type 1<small>Pacto 1 · MS</small></button>
+    <button data-t="1b">Type 1<small>Pacto 2 · MS</small></button>
+    <button data-t="2">Type 2<small>D20H · 630 kVA</small></button>
+    <button data-t="3a">Type 3A<small>D40H · 1750 kVA</small></button>
+    <button data-t="3b">Type 3B<small>D40H · 2000 kVA</small></button>
+  </div>
+  <div class="pLbl">LS-verdeler</div>
+  <div class="knopGrid" id="lsKnoppen">
+    <button data-ls="aut">LS automaat</button>
+    <button data-ls="rek">Automaat + rek</button>
+  </div>
+  <div class="pLbl">Weergave</div>
+  <div class="rij2">
+    <label>Deuren open <input type="checkbox" id="cDeur"></label>
+    <label>Dak weg <input type="checkbox" id="cDak"></label>
+    <label>Vrije ruimte <input type="checkbox" id="cVrij" checked></label>
+    <label>Maatvoering <input type="checkbox" id="cMaat"></label>
+    <label>Kelder <input type="checkbox" id="cKelder"></label>
+    <label>Bovenaanzicht <input type="checkbox" id="cBoven"></label>
+  </div>
+  <div class="pLbl">Gegevens</div>
+  <table class="spec" id="spec"></table>
+  <button class="pBreed" id="b2D">2D-tekening (PDF / DXF / SVG)</button>
+</div>
+
+<script src="/tools/kader.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+/* ---------- gegevens uit de Alfen-tekeningen (mm) ----------
+   Pacto 1/2: MS4412A100 / MS4412A200 (+ -FU); D20H: MS4404A845 / A889 / A881; D40H: MS4408A845 / A889 / A881.
+   Vrije ruimte: voor / achter / links / rechts (rechts = roosterzijde bij de Diabolo's). */
+const TYPES = {
+  '1a': {naam:'Type 1 · Pacto 1', model:'Alfen Pacto 1', soort:'pacto', W:2400, D:1380, H:2350, dakW:2500, dakD:1435, kelder:700,
+         vak:[1270, 650], msDeur:1280, gewicht:7782, vrij:{voor:900, achter:100, links:200, rechts:100}, kva:0, opp:3.58},
+  '1b': {naam:'Type 1 · Pacto 2', model:'Alfen Pacto 2', soort:'pacto', W:3470, D:1380, H:2350, dakW:3570, dakD:1435, kelder:700,
+         vak:[2340, 650], msDeur:2350, gewicht:9712, vrij:{voor:1400, achter:100, links:400, rechts:100}, kva:0, opp:5.11},
+  '2':  {naam:'Type 2 · Diabolo 20H 630 kVA', model:'Alfen Diabolo 20H-AB', soort:'d20', W:1995, D:2640, H:1735, dakW:2030, dakD:2679, voetW:1856, voetD:2450, kelder:500,
+         zones:[829, 964, 285], deurW:1649, deurH:1450, gewicht:8850, trafoKg:1900, vrij:{voor:1850, achter:1850, links:600, rechts:1100}, kva:630, opp:4.3,
+         ls:{aut:'ABB MCCB XT7S, tripunit 1000 A · 1 veld · Icw 25 kA-1s', rek:'Hoofdschakelaar 1250/1000 A · 10,5 velds rek · Icw 25 kA-1s'}},
+  '3a': {naam:'Type 3A · Diabolo 40H 1750 kVA', model:'Alfen Diabolo 40H', soort:'d40', W:2475, D:3060, H:2035, dakW:2510, dakD:3100, voetW:2336, voetD:2870, kelder:600,
+         zones:[783, 1268, 340], deurW:2126, deurH:1600, gewicht:13300, trafoKg:3500, vrij:{voor:1850, achter:1850, links:600, rechts:1110}, kva:1750, opp:6.7,
+         ls:{aut:'ABB Emax E4.2N 3200 A · max. 6 kabels per fase · Icw 48 kA-1s', rek:'Schneider NS3200N · 17 velds rek · Icw 48 kA-1s'}},
+  '3b': {naam:'Type 3B · Diabolo 40H 2000 kVA', model:'Alfen Diabolo 40H', soort:'d40', W:2475, D:3060, H:2035, dakW:2510, dakD:3100, voetW:2336, voetD:2870, kelder:600,
+         zones:[783, 1268, 340], deurW:2126, deurH:1600, gewicht:13550, trafoKg:3750, vrij:{voor:1850, achter:1850, links:600, rechts:1110}, kva:2000, opp:6.7,
+         ls:{aut:'ABB Emax E4.2N 4000 A · max. 8 kabels per fase · Icw 48 kA-1s', rek:'Hoofdschakelaar 4000/3200 A · 20 velds rek · Icw 48 kA-1s'}}
+};
+let TYPE = '3b', LS = 'rek';
+try { const q = new URLSearchParams(location.search); if(TYPES[q.get('t')]) TYPE = q.get('t'); if(q.get('ls') === 'aut') LS = 'aut'; } catch(e){}
+
+/* ---------- three ---------- */
+const wrap = document.getElementById('wrap');
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdfe4e2);
+const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f988f, 0.62));
+const zon = new THREE.DirectionalLight(0xffffff, 0.7); zon.position.set(6, 10, 8); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048);
+Object.assign(zon.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40}); scene.add(zon);
+const grond = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({color: 0xb9c2b4, roughness: 1})); grond.rotation.x = -Math.PI/2; grond.receiveShadow = true; scene.add(grond);
+const grid = new THREE.GridHelper(40, 40, 0xa3ad9f, 0xa3ad9f); grid.position.y = 0.002; grid.material.opacity = 0.35; grid.material.transparent = true; scene.add(grid);
+
+const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: 0.8}, o || {}));
+const mat = {
+  beton: M(0xb9b6ac, {roughness: 0.95}), betonD: M(0x9e9b92, {roughness: 0.95}), deur: M(0xbdb8a6, {roughness: 0.6, metalness: 0.15}),
+  rooster: M(0x8c8a80, {roughness: 0.7}), donker: M(0x1e2326), binnen: M(0xd9d6cc, {roughness: 0.9}), ms: M(0x5b7891, {roughness: 0.5, metalness: 0.3}),
+  msFront: M(0xdde3e8, {roughness: 0.5}), trafo: M(0x6f8a72, {roughness: 0.55, metalness: 0.4}), porselein: M(0xa0522d, {roughness: 0.4}),
+  ls: M(0xe6e8ea, {roughness: 0.5}), emax: M(0x2d3134, {roughness: 0.5}), koper: M(0xc27b3a, {roughness: 0.35, metalness: 0.8}),
+  geel: M(0xf2c400, {roughness: 0.5}), wand: M(0xa9a59b, {roughness: 0.95}), meter: M(0xf2f2ee, {roughness: 0.6})
+};
+function box(par, w, h, d, m, x, y, z, schaduw){ const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if(schaduw !== false){ o.castShadow = true; o.receiveShadow = true; } par.add(o); return o; }
+
+/* wand met openingen: lengte L langs lokale x, hoogte H, dikte t; openingen [{x (midden), y0, w, h}] */
+function wand(par, L, H, t, gaten, m){
+  const g = new THREE.Group(); par.add(g);
+  const xs = [-L/2, L/2]; gaten.forEach(o => { xs.push(o.x - o.w/2, o.x + o.w/2); });
+  xs.sort((a, b) => a - b);
+  for(let i = 0; i < xs.length - 1; i++){
+    const a = xs[i], b = xs[i + 1]; if(b - a < 1e-4) continue; const mx = (a + b)/2;
+    const o = gaten.find(q => mx > q.x - q.w/2 && mx < q.x + q.w/2);
+    if(!o){ box(g, b - a, H, t, m, mx, H/2, 0); continue; }
+    if(o.y0 > 0.001) box(g, b - a, o.y0, t, m, mx, o.y0/2, 0);
+    const top = o.y0 + o.h; if(H - top > 0.001) box(g, b - a, H - top, t, m, mx, top + (H - top)/2, 0);
+  }
+  return g;
+}
+/* rooster (lamellen) op een vlak, lokale x/y, normaal +z */
+function rooster(par, w, h, x, y, z, verticaal){
+  const g = new THREE.Group(); g.position.set(x, y, z); par.add(g);
+  box(g, w, h, 0.02, mat.donker, 0, 0, -0.005, false);
+  if(verticaal){ const n = Math.max(3, Math.round(w/0.045)); for(let i = 0; i < n; i++) box(g, 0.018, h, 0.035, mat.rooster, -w/2 + (i + 0.5)*w/n, 0, 0.012); }
+  else { const n = Math.max(3, Math.round(h/0.05)); for(let i = 0; i < n; i++){ const l = box(g, w, 0.02, 0.045, mat.rooster, 0, -h/2 + (i + 0.5)*h/n, 0.012); l.rotation.x = -0.5; } }
+  return g;
+}
+
+/* ---------- deuren ---------- */
+const deuren = []; const KLIK = [];
+function deur(par, w, h, x, y0, z, nrm, scharnier, naam, vleugels){
+  // nrm: 'z+','z-','x+','x-' ; scharnier: -1 links / +1 rechts (gezien van buiten)
+  const groep = new THREE.Group(); par.add(groep);
+  const rot = {'z+': 0, 'z-': Math.PI, 'x+': Math.PI/2, 'x-': -Math.PI/2}[nrm]; groep.rotation.y = rot; groep.position.set(x, 0, z);
+  const n = vleugels || 1, vw = w/n;
+  for(let k = 0; k < n; k++){
+    const s = n === 2 ? (k === 0 ? -1 : 1) : scharnier;           // scharnierzijde
+    const piv = new THREE.Group(); piv.position.set(n === 2 ? s*w/2 : s*w/2, y0, 0.012); groep.add(piv);
+    const blad = new THREE.Group(); blad.position.x = -s*vw/2; piv.add(blad);
+    box(blad, vw - 0.006, h, 0.03, mat.deur, 0, h/2, 0);
+    box(blad, vw - 0.12, 0.012, 0.004, M(0xa8a392), 0, h*0.75, 0.017, false);
+    box(blad, 0.03, 0.18, 0.04, mat.donker, -s*(vw/2 - 0.08), h*0.5, 0.03, false);              // greep
+    if(k === n - 1 && n === 2 || n === 1){ const bord = box(blad, 0.14, 0.12, 0.004, mat.geel, s*(vw/2 - 0.22)*-1 + 0, h*0.82, 0.017, false); }
+    const d = {piv, s, hoek: 0, doel: 0, naam}; deuren.push(d);
+    blad.traverse(o => { if(o.isMesh){ o.userData.deur = d; KLIK.push(o); } });
+  }
+}
+
+/* ---------- interieur ---------- */
+function msInstallatie(par, w, d, h, x, z, front){  // front: +1 (naar z+) of -1
+  const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  box(g, w, h, d, mat.ms, 0, h/2, 0);
+  box(g, w - 0.04, h*0.42, 0.01, mat.msFront, 0, h*0.68, front*(d/2 + 0.005), false);
+  const n = Math.max(2, Math.round(w/0.36)); for(let i = 0; i < n; i++){ const cx = -w/2 + (i + 0.5)*w/n;
+    box(g, 0.05, 0.05, 0.02, mat.donker, cx, h*0.62, front*(d/2 + 0.01), false); box(g, 0.08, 0.03, 0.02, M(0xd8322a), cx, h*0.78, front*(d/2 + 0.01), false); }
+  return g;
+}
+function trafo(par, L, B, H, x, z){
+  const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  box(g, L*0.62, H*0.82, B*0.7, mat.trafo, 0, 0.12 + H*0.41, 0);
+  box(g, L*0.66, 0.06, B*0.74, mat.trafo, 0, 0.12 + H*0.84, 0);
+  box(g, L*0.7, 0.12, B*0.6, mat.donker, 0, 0.06, 0);                                         // onderstel
+  const nv = Math.round(L*0.6/0.06);                                                         // koelribben voor/achter
+  for(const s of [-1, 1]) for(let i = 0; i < nv; i++) box(g, 0.012, H*0.7, B*0.13, mat.trafo, -L*0.3 + (i + 0.5)*L*0.6/nv, 0.12 + H*0.42, s*(B*0.35 + B*0.065), false);
+  for(const s of [-1, 1]) box(g, 0.1, H*0.6, B*0.5, mat.trafo, s*(L*0.31 + 0.05), 0.12 + H*0.42, 0);   // radiatoren kopse kanten
+  for(let i = 0; i < 3; i++){ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.28, 12), mat.porselein); c.position.set(-0.22 + i*0.22, 0.12 + H*0.87 + 0.14, -B*0.18); g.add(c); }
+  for(let i = 0; i < 4; i++){ const c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.18, 12), mat.porselein); c.position.set(-0.24 + i*0.16, 0.12 + H*0.87 + 0.09, B*0.18); g.add(c); }
+  return g;
+}
+function lsVerdeler(par, w, d, h, x, z, front, rek){
+  const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g);
+  box(g, w, 0.05, d, mat.donker, 0, 0.025, 0);
+  box(g, 0.05, h, d, mat.donker, -w/2, h/2, 0); box(g, 0.05, h, d, mat.donker, w/2, h/2, 0); box(g, w, 0.05, d, mat.donker, 0, h, 0);
+  const ew = rek ? Math.min(0.5, w*0.3) : Math.min(0.55, w*0.45);
+  box(g, ew, 0.42, d*0.8, mat.emax, -w/2 + 0.05 + ew/2 + 0.03, h*0.55, 0);
+  box(g, ew*0.8, 0.2, 0.01, M(0x50565a), -w/2 + 0.05 + ew/2 + 0.03, h*0.58, front*(d*0.4 + 0.005), false);
+  for(let i = 0; i < 3; i++) box(g, w - 0.1, 0.03, 0.01, mat.koper, 0, h*0.82 - i*0.06, -front*d*0.3, false);   // rails
+  if(rek){ const x0 = -w/2 + 0.05 + ew + 0.08, n = Math.max(2, Math.floor((w/2 - 0.05 - x0)/0.1));
+    for(let i = 0; i < n; i++) for(let r = 0; r < 3; r++) box(g, 0.07, 0.11, d*0.5, mat.ls, x0 + 0.05 + i*0.1, h*0.3 + r*0.16, 0); }
+  else for(let i = 0; i < 6; i++) box(g, 0.04, 0.3, 0.03, mat.koper, w*0.05 + i*0.07, h*0.4, front*d*0.2);
+  return g;
+}
+
+/* ---------- station bouwen ---------- */
+let STAT = null, VRIJ = null, MAAT = null, KELDER = null, DAK = null;
+function bouw(){
+  [STAT, VRIJ, MAAT, KELDER].forEach(o => o && scene.remove(o)); deuren.length = 0; KLIK.length = 0;
+  const T = TYPES[TYPE], mm = v => v/1000, W = mm(T.W), D = mm(T.D), H = mm(T.H), t = 0.08;
+  STAT = new THREE.Group(); scene.add(STAT);
+  const sok = T.soort === 'pacto' ? 0 : 0.12;
+  // vloer + sokkel
+  box(STAT, W, 0.04, D, mat.binnen, 0, 0.02, 0);
+  if(sok) box(STAT, mm(T.voetW || T.W), sok, mm(T.voetD || T.D), mat.betonD, 0, sok/2, 0);
+  const hw = H - 0.09;                                                                           // wandhoogte onder dak
+  const voor = [], achter = [], links = [], rechts = [];
+  if(T.soort === 'pacto'){
+    const msW = mm(T.msDeur), mx = -W/2 + 0.06 + mm(T.vak[0])/2, rx = W/2 - 0.06 - mm(T.vak[1])/2;
+    voor.push({x: mx, y0: 0.05, w: msW, h: 1.985}, {x: rx, y0: 0.5, w: 0.46, h: 0.63}, {x: rx, y0: 1.24, w: 0.46, h: 0.63});
+    const wv = wand(STAT, W, hw, t, voor, mat.beton); wv.position.z = D/2 - t/2;
+    deur(STAT, msW, 1.985, mx, 0.05, D/2, 'z+', -1, 'MS-ruimte (netbeheerder)', msW > 1.5 ? 2 : 2);
+    deur(STAT, 0.46, 0.63, rx, 1.24, D/2, 'z+', 1, 'Meetcompartiment (boven)');
+    deur(STAT, 0.46, 0.63, rx, 0.5, D/2, 'z+', 1, 'Meetcompartiment klant (onder)');
+    const wa = wand(STAT, W, hw, t, [], mat.beton); wa.position.z = -D/2 + t/2;
+    for(const s of [-1, 1]){ const wz = wand(STAT, D - 2*t, hw, t, [], mat.beton); wz.rotation.y = Math.PI/2; wz.position.x = s*(W/2 - t/2); }
+    // geribde gevels (zij- en achterkant)
+    rooster(STAT, W - 0.1, hw - 0.1, 0, hw/2, -D/2 - 0.005, true).rotation.y = Math.PI;
+    for(const s of [-1, 1]){ const r = rooster(STAT, D - 0.1, hw - 0.1, s*(W/2 + 0.005), hw/2, 0, true); r.rotation.y = s*Math.PI/2; }
+    // scheiding MS / meet
+    box(STAT, 0.06, hw, D - 2*t, mat.wand, W/2 - 0.06 - mm(T.vak[1]) - 0.03, hw/2, 0);
+    box(STAT, mm(T.vak[1]), 0.04, D - 2*t, mat.wand, rx, 1.12, 0);
+    msInstallatie(STAT, Math.min(mm(T.vak[0]) - 0.15, 2.1), 0.75, 1.45, mx, -0.05, 1);
+    for(const y of [0.5, 1.24]) box(STAT, 0.4, 0.55, 0.25, mat.meter, rx, y + 0.32, -0.2);
+  } else {
+    const [zMs, zTr, zLs] = T.zones.map(mm), dW = mm(T.deurW), dH = mm(T.deurH);
+    const yd = sok + 0.04;
+    voor.push({x: 0, y0: yd, w: dW, h: dH}); achter.push({x: 0, y0: yd, w: dW, h: dH});
+    const zTrMid = D/2 - t - zMs - 0.06 - zTr/2;                                                   // midden trafoveld
+    const trDw = T.soort === 'd40' ? 0.95 : 0.85;
+    rechts.push({x: -zTrMid, y0: yd, w: trDw, h: dH});                                              // rechterwand loopt van voor (−) naar achter (+) in lokale x
+    if(T.soort === 'd40') links.push({x: zTrMid, y0: yd, w: trDw, h: dH});
+    const wv = wand(STAT, W, hw, t, voor, mat.beton); wv.position.z = D/2 - t/2;
+    const wa = wand(STAT, W, hw, t, achter, mat.beton); wa.position.z = -D/2 + t/2;
+    const wr = wand(STAT, D - 2*t, hw, t, rechts, mat.beton); wr.rotation.y = Math.PI/2; wr.position.x = W/2 - t/2;
+    const wl = wand(STAT, D - 2*t, hw, t, links, mat.beton); wl.rotation.y = -Math.PI/2; wl.position.x = -W/2 + t/2;
+    deur(STAT, dW, dH, 0, yd, D/2, 'z+', -1, 'MS-ruimte', 2);
+    deur(STAT, dW, dH, 0, yd, -D/2, 'z-', -1, 'LS-ruimte', 2);
+    deur(STAT, trDw, dH, W/2, yd, zTrMid, 'x+', 1, 'Trafo-ruimte (rechts)');
+    if(T.soort === 'd40') deur(STAT, trDw, dH, -W/2, yd, zTrMid, 'x-', 1, 'Trafo-ruimte (links)');
+    // roosters naast de trafodeur(en)
+    const rw = (zTr - trDw)/2 + 0.05, rh = dH*0.9;
+    for(const s of (T.soort === 'd40' ? [-1, 1] : [1])) for(const k of [-1, 1]){ const r = rooster(STAT, Math.max(0.25, rw), rh, s*(W/2 + 0.005), yd + rh/2 + 0.08, zTrMid + k*(trDw/2 + rw/2 + 0.03)); r.rotation.y = s*Math.PI/2; }
+    if(T.soort === 'd20') for(const k of [-1, 1]){ const r = rooster(STAT, 0.55, rh, -W/2 - 0.005, yd + rh/2 + 0.08, zTrMid + k*0.32); r.rotation.y = -Math.PI/2; }
+    // scheidingswanden (brandwerend MS / trafo, LS / trafo)
+    box(STAT, W - 2*t, hw, 0.06, mat.wand, 0, hw/2, D/2 - t - zMs - 0.03);
+    box(STAT, W - 2*t, hw*0.55, 0.04, mat.wand, 0, hw*0.275, -D/2 + t + zLs + 0.02);
+    // interieur
+    msInstallatie(STAT, Math.min(W - 0.4, T.soort === 'd40' ? 1.9 : 1.45), Math.min(zMs - 0.12, 0.62), 1.35, 0, D/2 - t - zMs + Math.min(zMs - 0.12, 0.62)/2 + 0.02, 1);
+    const tL = T.soort === 'd40' ? 1.95 : 1.45, tB = Math.min(zTr - 0.15, T.soort === 'd40' ? 1.1 : 0.85), tH = T.soort === 'd40' ? 1.55 : 1.3;
+    trafo(STAT, tL, tB, Math.min(tH, hw - 0.25), 0, zTrMid);
+    lsVerdeler(STAT, W - 0.3, Math.max(0.2, zLs - 0.06), Math.min(1.4, hw - 0.2), 0, -D/2 + t + zLs/2, -1, LS === 'rek');
+  }
+  // dak
+  DAK = new THREE.Group(); STAT.add(DAK);
+  box(DAK, mm(T.dakW), 0.09, mm(T.dakD), mat.betonD, 0, H - 0.045, 0);
+  box(DAK, mm(T.dakW) - 0.1, 0.02, mm(T.dakD) - 0.1, mat.beton, 0, H + 0.01, 0);
+  DAK.visible = !cDak.checked;
+  // kelder (onder maaiveld)
+  KELDER = new THREE.Group(); scene.add(KELDER);
+  const kd = mm(T.kelder), kw = mm(T.voetW || T.W), kz = mm(T.voetD || T.D);
+  const km = M(0x8d8a81, {transparent: true, opacity: 0.55});
+  for(const s of [-1, 1]){ box(KELDER, kw, kd, 0.1, km, 0, -kd/2, s*(kz/2 - 0.05), false); box(KELDER, 0.1, kd, kz, km, s*(kw/2 - 0.05), -kd/2, 0, false); }
+  box(KELDER, kw, 0.1, kz, km, 0, -kd + 0.05, 0, false);
+  KELDER.visible = cKelder.checked; grond.material.transparent = cKelder.checked; grond.material.opacity = cKelder.checked ? 0.45 : 1;
+  // vrije ruimte
+  VRIJ = new THREE.Group(); scene.add(VRIJ);
+  const v = T.vrij, fw = mm(T.voetW || T.W), fd = mm(T.voetD || T.D);
+  const vm = new THREE.MeshBasicMaterial({color: 0x2f9e44, transparent: true, opacity: 0.22, depthWrite: false});
+  const vrect = (w, d, x, z) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), vm); p.rotation.x = -Math.PI/2; p.position.set(x, 0.006, z); VRIJ.add(p); };
+  const L = mm(v.links), R = mm(v.rechts), Vv = mm(v.voor), A = mm(v.achter);
+  vrect(fw + L + R, Vv, (R - L)/2, fd/2 + Vv/2); vrect(fw + L + R, A, (R - L)/2, -fd/2 - A/2);
+  vrect(L, fd, -fw/2 - L/2, 0); vrect(R, fd, fw/2 + R/2, 0);
+  const rand = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(fw + L + R, fd + Vv + A)), new THREE.LineDashedMaterial({color: 0x2b8a3e, dashSize: 0.12, gapSize: 0.08}));
+  rand.rotation.x = -Math.PI/2; rand.position.set((R - L)/2, 0.008, (Vv - A)/2); rand.computeLineDistances(); VRIJ.add(rand);
+  const lab = (txt, x, z) => { const s = sprite(txt, '#1f6f33'); s.position.set(x, 0.05, z); VRIJ.add(s); };
+  lab(T.vrij.voor + ' mm', 0, fd/2 + Vv/2); if(A > 0.3) lab(T.vrij.achter + ' mm', 0, -fd/2 - A/2);
+  if(L > 0.3) lab(T.vrij.links + '', -fw/2 - L/2, 0); if(R > 0.3) lab(T.vrij.rechts + '', fw/2 + R/2, 0);
+  VRIJ.visible = cVrij.checked;
+  // maatvoering
+  MAAT = new THREE.Group(); scene.add(MAAT);
+  const lijn = (a, b) => { const g = new THREE.BufferGeometry().setFromPoints([a, b]); MAAT.add(new THREE.Line(g, new THREE.LineBasicMaterial({color: 0x1d2830}))); };
+  const yM = 0.02, zV = mm(T.dakD)/2 + 0.35, xR = mm(T.dakW)/2 + 0.35;
+  lijn(new THREE.Vector3(-W/2, yM, zV), new THREE.Vector3(W/2, yM, zV)); const s1 = sprite(T.W + ' mm', '#1d2830'); s1.position.set(0, 0.1, zV + 0.12); MAAT.add(s1);
+  lijn(new THREE.Vector3(xR, yM, -D/2), new THREE.Vector3(xR, yM, D/2)); const s2 = sprite(T.D + ' mm', '#1d2830'); s2.position.set(xR + 0.2, 0.1, 0); MAAT.add(s2);
+  lijn(new THREE.Vector3(xR, 0, zV), new THREE.Vector3(xR, H, zV)); const s3 = sprite(T.H + ' mm (b.k. dak)', '#1d2830'); s3.position.set(xR + 0.15, H/2, zV); MAAT.add(s3);
+  MAAT.visible = cMaat.checked;
+  STAT.traverse(o => { if(o.isMesh && o.material !== vm){ o.castShadow = o.castShadow; } });
+  deuren.forEach(d => { d.doel = cDeur.checked ? 1 : 0; });
+  spec(); zetTitel(); richtCamera();
+}
+function sprite(txt, kleur){
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 96;
+  g.font = 'bold 44px system-ui, Arial'; const w = g.measureText(txt).width + 30;
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect((512 - w)/2, 14, w, 68); g.fillStyle = kleur; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 50);
+  const tx = new THREE.CanvasTexture(c);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx, depthTest: false, transparent: true})); s.scale.set(1.2, 0.225, 1); s.renderOrder = 10; return s;
+}
+
+/* ---------- paneel ---------- */
+const $ = id => document.getElementById(id);
+const cDeur = $('cDeur'), cDak = $('cDak'), cVrij = $('cVrij'), cMaat = $('cMaat'), cKelder = $('cKelder'), cBoven = $('cBoven');
+function spec(){
+  const T = TYPES[TYPE], f = n => n.toLocaleString('nl-NL'), v = T.vrij;
+  const r = [['Station', T.model], ['Buitenmaat', f(T.W) + ' × ' + f(T.D) + ' mm (dak ' + f(T.dakW) + ' × ' + f(T.dakD) + ')'],
+    ['Hoogte', f(T.H) + ' mm boven maaiveld · kelder ' + f(T.kelder) + ' mm'],
+    ['Transformator', T.kva ? f(T.kva) + ' kVA (EU548-2014)' + (T.trafoKg ? ' · ' + f(T.trafoKg) + ' kg' : '') : 'geen: MS-aansluiting met meetcompartiment'],
+    ['MS-installatie', T.soort === 'pacto' ? 'Eaton Xiria, ABB SafePlus/SafeRing of Eaton Magnefix MD4 (IAC AB)' : 'Eaton Xiria / ABB SafeRing (IAC AB) of Magnefix (IAC B)']];
+  if(T.ls) r.push(['LS-verdeler', T.ls[LS]]);
+  r.push(['Gewicht', '± ' + f(T.gewicht) + ' kg totaal'], ['Bebouwd opp.', String(T.opp).replace('.', ',') + ' m²'],
+    ['Vrije ruimte', 'voor ' + f(v.voor) + ' · achter ' + f(v.achter) + ' · links ' + f(v.links) + ' · rechts ' + f(v.rechts) + ' mm']);
+  if(T.soort !== 'pacto') r.push(['Opmerking', 'Links 1100 mm bij extra rooster; rechts 850 mm als vluchtruimte, 600 mm bij blinde gevel.']);
+  $('spec').innerHTML = r.map(([a, b]) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>').join('');
+  document.querySelectorAll('#typeKnoppen button').forEach(b => b.classList.toggle('aan', b.dataset.t === TYPE));
+  document.querySelectorAll('#lsKnoppen button').forEach(b => { b.classList.toggle('aan', b.dataset.ls === LS); b.disabled = !T.ls; });
+}
+function zetTitel(){ const T = TYPES[TYPE]; $('titel').firstChild.nodeValue = 'Standaard station ' + T.naam; $('sub').textContent = T.model + (T.ls ? ' · ' + (LS === 'rek' ? 'LS automaat + rek' : 'LS automaat') : ' · middenspanning'); }
+$('typeKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b) return; TYPE = b.dataset.t; bouw(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
+$('lsKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b || b.disabled) return; LS = b.dataset.ls; bouw(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
+cDeur.onchange = () => deuren.forEach(d => d.doel = cDeur.checked ? 1 : 0);
+cDak.onchange = () => { if(DAK) DAK.visible = !cDak.checked; };
+cVrij.onchange = () => { if(VRIJ) VRIJ.visible = cVrij.checked; };
+cMaat.onchange = () => { if(MAAT) MAAT.visible = cMaat.checked; };
+cKelder.onchange = () => { KELDER.visible = cKelder.checked; grond.material.transparent = cKelder.checked; grond.material.opacity = cKelder.checked ? 0.45 : 1; grond.material.needsUpdate = true; };
+cBoven.onchange = () => richtCamera();
+
+/* ---------- camera (eigen orbit) ---------- */
+const orbit = {th: 0.75, ph: 1.05, r: 9, doel: new THREE.Vector3(0, 0.9, 0)};
+function richtCamera(){ const T = TYPES[TYPE]; const s = Math.max(T.W + T.vrij.links + T.vrij.rechts, T.D + T.vrij.voor + T.vrij.achter)/1000;
+  orbit.r = s*1.25 + 1.6; orbit.doel.set(0, cBoven.checked ? 0 : T.H/2000, 0); if(cBoven.checked){ orbit.ph = 0.001; orbit.th = 0; } else if(orbit.ph < 0.2){ orbit.ph = 1.05; orbit.th = 0.75; } }
+function camUpdate(){ const {th, ph, r, doel} = orbit; cam.position.set(doel.x + r*Math.sin(ph)*Math.sin(th), doel.y + r*Math.cos(ph), doel.z + r*Math.sin(ph)*Math.cos(th)); cam.lookAt(doel); }
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, th: orbit.th, ph: orbit.ph, knop: e.button, d: orbit.doel.clone(), beweeg: 0}; renderer.domElement.setPointerCapture(e.pointerId); wrap.style.cursor = 'grabbing'; });
+renderer.domElement.addEventListener('pointermove', e => {
+  if(drag){ const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.beweeg = Math.max(drag.beweeg, Math.abs(dx) + Math.abs(dy));
+    if(drag.knop === 2 || e.shiftKey){ const k = orbit.r/innerHeight; const rx = new THREE.Vector3(Math.cos(orbit.th), 0, -Math.sin(orbit.th)), fz = new THREE.Vector3(Math.sin(orbit.th), 0, Math.cos(orbit.th));
+      orbit.doel.copy(drag.d).addScaledVector(rx, -dx*k).addScaledVector(fz, -dy*k); }
+    else { orbit.th = drag.th - dx*0.006; orbit.ph = Math.min(1.5, Math.max(0.001, drag.ph - dy*0.006)); }
+    return; }
+  hover(e);
+});
+renderer.domElement.addEventListener('pointerup', e => { if(drag && drag.beweeg < 5) klik(e); drag = null; wrap.style.cursor = 'grab'; });
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); orbit.r = Math.min(40, Math.max(2, orbit.r*(1 + Math.sign(e.deltaY)*0.1))); }, {passive: false});
+const ray = new THREE.Raycaster(), muis = new THREE.Vector2();
+function raak(e){ muis.set(e.clientX/innerWidth*2 - 1, -e.clientY/innerHeight*2 + 1); ray.setFromCamera(muis, cam); const h = ray.intersectObjects(KLIK, false)[0]; return h && h.object.userData.deur; }
+function klik(e){ const d = raak(e); if(!d) return; const nieuw = d.doel ? 0 : 1; deuren.filter(q => q.naam === d.naam).forEach(q => q.doel = nieuw); }
+function hover(e){ const d = raak(e), tip = $('tip'); if(d){ tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.textContent = d.naam + (d.doel ? ' · sluiten' : ' · openen'); renderer.domElement.style.cursor = 'pointer'; } else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; } }
+
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+function loop(){ requestAnimationFrame(loop); deuren.forEach(d => { d.hoek += (d.doel - d.hoek)*0.12; d.piv.rotation.y = d.s*d.hoek*1.75; }); camUpdate(); renderer.render(scene, cam); }
+
+/* ---------- 2D-tekening ---------- */
+function tekening2D(){
+  const T = TYPES[TYPE], v = T.vrij, fw = T.voetW || T.W, fd = T.voetD || T.D, W = T.W, D = T.D;
+  // plattegrond (mm), oorsprong midden station; voorzijde (MS) onder
+  const ox = 0, oy = 0, k = 1; let s = '';
+  const R = (x, y, w, h, st) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`;
+  const Tx = (x, y, t, sz, st) => `<text x="${x}" y="${y}" font-size="${sz || 110}" text-anchor="middle" font-family="Arial" ${st || ''}>${t}</text>`;
+  const maat = (x1, y1, x2, y2, t, off, hor) => { const o = off; let r = '';
+    if(hor){ r += `<line x1="${x1}" y1="${y1 + o}" x2="${x2}" y2="${y2 + o}" stroke="#222" stroke-width="8"/>`; r += `<line x1="${x1}" y1="${y1}" x2="${x1}" y2="${y1 + o*1.15}" stroke="#222" stroke-width="5"/><line x1="${x2}" y1="${y2}" x2="${x2}" y2="${y2 + o*1.15}" stroke="#222" stroke-width="5"/>`;
+      r += Tx((x1 + x2)/2, y1 + o - 25, t, 95); }
+    else { r += `<line x1="${x1 + o}" y1="${y1}" x2="${x2 + o}" y2="${y2}" stroke="#222" stroke-width="8"/>`; r += `<line x1="${x1}" y1="${y1}" x2="${x1 + o*1.15}" y2="${y1}" stroke="#222" stroke-width="5"/><line x1="${x2}" y1="${y2}" x2="${x2 + o*1.15}" y2="${y2}" stroke="#222" stroke-width="5"/>`;
+      r += `<text x="${x1 + o + 40}" y="${(y1 + y2)/2}" font-size="95" font-family="Arial" transform="rotate(-90 ${x1 + o + 40} ${(y1 + y2)/2})" text-anchor="middle">${t}</text>`; }
+    return r; };
+  // vrije ruimte
+  const vx = -fw/2 - v.links, vy = -fd/2 - v.achter, vw = fw + v.links + v.rechts, vh = fd + v.voor + v.achter;
+  s += R(vx, vy, vw, vh, 'fill="#d3f0da" stroke="#2b8a3e" stroke-width="10" stroke-dasharray="60 40"');
+  s += R(-T.dakW/2, -T.dakD/2, T.dakW, T.dakD, 'fill="none" stroke="#888" stroke-width="7" stroke-dasharray="40 25"');
+  s += R(-W/2, -D/2, W, D, 'fill="#e9e6dc" stroke="#222" stroke-width="18"');
+  if(T.voetW) s += R(-fw/2, -fd/2, fw, fd, 'fill="none" stroke="#1b4f8a" stroke-width="8" stroke-dasharray="25 18"');
+  if(T.soort === 'pacto'){
+    const xs = -W/2 + 60 + T.vak[0];
+    s += `<line x1="${xs}" y1="${-D/2}" x2="${xs}" y2="${D/2}" stroke="#555" stroke-width="12"/>`;
+    s += Tx(-W/2 + 60 + T.vak[0]/2, 40, 'MS', 170, 'font-weight="bold" fill="#1b4f8a"') + Tx(xs + T.vak[1]/2, 40, 'MEET', 110, 'fill="#1b4f8a"');
+    // deurslagen voorzijde (beneden)
+    const mx = -W/2 + 60 + T.vak[0]/2, hw = T.msDeur/2;
+    s += `<path d="M ${mx - hw} ${D/2} a ${hw} ${hw} 0 0 0 ${hw} ${hw} M ${mx + hw} ${D/2} a ${hw} ${hw} 0 0 1 ${-hw} ${hw}" fill="none" stroke="#777" stroke-width="7" stroke-dasharray="30 20"/>`;
+  } else {
+    const [zMs, zTr, zLs] = T.zones; const y1 = D/2 - 80 - zMs, y2 = -D/2 + 80 + zLs;
+    s += `<line x1="${-W/2}" y1="${y1}" x2="${W/2}" y2="${y1}" stroke="#c92a2a" stroke-width="14"/><line x1="${-W/2}" y1="${y2}" x2="${W/2}" y2="${y2}" stroke="#555" stroke-width="10"/>`;
+    s += Tx(0, (D/2 + y1)/2 + 50, 'MS', 170, 'font-weight="bold" fill="#1b4f8a"') + Tx(0, (y1 + y2)/2 + 50, 'TRAFO' + (T.kva ? ' ' + T.kva + ' kVA' : ''), 150, 'font-weight="bold" fill="#2b5c35"') + Tx(0, (y2 - D/2)/2 + 40, 'LS', 130, 'font-weight="bold" fill="#1b4f8a"');
+    const hw = T.deurW/2;
+    for(const sg of [1, -1]){ const y = sg*D/2; s += `<path d="M ${-hw} ${y} a ${hw} ${hw} 0 0 ${sg > 0 ? 0 : 1} ${hw} ${sg*hw} M ${hw} ${y} a ${hw} ${hw} 0 0 ${sg > 0 ? 1 : 0} ${-hw} ${sg*hw}" fill="none" stroke="#777" stroke-width="7" stroke-dasharray="30 20"/>`; }
+    s += Tx(0, D/2 + v.voor/2 + 40, 'MS-zijde', 100, 'fill="#2b8a3e"') + Tx(0, -D/2 - v.achter/2 + 40, 'LS-zijde', 100, 'fill="#2b8a3e"');
+    s += `<text x="${W/2 + v.rechts/2}" y="0" font-size="95" font-family="Arial" fill="#2b8a3e" text-anchor="middle" transform="rotate(-90 ${W/2 + v.rechts/2} 0)">roosterzijde</text>`;
+  }
+  // maatketens: onder (links | station | rechts) en rechts (achter | station | voor), plus totalen
+  const yb = fd/2 + v.voor, xr = fw/2 + v.rechts;
+  s += maat(-fw/2 - v.links, yb, -fw/2, yb, v.links, 260, true) + maat(-fw/2, yb, fw/2, yb, fw, 260, true) + maat(fw/2, yb, fw/2 + v.rechts, yb, v.rechts, 260, true);
+  s += maat(vx, yb, vx + vw, yb, vw, 560, true);
+  s += maat(xr, -fd/2 - v.achter, xr, -fd/2, v.achter, 260, false) + maat(xr, -fd/2, xr, fd/2, fd, 260, false) + maat(xr, fd/2, xr, fd/2 + v.voor, v.voor, 260, false);
+  s += maat(xr, vy, xr, vy + vh, vh, 560, false);
+  s += Tx(0, vy - 260, 'PLATTEGROND MET VRIJE RUIMTE', 150, 'font-weight="bold"');
+  // vooraanzicht rechts ervan
+  const gx = vx + vw + 2300, H = T.H, gy = vy + vh - 400;
+  let a = `<g transform="translate(${gx + T.dakW/2} ${gy})">`;
+  a += `<line x1="${-T.dakW/2 - 600}" y1="0" x2="${T.dakW/2 + 600}" y2="0" stroke="#222" stroke-width="12"/>`;
+  a += R(-(T.voetW || W)/2, 0, T.voetW || W, T.kelder, 'fill="none" stroke="#777" stroke-width="8" stroke-dasharray="40 30"');
+  a += R(-W/2, -H + 90, W, H - 90, 'fill="#e9e6dc" stroke="#222" stroke-width="14"') + R(-T.dakW/2, -H, T.dakW, 90, 'fill="#cfcbc0" stroke="#222" stroke-width="12"');
+  if(T.soort === 'pacto'){ const mx = -W/2 + 60 + T.vak[0]/2, rx = W/2 - 60 - T.vak[1]/2;
+    a += R(mx - T.msDeur/2, -50 - 1985, T.msDeur, 1985, 'fill="#d6d1c0" stroke="#333" stroke-width="8"') + `<line x1="${mx}" y1="${-50 - 1985}" x2="${mx}" y2="-50" stroke="#333" stroke-width="6"/>`;
+    for(const y of [500, 1240]) a += R(rx - 230, -y - 630, 460, 630, 'fill="#d6d1c0" stroke="#333" stroke-width="8"'); }
+  else { const yd = 160, dH = T.deurH, dW = T.deurW; a += R(-dW/2, -yd - dH, dW, dH, 'fill="#d6d1c0" stroke="#333" stroke-width="8"') + `<line x1="0" y1="${-yd - dH}" x2="0" y2="${-yd}" stroke="#333" stroke-width="6"/>`; }
+  a += maat(-T.dakW/2, -H, T.dakW/2, -H, T.dakW, -220, true) + maat(T.dakW/2, -H, T.dakW/2, 0, H, 260, false) + maat(T.dakW/2, 0, T.dakW/2, T.kelder, T.kelder, 260, false);
+  a += Tx(0, T.kelder + 380, 'VOORAANZICHT (MS-ZIJDE)', 150, 'font-weight="bold"') + `<text x="${-T.dakW/2 - 560}" y="-30" font-size="90" font-family="Arial">maaiveld</text>`;
+  a += '</g>';
+  s += a;
+  // gegevenstabel
+  const tx = gx - 200, ty = vy - 150; const f = n => n.toLocaleString('nl-NL');
+  const rij = [['Station', T.model], ['Transformator', T.kva ? f(T.kva) + ' kVA' : 'geen (MS + meetcompartiment)'], ['Gewicht', '± ' + f(T.gewicht) + ' kg'],
+    ['Bebouwd opp.', String(T.opp).replace('.', ',') + ' m²'], ['LS-verdeler', T.ls ? (LS === 'rek' ? 'automaat + rek' : 'automaat') : 'n.v.t.']];
+  rij.forEach(([p, q], i) => { s += `<text x="${tx}" y="${ty + i*170}" font-size="110" font-family="Arial" fill="#555">${p}</text><text x="${tx + 1150}" y="${ty + i*170}" font-size="110" font-family="Arial" font-weight="bold">${q}</text>`; });
+  const minx = vx - 300, miny = vy - 600, maxx = gx + T.dakW + 1600, maxy = Math.max(vy + vh + 1100, gy + T.kelder + 700);
+  const binnen = `<svg viewBox="${minx} ${miny} ${maxx - minx} ${maxy - miny}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+  const svg = FudKader.wrap(binnen, {kop: 'Standaard station ' + T.naam, sub: T.model + ' · plattegrond met vrije ruimte en vooraanzicht' + (T.ls ? ' · ' + (LS === 'rek' ? 'LS automaat + rek' : 'LS automaat') : ''),
+    opdrachtgever: 'Fudura (standaard V24)', locatie: 'n.v.t.', onderdeelLabel: 'Station', station: T.naam, tekening: 'Standaard station ' + TYPE.toUpperCase(), status: 'Informatief', getekend: 'N. Cambeen',
+    blad: 'A3 · 1/1', mmPerEenheid: 1, voet: ['Bron: Alfen-tekeningen ' + (T.soort === 'pacto' ? 'MS4412A100/A200 (+FU)' : T.soort === 'd20' ? 'MS4404A845, A881, A889' : 'MS4408A845, A881, A889') + '. Maten in mm.',
+      T.soort === 'pacto' ? 'Vrije ruimte volgens opstellingstekening Alfen.' : 'Vrije ruimte links 1100 mm bij extra rooster; rechts 850 mm als vluchtruimte, 600 mm bij blinde gevel.']});
+  FudKader.toon([{naam: 'Station_' + TYPE.toUpperCase() + '_2D', titel: 'Standaard station ' + T.naam + ' · 2D', svg}]);
+}
+$('b2D').onclick = tekening2D;
+
+bouw(); loop();
+window.STATIONS = {TYPES, bouw, zet: (t, ls) => { TYPE = t; if(ls) LS = ls; bouw(); }, tekening2D, deuren};
+</script>
+</body>
+</html>
