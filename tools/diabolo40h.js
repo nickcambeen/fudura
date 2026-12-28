@@ -897,7 +897,8 @@ function xt7Tex(){
   });
 }
 // ABB SACE Emax 2 E4.2N (front naar foto Fudura D40H): Ekip Touch bovenin, rode band, bedieningspaneel
-function emax2Tex(){
+function emax2Tex(o){
+  o = o || {};
   return lsCanvas(600, 720, (x, w, h) => {
     let g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#3a3d42'); g.addColorStop(0.5, '#474b50'); g.addColorStop(1, '#383b40');
     x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -907,7 +908,7 @@ function emax2Tex(){
     for(let k = 0; k < 4; k++){ x.fillStyle = '#3a3d41'; rr(x, 30, 30 + k*32, 52, 22, 4); x.fill(); x.fillStyle = '#9aa0a5'; x.fillRect(48, 38 + k*32, 16, 6); }
     x.fillStyle = '#2bd34a'; x.beginPath(); x.arc(540, 44, 6, 0, 7); x.fill(); x.fillStyle = '#f3b01b'; x.beginPath(); x.arc(540, 70, 6, 0, 7); x.fill();
     x.fillStyle = '#c8102e'; x.beginPath(); x.arc(540, 96, 6, 0, 7); x.fill();
-    x.fillStyle = '#8c9196'; x.font = '11px Arial'; x.textAlign = 'left'; x.fillText('Ekip Touch', 512, 150);
+    x.fillStyle = '#8c9196'; x.font = '11px Arial'; x.textAlign = 'left'; x.fillText(o.trip || 'Ekip Touch', 512, 150);
     // rode band
     x.fillStyle = '#d4101f'; x.fillRect(0, 175, w, 30); x.fillStyle = '#ffffff'; x.font = 'bold 20px Arial'; x.fillText('ABB', 14, 197);
     x.textAlign = 'right'; x.font = 'bold 16px Arial'; x.fillText('SACE Emax 2', w - 14, 196);
@@ -929,20 +930,50 @@ function emax2Tex(){
     // typeplaat
     x.fillStyle = '#d9dad5'; x.fillRect(408, 560, 176, 132); x.fillStyle = '#d4101f'; x.fillRect(408, 560, 176, 18);
     x.fillStyle = '#fff'; x.font = 'bold 11px Arial'; x.textAlign = 'left'; x.fillText('ABB  SACE Emax 2', 414, 573);
-    x.fillStyle = '#111'; x.font = '11px Arial'; ['E4.2N 3p  Iu 4000 A', 'Ue 690 V~  50/60 Hz', 'Icu 66 kA  Icw 66 kA-1s', 'IEC 60947-2', 'In 3200 A (Ekip)'].forEach((t, i) => x.fillText(t, 414, 596 + i*19));
+    x.fillStyle = '#111'; x.font = '11px Arial'; ['E4.2N 3p  Iu ' + (o.iu || 4000) + ' A', 'Ue 690 V~  50/60 Hz', 'Icu 66 kA  Icw 66 kA-1s', 'IEC 60947-2', 'In ' + (o.inn || 3200) + ' A (' + (o.trip || 'Ekip') + ')'].forEach((t, i) => x.fillText(t, 414, 596 + i*19));
     // schroeven rondom
     for(const [sx, sy] of [[12, 12], [w - 12, 12], [12, h - 12], [w - 12, h - 12]]) schroef(x, sx, sy, 6);
   });
 }
+// Schneider Electric Compact NS 3200 N met Micrologic 5.0 (illustratief front)
+function nsTex(o){
+  o = o || {};
+  return lsCanvas(600, 640, (x, w, h) => {
+    let g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#2a2c2f'); g.addColorStop(0.5, '#3a3d41'); g.addColorStop(1, '#2a2c2f');
+    x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = '#55595e'; x.lineWidth = 5; x.strokeRect(3, 3, w - 6, h - 6);
+    // Micrologic 5.0 trip unit (lichtgrijs) bovenin
+    x.fillStyle = '#c9ccc7'; rr(x, 150, 24, 300, 200, 10); x.fill(); x.strokeStyle = '#8d918c'; x.lineWidth = 3; x.stroke();
+    x.fillStyle = '#1d2a22'; rr(x, 170, 40, 130, 60, 4); x.fill(); x.fillStyle = '#9fe0a0'; x.font = 'bold 20px monospace'; x.textAlign = 'center'; x.fillText(o.ir || '2500A', 235, 78);
+    x.fillStyle = '#222'; x.font = 'bold 15px Arial'; x.fillText('Micrologic 5.0', 375, 62); x.font = '12px Arial'; x.fillText('Ir  tr  Isd  tsd  Ii', 375, 84);
+    for(let k = 0; k < 5; k++){ x.fillStyle = '#e8eae6'; x.beginPath(); x.arc(185 + k*55, 160, 18, 0, 7); x.fill(); x.strokeStyle = '#555'; x.lineWidth = 2; x.stroke();
+      x.strokeStyle = '#222'; x.lineWidth = 3; x.beginPath(); x.moveTo(185 + k*55, 160); x.lineTo(185 + k*55 + 10, 148); x.stroke(); }
+    x.fillStyle = '#3cb371'; x.fillRect(160, 196, 280, 6);
+    // logo + typeaanduiding
+    x.fillStyle = '#3dcd58'; x.font = 'bold 22px Arial'; x.textAlign = 'left'; x.fillText('Schneider', 24, 268); x.fillStyle = '#e8e8e8'; x.font = '15px Arial'; x.fillText('Electric', 24, 288);
+    x.textAlign = 'right'; x.fillStyle = '#e8e8e8'; x.font = 'bold 22px Arial'; x.fillText('Compact NS 3200 N', w - 24, 272);
+    // drukknoppen O / I en standaanwijzer
+    x.fillStyle = '#1b1c1f'; rr(x, 70, 320, 200, 150, 10); x.fill();
+    x.fillStyle = '#c8102e'; x.beginPath(); x.arc(125, 395, 36, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 30px Arial'; x.textAlign = 'center'; x.fillText('O', 125, 406);
+    x.fillStyle = '#2b2d31'; x.beginPath(); x.arc(215, 395, 36, 0, 7); x.fill(); x.strokeStyle = '#777'; x.lineWidth = 3; x.stroke(); x.fillStyle = '#fff'; x.fillText('I', 215, 406);
+    x.fillStyle = '#20a33a'; x.fillRect(300, 330, 110, 44); x.fillStyle = '#fff'; x.font = 'bold 16px Arial'; x.fillText('O OFF', 355, 358);
+    x.fillStyle = '#d9dad5'; x.fillRect(300, 386, 110, 44); x.fillStyle = '#222'; x.font = 'bold 13px Arial'; x.fillText('discharged', 355, 413);
+    // spanhendel
+    x.fillStyle = '#1b1c1f'; rr(x, 440, 310, 110, 300, 12); x.fill(); x.fillStyle = '#111'; rr(x, 470, 330, 50, 230, 10); x.fill(); x.fillStyle = '#8c9196'; x.font = '11px Arial'; x.fillText('PUSH TO CHARGE', 495, 590);
+    // typeplaat
+    x.fillStyle = '#e6e6e2'; x.fillRect(70, 500, 340, 110); x.fillStyle = '#111'; x.font = '13px Arial'; x.textAlign = 'left';
+    ['NS3200N  3P  Ui 1000 V', 'Ue 690 V~  50/60 Hz', 'Icu 50 kA (415 V)', 'IEC 60947-2', 'Micrologic 5.0  In ' + (o.ir || '2500A')].forEach((t, i) => x.fillText(t, 80, 524 + i*19));
+    for(const [sx, sy] of [[14, 14], [w - 14, 14], [14, h - 14], [w - 14, h - 14]]) schroef(x, sx, sy, 7);
+  });
+}
 // kWh-meter (opwekmeter) en DA-/routerkast
-function meterTex(n){
+function meterTex(n, label){
   return lsCanvas(256, 360, (x, w, h) => {
     x.fillStyle = '#d9dad5'; rr(x, 4, 4, w - 8, h - 8, 14); x.fill(); x.strokeStyle = '#9a9b96'; x.lineWidth = 3; x.stroke();
     x.fillStyle = '#2b2e31'; x.fillRect(30, 40, w - 60, 70); x.fillStyle = '#9fc59a'; x.fillRect(36, 46, w - 72, 58);
     x.fillStyle = '#16301a'; x.font = 'bold 34px monospace'; x.textAlign = 'center'; x.fillText(n === 1 ? '048213.6' : '051907.2', w/2, 88);
     x.fillStyle = '#333'; x.font = '14px Arial'; x.fillText('kWh   1.8.0', w/2, 132);
     x.fillStyle = '#e22'; x.beginPath(); x.arc(56, 166, 7, 0, 7); x.fill(); x.fillStyle = '#333'; x.font = '12px Arial'; x.textAlign = 'left'; x.fillText('1000 imp/kWh', 72, 171);
-    x.fillStyle = '#f4f4f0'; x.fillRect(30, 196, w - 60, 90); x.fillStyle = '#222'; x.font = '12px Arial'; ['3 x 230/400 V', '1(6) A  MID', 'cl. B  50 Hz', 'Opwekmeter ' + n].forEach((t, i) => x.fillText(t, 40, 218 + i*19));
+    x.fillStyle = '#f4f4f0'; x.fillRect(30, 196, w - 60, 90); x.fillStyle = '#222'; x.font = '12px Arial'; ['3 x 230/400 V', '1(6) A  MID', 'cl. B  50 Hz', (label || ('Opwekmeter ' + n))].forEach((t, i) => x.fillText(t, 40, 218 + i*19));
     x.fillStyle = '#3c3f43'; x.fillRect(20, h - 54, w - 40, 40); for(let k = 0; k < 8; k++) schroef(x, 40 + k*25, h - 34, 6);
   });
 }
@@ -1054,6 +1085,13 @@ function buildLS(aux){
   const face = (w, h, tex, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({map: tex, roughness: 0.55, metalness: 0.15, polygonOffset: true, polygonOffsetFactor: -2}));
     m.position.set(x, y, z); m.rotation.y = Math.PI; (meshTarget || scene).add(m); return m; };
   LSTEX.emax = LSTEX.emax || xt7Tex(); LSTEX.zink = LSTEX.zink || zinkTex();
+  const AUT = OPT.automaat || 'xt7';
+  const AUTNAAM = OPT.autNaam || 'Tmax XT7';
+  const MET = OPT.meting || {hoofd: 2, labels: ['Opwekmeter 1', 'Opwekmeter 2'], velden: []};   // standaard (CS AUX): 2 opwekmeters
+  const matCT = new THREE.MeshStandardMaterial({color: 0x1d1e20, roughness: 0.6});
+  const ctTex = LSTEX.ct = LSTEX.ct || lsCanvas(128, 96, (x, w, h) => { x.fillStyle = '#1d1e20'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9e9e4'; x.fillRect(14, 22, w - 28, 52);
+    x.fillStyle = '#111'; x.font = 'bold 15px Arial'; x.textAlign = 'center'; x.fillText('MSTR', w/2, 44); x.font = '12px Arial'; x.fillText('x/5 A kl.0,5s', w/2, 64); });
+  const matCTf = new THREE.MeshStandardMaterial({map: ctTex, roughness: 0.6});
   const blk = (x0, x1, y0, y1, z, d, m) => mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), d), m, (x0 + x1)/2, (y0 + y1)/2, z);
   // trapeziumvormige montageplaat (breed boven, smaller richting de kelder)
   { const sh = new THREE.Shape([new THREE.Vector2(X(30), Yp(0)), new THREE.Vector2(X(990), Yp(0)), new THREE.Vector2(X(990), Yp(190)),
@@ -1103,17 +1141,17 @@ function buildLS(aux){
       const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), new THREE.MeshStandardMaterial({color: 0x1d1f21, roughness: 0.5})); c.position.z = -0.05; g.add(c);
       const f2 = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: xtTex(u0, v0, u1, v1), color: 0xdadada})); f2.position.z = -0.101; f2.rotation.y = Math.PI; g.add(f2);
       g.userData.klik = () => { g.position.z = zF + 0.06; setTimeout(() => g.position.z = zF, 180); fn(); }; LSKLIK.push(g); };
-    const naam = aux ? 'CS AUX' : 'CS EOS';
+    const naam = OPT.naam || (aux ? 'CS AUX' : 'CS EOS');
     knop(150, 254, 184, 288, () => {
       if(st.closed) return lsMelding(naam + ': hoofdautomaat staat al <b>IN</b>.');
       if(st.charge < 1) return lsMelding(naam + ': inschakelen niet mogelijk — <b>veer ontspannen</b>. Pomp de veer eerst op met de hendel (' + st.pumps + '/6).', '#a0541a');
       st.closed = true; st.charge = 0; st.pumps = 0; lsBijwerken(st);
-      lsMelding(naam + ': Tmax XT7 <b>INGESCHAKELD</b> — veer ontspannen, faserails onder spanning' + (aux ? ', Jean Müller-stroken gevoed.' : '.'), '#b3261e');
+      lsMelding(naam + ': ' + AUTNAAM + ' <b>INGESCHAKELD</b> — veer ontspannen, faserails onder spanning' + (aux ? ', Jean Müller-stroken gevoed.' : '.'), '#b3261e');
     });
     knop(95, 254, 129, 288, () => {
       if(!st.closed) return lsMelding(naam + ': hoofdautomaat staat al <b>UIT</b>.');
       st.closed = false; lsBijwerken(st);
-      lsMelding(naam + ': Tmax XT7 <b>UITGESCHAKELD</b> — rails spanningsloos. Let op: de trafozijde van de automaat blijft onder spanning.', '#1f7a3a');
+      lsMelding(naam + ': ' + AUTNAAM + ' <b>UITGESCHAKELD</b> — rails spanningsloos. Let op: de trafozijde van de automaat blijft onder spanning.', '#1f7a3a');
     });
     // veerspanhendel in de sleuf links van het mechanisme: per klik één slag, 6 slagen = gespannen
     const [hx, hy] = P(63, 244);
@@ -1129,6 +1167,20 @@ function buildLS(aux){
       else lsMelding(naam + ': veer oppompen… slag ' + st.pumps + '/6');
     };
     LSKLIK.push(hendel);
+    // ander type hoofdschakelaar (Emax 2 / Compact NS): eigen front voor het XT7-mechanisme, klik = in/uit
+    if(AUT !== 'xt7'){
+      const tex = AUT === 'ns' ? nsTex(OPT.autTxt) : emax2Tex(OPT.autTxt), asp = AUT === 'ns' ? 640/600 : 720/600;
+      const fh = 3.85, fw = fh/asp, fcy = Yp(2) - fh/2;
+      const body = new THREE.MeshStandardMaterial({color: 0x2c2f33, roughness: 0.55, metalness: 0.15});
+      const kap = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.6), [body, body, body, body, body, new THREE.MeshStandardMaterial({map: tex, roughness: 0.5, metalness: 0.1})]);
+      kap.position.set(acx, fcy, zA - 0.3); tgt.add(kap);
+      kap.userData.klik = () => {
+        st.closed = !st.closed; st.charge = st.closed ? 0 : 1; lsBijwerken(st);
+        if(st.closed) lsMelding(naam + ': ' + AUTNAAM + ' <b>INGESCHAKELD</b> — faserails onder spanning' + (aux ? ', Jean Müller-stroken gevoed.' : '.'), '#b3261e');
+        else lsMelding(naam + ': ' + AUTNAAM + ' <b>UITGESCHAKELD</b> — rails spanningsloos. Let op: de trafozijde van de automaat blijft onder spanning.', '#1f7a3a');
+      };
+      LSKLIK.unshift(kap);
+    }
   }
   // inschuifframe-zijwangen en verzinkte montagerails rondom de automaat
   for(const xx of [X(392), X(728)]) { const m = mesh(new THREE.BoxGeometry(0.45, Math.abs(Yp(560) - Yp(0)), 0.35), new THREE.MeshStandardMaterial({map: LSTEX.zink, roughness: 0.45, metalness: 0.7}), xx, (Yp(0) + Yp(560))/2, zP - 0.25); }
@@ -1151,6 +1203,8 @@ function buildLS(aux){
       // aansluiting vanaf de automaat
       const rx = X([452, 508, 565][i]);
       mesh(new THREE.BoxGeometry(0.95, Yp(165) - ry + 0.6, 0.1), matCu, rx, (Yp(165) + ry)/2, zB + 0.12);
+      for(let k = 0; k < Math.min(MET.hoofd, 2); k++){ const cy = Yp(196 + k*30);
+        const ct = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.62, 0.62), [matCT, matCT, matCT, matCT, matCT, matCTf]); ct.position.set(rx, cy, zB + 0.12); (meshTarget || scene).add(ct); }
     });
     // PEN-rail onderin over de volle breedte + verbinding naar het sterpunt van de trafo
     mesh(new THREE.BoxGeometry(Math.abs(X(968) - X(48)), 1.2, 0.12), [matCu, matCu, matCu, matCu, new THREE.MeshStandardMaterial({map: railTex(20), roughness: 0.3, metalness: 0.9}), matCu], (X(48) + X(968))/2, Yp(638), zB);
@@ -1163,7 +1217,9 @@ function buildLS(aux){
     const matWit = new THREE.MeshStandardMaterial({color: 0xf1f1ec, roughness: 0.55});
     const p0 = (X(72) + X(948))/2, NV = OPT.velden || 20, pitch = (X(948) - X(72))/NV;
     const vx = i => X(72) + pitch*(i + 0.5);
-    const strook = [Math.round(4*NV/20), Math.round(14*NV/20)];
+    const strook0 = [Math.round(4*NV/20), Math.round(14*NV/20)];
+    const gemeten = (MET.velden || []).map(v => v - 1).filter(i => i >= 0 && i < NV - 1);
+    const strook = strook0.concat(gemeten.filter(i => !strook0.includes(i)));
     const variant = i => 'std';
     const y0 = railY[2] - 1.7, y1 = railY[0] + 1.0;
     const yT = y0 - 1.05, hS = y1 - yT;
@@ -1194,7 +1250,8 @@ function buildLS(aux){
     // afgaande LS-kabels: vanaf de onderaansluiting omlaag de open kelder in en door de afsluitplaat in de LS-sparing naar buiten
     if(aux){
       const gaten = []; for(let n = 0; n < 20; n++) gaten.push([-5.4 + Math.floor(n/2)*1.2, n%2 ? 1.5 : 2.5]);
-      const volg = strook.map(i => ({x: vx(i), enkel: strook.includes(i), r: 0.19, gat: i === strook[0] ? 3 : 16, jmY: JMY[i]}));
+      const vrij = [...Array(20).keys()].filter(n => ![3, 16, 18].includes(n)); let vi = 0;
+      const volg = strook.map(i => ({x: vx(i), enkel: true, r: 0.19, gat: i === strook0[0] ? 3 : i === strook0[1] ? 16 : vrij[vi++ % vrij.length], jmY: JMY[i]}));
       volg.push({x: vx(NV - 1) - Math.abs(pitch)/4, enkel: false, r: 0.13, gat: 18});   // NH00 -> meterkast betreedbaar station
       volg.sort((a, b) => a.x - b.x);
       const zFr = zB - 1.125;
@@ -1211,6 +1268,23 @@ function buildLS(aux){
           const kb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P, false, 'centripetal'), 60, enkel ? 0.11 : fd.r, 8, false), matSheath); (meshTarget || scene).add(kb); if(enkel) window.LSAUXSTUB.push(kb);
         });
       });
+    }
+    // gemeten groepen: 3 stroomtransformatoren om de afgaande aders + kWh-meters op de pertinaxplaat linksboven
+    if(gemeten.length){
+      gemeten.forEach(i => { const sx = vx(i);
+        for(const j of [-1, 0, 1]){ const ct = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.42, 0.34), [matCT, matCT, matCT, matCT, matCT, matCTf]); ct.position.set(sx + j*0.29, JMY[i] - 1.35, zB - 0.61); (meshTarget || scene).add(ct); }
+        const lt = lsCanvas(96, 40, (x, w, h) => { x.fillStyle = '#2f9e44'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = 'bold 22px Arial'; x.textAlign = 'center'; x.fillText('M' + (i + 1), w/2, 29); });
+        face(0.55, 0.23, lt, sx, JMY[i] - 1.9, zB - 0.8); });
+      const n = gemeten.length, perRij = Math.ceil(n/2), mw = Math.min(0.75, (Math.abs(X(305) - X(70)) - 0.3)/perRij - 0.06), mh = 1.15;
+      const din = new THREE.MeshStandardMaterial({color: 0xb9bec2, roughness: 0.35, metalness: 0.8});
+      gemeten.forEach((i, k) => { const r = Math.floor(k/perRij), c = k % perRij;
+        const mx = X(70) - 0.2 - mw/2 - c*(mw + 0.06), my = Yp(45) - r*(mh + 0.55);
+        if(c === 0) mesh(new THREE.BoxGeometry(Math.abs(X(305) - X(70)) - 0.2, 0.35, 0.08), din, (X(70) + X(305))/2, my, zP - 0.3);
+        mesh(new THREE.BoxGeometry(mw, mh, 0.6), matIso, mx, my, zP - 0.6);
+        const t = lsCanvas(128, 196, (x, w, h) => { x.fillStyle = '#ecece7'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2a22'; x.fillRect(12, 18, w - 24, 46); x.fillStyle = '#9fe0a0'; x.font = 'bold 22px monospace'; x.textAlign = 'center';
+          x.fillText(String(1200 + 731*(i + 3) % 9000).padStart(5, '0'), w/2, 50); x.fillStyle = '#222'; x.font = 'bold 22px Arial'; x.fillText('Veld ' + (i + 1), w/2, 104); x.font = '15px Arial'; x.fillText('kWh  x/5 A', w/2, 132);
+          x.fillStyle = '#e22'; x.beginPath(); x.arc(28, 166, 6, 0, 7); x.fill(); });
+        face(mw*0.96, mh*0.96, t, mx, my, zP - 0.91); });
     }
     // blindplaten (afdekkappen) op de velden zonder Jean Müller-strook
     { const texBl = lsCanvas(256, 1984, (x, w, h) => {
@@ -1265,8 +1339,11 @@ function buildLS(aux){
         const ring = mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), matStud, bx, by, zB - 0.08); ring.rotation.x = Math.PI/2;
         const moer = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 6), matStud, bx, by, zB - 0.15); moer.rotation.x = Math.PI/2; } }
     // DA-/routerkastje op de pertinax linksboven en zwart metercompartiment rechtsboven
-    blk(X(735), X(970), Yp(5), Yp(125), zP - 0.6, 0.3, new THREE.MeshStandardMaterial({color: 0x1c1d1f, roughness: 0.6}));
-    [1, 2].forEach((n, k) => { const mx = X(785 + k*120); mesh(new THREE.BoxGeometry(1.75, 2.45, 0.7), matIso, mx, Yp(62), zP - 1.1); face(1.7, 2.4, meterTex(n), mx, Yp(62), zP - 1.47); });
+    if(MET.hoofd > 0){
+      blk(X(735), X(970), Yp(5), Yp(125), zP - 0.6, 0.3, new THREE.MeshStandardMaterial({color: 0x1c1d1f, roughness: 0.6}));
+      const nm = Math.min(MET.hoofd, 2);
+      for(let k = 0; k < nm; k++){ const mx = nm === 1 ? X(852) : X(785 + k*120); mesh(new THREE.BoxGeometry(1.75, 2.45, 0.7), matIso, mx, Yp(62), zP - 1.1); face(1.7, 2.4, meterTex(k + 1, (MET.labels || [])[k]), mx, Yp(62), zP - 1.47); }
+    }
   } else {
     // AB 8-kabel: kabelvlaggen onder de automaat (3 fasen + PEN), max. 8 kabels per fase
     blk(X(395), X(730), Yp(215), Yp(525), zP - 0.1, 0.12, matPlaat);
