@@ -32,27 +32,8 @@
   table.spec td:first-child{color:#6b7a83;padding-right:8px;white-space:nowrap}
   .pBreed{margin:8px 0 0;width:100%;padding:7px;border:1px solid #1b4f8a;border-radius:7px;background:#fff;color:#1b4f8a;font:600 12px system-ui,sans-serif;cursor:pointer}
   .pBreed:hover{background:#eef3f7}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;background:#eef1f3;border-radius:8px;padding:3px}
-  .tabs button{font:600 12px system-ui,sans-serif;padding:6px;border:0;border-radius:6px;background:transparent;color:#46545c;cursor:pointer}
-  .tabs button.aan{background:#fff;color:#1b4f8a;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-  #cfg .rij{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
-  #paneel #cfg label.veld{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;font-size:11px;color:#6b7a83;white-space:normal;padding:0;text-align:left}
-  #cfg select,#cfg input[type=number]{font:13px system-ui,sans-serif;padding:5px 6px;border:1px solid #c3ccd2;border-radius:6px;background:#fff;color:#1d2830;width:100%;box-sizing:border-box}
-  #paneel #cfg label.chk{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:12px;color:#2f3b43;margin:2px 0 6px;padding:0}
-  #paneel #cfg label.chk input{appearance:auto;width:15px;height:15px;background:none}
-  #paneel #cfg label.chk input::after{display:none}
-  #cfg .chk input{appearance:auto;width:auto;height:auto}
-  #cfgUit{margin-top:8px}
-  #cfgUit .oordeel{padding:8px 10px;border-radius:8px;font:700 14px system-ui,sans-serif;margin-bottom:6px}
-  #cfgUit .oordeel.ok{background:#e3f4e7;color:#1f6f33} #cfgUit .oordeel.nee{background:#fbe5e3;color:#a1261d} #cfgUit .oordeel.let{background:#fff3d6;color:#8a5a00}
-  #cfgUit table{width:100%;border-collapse:collapse;font-size:11.5px}
-  #cfgUit td{padding:4px 0;border-top:1px solid #eef1f3;vertical-align:top}
-  #cfgUit td.s{width:18px;font-weight:700} td.s.ok{color:#2b8a3e} td.s.nee{color:#c92a2a} td.s.let{color:#c27c00}
-  #cfgUit td.k{color:#6b7a83;padding-right:6px;white-space:nowrap}
-  #cfgSchets{width:100%;margin-top:6px;border:1px solid #e1e6ea;border-radius:8px;background:#fafbf9}
   #tip{position:fixed;pointer-events:none;background:rgba(29,40,48,.9);color:#fff;font:12px system-ui;padding:4px 8px;border-radius:5px;display:none;z-index:40}
-  #paneel.cfgModus{width:340px}
-  @media (max-width:640px){ #paneel{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:48vh} #paneel.cfgModus{width:auto;max-height:78vh} #titel{max-width:calc(100vw - 32px)} #terug{display:none} }
+  @media (max-width:640px){ #paneel{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:48vh} #titel{max-width:calc(100vw - 32px)} #terug{display:none} }
 </style>
 </head>
 <body>
@@ -61,7 +42,6 @@
 <a id="terug" href="/#installaties">← Installaties</a>
 <div id="tip"></div>
 <div id="paneel">
-  <div class="tabs" id="tabs"><button data-tab="3d" class="aan">3D-weergave</button><button data-tab="cfg">Configurator · past het?</button></div>
   <h3>Stationstype</h3>
   <p class="pSub">Fudura-standaard (V24). Klik op een deur om hem te openen.</p>
   <div class="knopGrid" id="typeKnoppen">
@@ -71,41 +51,6 @@
     <button data-t="3a">Type 3A<small>D40H · 1750 kVA</small></button>
     <button data-t="3b">Type 3B<small>D40H · 2000 kVA</small></button>
   </div>
-  <div id="cfg" style="display:none">
-    <p class="pSub">Voor op de schouw: vul in wat er nodig is en wat er aan ruimte is. Grenzen uit de Fudura/Alfen-specificaties V24.</p>
-    <div class="pLbl">Vermogen en MS</div>
-    <div class="rij">
-      <label class="veld">Benodigd vermogen (kVA)<input type="number" id="fKva" min="0" step="10" value="2000"></label>
-      <label class="veld">Ik'' MS-net (kA)<input type="number" id="fIk" min="0" step="0.5" value="16"></label>
-    </div>
-    <div class="rij">
-      <label class="veld">MS-kabelvelden nodig<input type="number" id="fKab" min="1" max="6" step="1" value="2"></label>
-      <label class="veld">MS-fabrikaat<select id="fMs"></select></label>
-    </div>
-    <label class="chk"><input type="checkbox" id="fMot"> Motorbediening / DA nodig</label>
-    <div class="pLbl">Laagspanning en meting</div>
-    <div class="rij">
-      <label class="veld">LS-uitvoering<select id="fLs"><option value="rek">Automaat + rek</option><option value="aut">LS automaat</option></select></label>
-      <label class="veld" id="fGrpL">LS-groepen nodig<input type="number" id="fGrp" min="0" step="1" value="2"></label>
-    </div>
-    <div class="rij">
-      <label class="veld">Totaalmeting<select id="fTot"></select></label>
-      <label class="veld">Gemeten groepen<input type="number" id="fMet" min="0" step="1" value="0"></label>
-    </div>
-    <div class="pLbl">Beschikbare ruimte op locatie</div>
-    <div class="rij">
-      <label class="veld">Lengte (m)<input type="number" id="fL" min="0" step="0.1" value="8"></label>
-      <label class="veld">Breedte (m)<input type="number" id="fB" min="0" step="0.1" value="6"></label>
-    </div>
-    <div class="pLbl">Trafo (optioneel, bestaande/andere trafo)</div>
-    <div class="rij" style="grid-template-columns:1fr 1fr 1fr">
-      <label class="veld">L (mm)<input type="number" id="fTL" min="0" step="10"></label>
-      <label class="veld">B (mm)<input type="number" id="fTB" min="0" step="10"></label>
-      <label class="veld">H (mm)<input type="number" id="fTH" min="0" step="10"></label>
-    </div>
-    <div id="cfgUit"></div>
-  </div>
-  <div id="d3">
   <div class="pLbl">LS-verdeler</div>
   <div class="knopGrid" id="lsKnoppen">
     <button data-ls="aut">LS automaat</button>
@@ -122,7 +67,6 @@
   </div>
   <div class="pLbl">Gegevens</div>
   <table class="spec" id="spec"></table>
-  </div>
   <button class="pBreed" id="b2D">2D-tekening (PDF / DXF / SVG)</button>
 </div>
 
@@ -155,7 +99,7 @@ const AUTOMAAT = {
   '3a': {rek: {automaat: 'ns', autNaam: 'Compact NS3200N', autTxt: {ir: '2500A'}}, aut: {automaat: 'emax', autNaam: 'Emax 2 E4.2N 3200 A', autTxt: {iu: 3200, inn: 2500, trip: 'Ekip Dip'}}},
   '3b': {rek: {automaat: 'emax', autNaam: 'Emax 2 E4.2N 4000/3200 A', autTxt: {iu: 4000, inn: 3200, trip: 'Ekip Dip'}}, aut: {automaat: 'emax', autNaam: 'Emax 2 E4.2N 4000 A', autTxt: {iu: 4000, inn: 3200, trip: 'Ekip Dip'}}}
 };
-/* configurator-gegevens (Fudura/Alfen TS V24). ms: fabrikaat -> toegestane configuraties. K/C/R = kabelveld, T/F/V/L/B = trafo-/zekering-/vermogensveld, m = motor (DA) */
+/* gegevens uit de Fudura/Alfen TS V24 (MS-configuraties, meetvelden). ms: fabrikaat -> toegestane configuraties. K/C/R = kabelveld, T/F/V/L/B = trafo-/zekering-/vermogensveld, m = motor (DA) */
 const CONF = {
   '1a': {ms: {'Eaton Xiria': ['KKV', 'KKVm'], 'ABB SafePlus/SafeRing': ['CCF', 'CCV', 'CCVm'], 'Siemens 8DJH': ['RRT', 'RRLm'], 'Eaton Magnefix MD4': ['KKT', 'KKKT', 'KKB', 'KKKB']},
          msMax: [1200, 770, 2000]},
@@ -171,8 +115,7 @@ const CONF = {
          ls: {aut: {In: 2749, kab: 8}, rek: {In: 2749, velden: 20}}, tot: ['Geen'], zones: [{van: 5, tot: 1, max: 4}, {van: 15, tot: 20, max: 5}], zoneTxt: 'veld 5 en terug (max. 4) en veld 15 en verder (max. 5)'}
 };
 CONF['3b'].ms = CONF['3a'].ms;
-const MS_IK = {'Eaton Xiria': 20, 'ABB SafePlus': 20, 'ABB SafePlus/SafeRing': 20, 'ABB SafeRing smart grid': 20, 'Siemens 8DJH': 20, 'Eaton Magnefix MD4': 9, 'Eaton Magnefix MF': 9};
-const CFG = {kva: 2000, ik: 16, kab: 2, msFab: 'Eaton Xiria', mot: false, grp: 2, tot: 'Geen', met: 0, L: 8, B: 6, tL: 0, tB: 0, tH: 0};
+const CFG = {tot: 'Geen', met: 0, grp: 0};
 /* gemeten velden (1-based) volgens de zones van het type */
 function gemetenVelden(t, n){
   const C = CONF[t]; if(!C || !C.zones) return []; const uit = []; let rest = n;
@@ -444,8 +387,8 @@ function spec(){
   document.querySelectorAll('#lsKnoppen button').forEach(b => { b.classList.toggle('aan', b.dataset.ls === LS); b.disabled = !T.ls; });
 }
 function zetTitel(){ const T = TYPES[TYPE]; $('titel').firstChild.nodeValue = 'Standaard station ' + T.naam; $('sub').textContent = T.model + (T.ls ? ' · ' + (LS === 'rek' ? 'LS automaat + rek' : 'LS automaat') : ' · middenspanning'); }
-$('typeKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b) return; TYPE = b.dataset.t; standaardMeting(TYPE); bouw(); cfgVul(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
-$('lsKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b || b.disabled) return; LS = b.dataset.ls; bouw(); cfgVul(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
+$('typeKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b) return; TYPE = b.dataset.t; standaardMeting(TYPE); bouw(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
+$('lsKnoppen').onclick = e => { const b = e.target.closest('button'); if(!b || b.disabled) return; LS = b.dataset.ls; bouw(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); };
 cDeur.onchange = () => deuren.forEach(d => d.doel = cDeur.checked ? 1 : 0);
 cDak.onchange = () => { if(DAKG) DAKG.visible = !cDak.checked; if(MOD) MOD.DAK.forEach(o => o.visible = !cDak.checked); };
 cVrij.onchange = () => { if(VRIJ) VRIJ.visible = cVrij.checked; };
@@ -551,88 +494,7 @@ function tekening2D(){
 }
 $('b2D').onclick = tekening2D;
 
-/* ---------- configurator ---------- */
-const f = id => $(id);
-function adviesType(kva){ if(!kva) return '1a'; if(kva <= 630) return '2'; if(kva <= 1750) return '3a'; if(kva <= 2000) return '3b'; return null; }
-function kabVelden(c){ return (c.match(/[KCR]/g) || []).length; }
-function cfgVul(){
-  const C = CONF[TYPE];
-  f('fMs').innerHTML = Object.keys(C.ms).map(k => '<option' + (k === CFG.msFab ? ' selected' : '') + '>' + k + '</option>').join('');
-  if(!C.ms[CFG.msFab]) CFG.msFab = Object.keys(C.ms)[0];
-  const heeftLs = !!C.ls; ['fLs', 'fGrp', 'fTot', 'fMet'].forEach(id => f(id).disabled = !heeftLs);
-  f('fLs').value = LS;
-  f('fTot').innerHTML = (C.tot || ['Geen']).map(k => '<option' + (k === CFG.tot ? ' selected' : '') + '>' + k + '</option>').join('');
-  f('fMet').value = CFG.met; f('fGrp').value = CFG.grp; f('fGrpL').firstChild.nodeValue = LS === 'aut' ? 'Kabels per fase nodig' : 'LS-groepen nodig';
-  cfgReken();
-}
-function cfgLees(){
-  const n = id => { const v = parseFloat(String(f(id).value).replace(',', '.')); return isFinite(v) ? v : 0; };
-  Object.assign(CFG, {kva: n('fKva'), ik: n('fIk'), kab: Math.max(1, Math.round(n('fKab'))), msFab: f('fMs').value, mot: f('fMot').checked, grp: Math.round(n('fGrp')),
-    tot: f('fTot').value || 'Geen', met: Math.max(0, Math.round(n('fMet'))), L: n('fL'), B: n('fB'), tL: n('fTL'), tB: n('fTB'), tH: n('fTH')});
-}
-function cfgReken(){
-  const T = TYPES[TYPE], C = CONF[TYPE], R = []; const ok = (t, k, v) => R.push([t, k, v]);
-  const fN = x => x.toLocaleString('nl-NL');
-  // vermogen / type
-  const adv = adviesType(CFG.kva);
-  if(!T.kva){ ok(CFG.kva > 0 ? 'nee' : 'ok', 'Vermogen', CFG.kva > 0 ? 'Type 1 is alleen MS (geen trafo). Advies: ' + (adv ? 'type ' + adv.toUpperCase() : 'maatwerk (> 2000 kVA)') + '.' : 'Alleen MS-aansluiting met meetcompartiment.'); }
-  else if(CFG.kva > C.kvaMax) ok('nee', 'Vermogen', fN(CFG.kva) + ' kVA > ' + fN(C.kvaMax) + ' kVA voor dit type. Advies: ' + (adv ? 'type ' + adv.toUpperCase() : 'maatwerk, 2500 kVA is uitgesloten door Fudura') + '.');
-  else ok(adv === TYPE ? 'ok' : 'let', 'Vermogen', fN(CFG.kva) + ' kVA past (max. ' + fN(C.kvaMax) + ' kVA). Trafo: ' + C.trafos + '.' + (adv !== TYPE && adv ? ' Kleiner type kan ook: type ' + adv.toUpperCase() + '.' : ''));
-  // MS-configuratie
-  const lijst = C.ms[CFG.msFab] || [];
-  const kies = (CFG.mot ? lijst.filter(c => /m$/.test(c)) : lijst).filter(c => kabVelden(c) >= CFG.kab && (T.kva ? /[TFVLB]/.test(c) : true));
-  const maxK = Math.max(...lijst.map(kabVelden));
-  if(kies.length) ok('ok', 'MS-installatie', CFG.msFab + ' ' + kies[0] + (kies.length > 1 ? ' (of ' + kies.slice(1).join(', ') + ')' : '') + '. Max. ' + maxK + ' kabelvelden in dit station.');
-  else { const elders = Object.entries(C.ms).map(([fb, l]) => [fb, (CFG.mot ? l.filter(c => /m$/.test(c)) : l).filter(c => kabVelden(c) >= CFG.kab && (T.kva ? /[TFVLB]/.test(c) : true))]).filter(([, l]) => l.length);
-    ok('nee', 'MS-installatie', CFG.kab + ' kabelvelden' + (CFG.mot ? ' met motor/DA' : '') + ' kan niet met ' + CFG.msFab + ' (max. ' + maxK + ').' + (elders.length ? ' Wel met: ' + elders.map(([fb, l]) => fb + ' ' + l[0]).join(' · ') + '.' : ' Groter type of maatwerk nodig.')); }
-  const ikMax = MS_IK[CFG.msFab] || 20;
-  ok(CFG.ik <= ikMax ? (CFG.ik > ikMax*0.9 ? 'let' : 'ok') : 'nee', 'Kortsluitvastheid MS', CFG.msFab + ' ' + ikMax + ' kA/1s (IAC ' + (ikMax < 20 ? 'B' : 'AB') + ') tegen ' + String(CFG.ik).replace('.', ',') + ' kA in het net' + (CFG.ik > ikMax ? ': te laag.' : CFG.ik > ikMax*0.9 ? ': weinig marge, ook toekomstige Ik en bijdrage EOS/PV meenemen.' : '.'));
-  // LS
-  if(C.ls){ const I = CFG.kva*1000/(Math.sqrt(3)*420), L = C.ls[LS];
-    ok(Math.round(I) <= L.In ? 'ok' : 'nee', 'LS-belasting', Math.round(I) + ' A bij 420 V; max. ' + fN(L.In) + ' A (' + AUTOMAAT[TYPE][LS].autNaam + ').');
-    if(LS === 'aut') ok(CFG.grp <= L.kab ? 'ok' : 'nee', 'LS-kabels', CFG.grp + ' kabels per fase gevraagd; max. ' + L.kab + ' per fase op de automaat.');
-    else { const vrij = L.velden - 1; ok(CFG.grp <= vrij ? 'ok' : 'nee', 'LS-groepen', CFG.grp + ' groepen; ' + L.velden + ' velden in het rek (laatste veld voor de 230 V-voeding), dus max. ' + vrij + '.'); }
-    // meting
-    const mx = C.zones.reduce((s, z) => s + z.max, 0);
-    if(LS === 'rek') ok(CFG.met <= mx ? 'ok' : 'nee', 'Gemeten groepen', CFG.met + ' gevraagd; max. ' + mx + ' (' + C.zoneTxt + ').' + (CFG.met > CFG.grp ? ' Let op: meer gemeten groepen dan LS-groepen.' : ''));
-    else ok(CFG.met ? 'nee' : 'ok', 'Gemeten groepen', CFG.met ? 'Kan alleen met automaat + rek.' : 'Geen.');
-    const mo = metOpties(TYPE);
-    ok('ok', 'Totaalmeting', CFG.tot + (mo.hoofd ? ' · ' + (mo.hoofd === 2 ? '2 kWh-meters (> 1 MW: hoofd- en controlemeting)' : '1 kWh-meter (≤ 1 MW)') : '') + (C.tot.length === 1 ? ' (type ' + TYPE.toUpperCase() + ' heeft geen totaalmeting)' : '') + '.');
-  }
-  // trafo-afmetingen
-  if(C.trafoMax && (CFG.tL || CFG.tB || CFG.tH)){ const [a, b, c] = C.trafoMax, te = [[CFG.tL, a, 'L'], [CFG.tB, b, 'B'], [CFG.tH, c, 'H']].filter(([v, m]) => v > m);
-    ok(te.length ? 'nee' : 'ok', 'Trafo-afmetingen', te.length ? 'Te groot: ' + te.map(([v, m, k]) => k + ' ' + fN(v) + ' > ' + fN(m)).join(', ') + ' mm.' : 'Past binnen max. ' + fN(a) + ' × ' + fN(b) + ' × ' + fN(c) + ' mm.'); }
-  // ruimte (incl. vrije ruimte), beide oriëntaties
-  const v = T.vrij, fw = (T.voetW || T.W), fd = (T.voetD || T.D), nb = (fw + v.links + v.rechts)/1000, nl = (fd + v.voor + v.achter)/1000;
-  const L = Math.max(CFG.L, CFG.B), B = Math.min(CFG.L, CFG.B), nL = Math.max(nb, nl), nB = Math.min(nb, nl);
-  const past = L >= nL && B >= nB, pastStat = L >= Math.max(T.dakW, T.dakD)/1000 && B >= Math.min(T.dakW, T.dakD)/1000;
-  ok(past ? 'ok' : pastStat ? 'let' : 'nee', 'Ruimte', 'Nodig incl. vrije ruimte: ' + nl.toFixed(2).replace('.', ',') + ' × ' + nb.toFixed(2).replace('.', ',') + ' m; beschikbaar ' + CFG.L.toFixed(1).replace('.', ',') + ' × ' + CFG.B.toFixed(1).replace('.', ',') + ' m.' +
-    (past ? ' Marge ' + (L - nL).toFixed(2).replace('.', ',') + ' / ' + (B - nB).toFixed(2).replace('.', ',') + ' m.' : pastStat ? ' Station zelf past, vrije ruimte niet: kijk of openbaar terrein/pad mee mag tellen.' : ' Station past niet.'));
-  ok('ok', 'Transport', '± ' + fN(T.gewicht) + ' kg' + (T.trafoKg ? ' incl. trafo ' + fN(T.trafoKg) + ' kg' : '') + ': kraanopstelling en bereikbaarheid checken. Kelder ' + fN(T.kelder) + ' mm diep.');
-  const slecht = R.filter(r => r[0] === 'nee').length, let_ = R.filter(r => r[0] === 'let').length;
-  const kop = slecht ? '<div class="oordeel nee">✗ Past niet: ' + R.filter(r => r[0] === 'nee').map(r => r[1].toLowerCase()).join(', ') + '</div>' : let_ ? '<div class="oordeel let">! Past, met aandachtspunten</div>' : '<div class="oordeel ok">✓ Past: type ' + TYPE.toUpperCase() + '</div>';
-  f('cfgUit').innerHTML = kop + '<table>' + R.map(([s, k, t]) => '<tr><td class="s ' + s + '">' + ({ok: '✓', nee: '✗', let: '!'})[s] + '</td><td class="k">' + k + '</td><td>' + t + '</td></tr>').join('') + '</table>' + schets(L, B, nL, nB, fw, fd, v, nb >= nl);
-}
-function schets(L, B, nL, nB, fw, fd, v, gedraaid){
-  if(!(L > 0 && B > 0)) return '';
-  const W = 300, sc = Math.min((W - 20)/Math.max(L, nL), 150/Math.max(B, nB)), H = Math.max(B, nB)*sc + 34;
-  const r = (x, y, w, h, st) => '<rect x="' + (10 + x*sc) + '" y="' + (10 + y*sc) + '" width="' + w*sc + '" height="' + h*sc + '" ' + st + '/>';
-  // station: lange zijde langs de lengte; bij gedraaid ligt de diepte langs de breedte
-  const sw = (gedraaid ? fw : fd)/1000, sd = (gedraaid ? fd : fw)/1000;
-  const ox = (nL - sw)/2, oy = (nB - sd)/2;
-  let s = r(0, 0, L, B, 'fill="#fff" stroke="#46545c" stroke-width="1.5"') + r(0, 0, nL, nB, 'fill="rgba(47,158,68,.18)" stroke="#2b8a3e" stroke-dasharray="4 3"') + r(ox, oy, sw, sd, 'fill="#c9c5b9" stroke="#222"');
-  s += '<text x="12" y="' + (H - 6) + '" font-size="10" fill="#46545c">wit = beschikbaar · groen = nodig incl. vrije ruimte · grijs = station</text>';
-  return '<svg id="cfgSchets" viewBox="0 0 ' + W + ' ' + H + '">' + s + '</svg>';
-}
-['fKva', 'fIk', 'fKab', 'fMs', 'fMot', 'fGrp', 'fTot', 'fMet', 'fL', 'fB', 'fTL', 'fTB', 'fTH'].forEach(id => f(id).addEventListener('input', () => {
-  const oud = JSON.stringify(metOpties(TYPE)); cfgLees(); cfgReken(); if(LS === 'rek' && JSON.stringify(metOpties(TYPE)) !== oud && MOD){ clearTimeout(cfgReken.t); cfgReken.t = setTimeout(() => bouw(), 350); }
-}));
-f('fLs').addEventListener('change', () => { if(!CONF[TYPE].ls) return; LS = f('fLs').value; bouw(); cfgVul(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); });
-f('fKva').addEventListener('change', () => { const a = adviesType(CFG.kva); if(a && a !== TYPE && (CFG.kva > (CONF[TYPE].kvaMax || 0) || (!TYPES[TYPE].kva && CFG.kva > 0))){ TYPE = a; standaardMeting(TYPE); bouw(); cfgVul(); history.replaceState(null, '', '?t=' + TYPE + (LS === 'aut' ? '&ls=aut' : '')); } });
-$('tabs').onclick = e => { const b = e.target.closest('button'); if(!b) return; const c = b.dataset.tab === 'cfg';
-  document.querySelectorAll('#tabs button').forEach(k => k.classList.toggle('aan', k === b)); $('cfg').style.display = c ? '' : 'none'; $('d3').style.display = c ? 'none' : ''; $('paneel').classList.toggle('cfgModus', c); if(c) cfgVul(); };
-
-bouw(); loop(); cfgVul();
+bouw(); loop();
 window.STATIONS = {TYPES, bouw, zet: (t, ls) => { TYPE = t; if(ls) LS = ls; bouw(); }, tekening2D, deuren};
 </script>
 </body>
