@@ -84,14 +84,14 @@ const TYPES = {
   '1b': {naam:'Type 1 · Pacto 2', model:'Alfen Pacto 2', soort:'pacto', W:3470, D:1380, H:2350, dakW:3570, dakD:1435, kelder:700,
          vak:[2340, 650], msDeur:2350, gewicht:9712, vrij:{voor:1400, achter:100, links:400, rechts:100}, kva:0, opp:5.11},
   '2':  {naam:'Type 2 · Diabolo 20H 630 kVA', model:'Alfen Diabolo 20H-AB', soort:'d20', W:1995, D:2640, H:1735, dakW:2030, dakD:2679, voetW:1856, voetD:2450, kelder:500,
-         zones:[829, 964, 285], deurW:1649, deurH:1450, gewicht:8850, trafoKg:1900, vrij:{voor:1850, achter:1850, links:600, rechts:1100}, kva:630, opp:4.3,
+         zones:[829, 964, 285], velden:10, deurW:1649, deurH:1450, gewicht:8850, trafoKg:1900, vrij:{voor:1850, achter:1850, links:600, rechts:1100}, kva:630, opp:4.3,
          ls:{aut:'ABB MCCB XT7S, tripunit 1000 A · 1 veld · Icw 25 kA-1s', rek:'Hoofdschakelaar 1250/1000 A · 10,5 velds rek · Icw 25 kA-1s'}},
   '3a': {naam:'Type 3A · Diabolo 40H 1750 kVA', model:'Alfen Diabolo 40H', soort:'d40', W:2475, D:3060, H:2035, dakW:2510, dakD:3100, voetW:2336, voetD:2870, kelder:600,
          zones:[783, 1268, 340], deurW:2126, deurH:1600, gewicht:13300, trafoKg:3500, vrij:{voor:1850, achter:1850, links:600, rechts:1110}, kva:1750, opp:6.7,
-         ls:{aut:'ABB Emax E4.2N 3200 A · max. 6 kabels per fase · Icw 48 kA-1s', rek:'Schneider NS3200N · 17 velds rek · Icw 48 kA-1s'}},
+         velden:17, ls:{aut:'ABB Emax E4.2N 3200 A · max. 6 kabels per fase · Icw 48 kA-1s', rek:'Schneider NS3200N · 17 velds rek · Icw 48 kA-1s'}},
   '3b': {naam:'Type 3B · Diabolo 40H 2000 kVA', model:'Alfen Diabolo 40H', soort:'d40', W:2475, D:3060, H:2035, dakW:2510, dakD:3100, voetW:2336, voetD:2870, kelder:600,
          zones:[783, 1268, 340], deurW:2126, deurH:1600, gewicht:13550, trafoKg:3750, vrij:{voor:1850, achter:1850, links:600, rechts:1110}, kva:2000, opp:6.7,
-         ls:{aut:'ABB Emax E4.2N 4000 A · max. 8 kabels per fase · Icw 48 kA-1s', rek:'Hoofdschakelaar 4000/3200 A · 20 velds rek · Icw 48 kA-1s'}}
+         velden:20, ls:{aut:'ABB Emax E4.2N 4000 A · max. 8 kabels per fase · Icw 48 kA-1s', rek:'Hoofdschakelaar 4000/3200 A · 20 velds rek · Icw 48 kA-1s'}}
 };
 let TYPE = '3b', LS = 'rek';
 try { const q = new URLSearchParams(location.search); if(TYPES[q.get('t')]) TYPE = q.get('t'); if(q.get('ls') === 'aut') LS = 'aut'; } catch(e){}
@@ -245,7 +245,7 @@ function bouw(){
       const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; const p = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshStandardMaterial({map: tx})); p.position.set(rx, 2.05, D/2 + 0.002); STAT.add(p); }
   } else if(window.maakDiabolo40H){
     const G = new THREE.Group(); STAT.add(G);
-    MOD = maakDiabolo40H(G, cam, wrap, {ls: LS, naam: 'TYPE ' + TYPE.toUpperCase()});
+    MOD = maakDiabolo40H(G, cam, wrap, {ls: LS, naam: 'TYPE ' + TYPE.toUpperCase(), velden: T.velden});
     G.rotation.y = -Math.PI/2;                                                               // MS-kop (+x) naar voren (+z)
     if(T.soort === 'd20') G.scale.set(0.1*2640/3060, 0.1*(1735 + 500)/(2035 + 600), 0.1*1995/2475); else G.scale.setScalar(0.1);
     if(MOD.TRAFO){ const f = T.kva >= 2000 ? 0.96 : T.kva >= 1750 ? 0.93 : 0.82; MOD.TRAFO.scale.multiplyScalar(f); }

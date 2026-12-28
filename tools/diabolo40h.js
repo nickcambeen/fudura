@@ -1161,9 +1161,9 @@ function buildLS(aux){
     // Alleen wat gebruikt wordt: 2 x NH2 (veld 5 en 15, YMvKas naar BC1/BC2) en 1 x NH00 (veld 20, naar de meterkast in het betreedbaar station); overige velden blindplaat.
     const matOr = new THREE.MeshStandardMaterial({color: 0xf2c200, roughness: 0.5});
     const matWit = new THREE.MeshStandardMaterial({color: 0xf1f1ec, roughness: 0.55});
-    const p0 = (X(72) + X(948))/2, pitch = (X(948) - X(72))/20;
+    const p0 = (X(72) + X(948))/2, NV = OPT.velden || 20, pitch = (X(948) - X(72))/NV;
     const vx = i => X(72) + pitch*(i + 0.5);
-    const strook = [4, 14];
+    const strook = [Math.round(4*NV/20), Math.round(14*NV/20)];
     const variant = i => 'std';
     const y0 = railY[2] - 1.7, y1 = railY[0] + 1.0;
     const yT = y0 - 1.05, hS = y1 - yT;
@@ -1194,8 +1194,8 @@ function buildLS(aux){
     // afgaande LS-kabels: vanaf de onderaansluiting omlaag de open kelder in en door de afsluitplaat in de LS-sparing naar buiten
     if(aux){
       const gaten = []; for(let n = 0; n < 20; n++) gaten.push([-5.4 + Math.floor(n/2)*1.2, n%2 ? 1.5 : 2.5]);
-      const volg = strook.map(i => ({x: vx(i), enkel: i === 4 || i === 14, r: 0.19, gat: i === 4 ? 3 : 16, jmY: JMY[i]}));
-      volg.push({x: vx(19) - Math.abs(pitch)/4, enkel: false, r: 0.13, gat: 18});   // NH00 -> meterkast betreedbaar station
+      const volg = strook.map(i => ({x: vx(i), enkel: strook.includes(i), r: 0.19, gat: i === strook[0] ? 3 : 16, jmY: JMY[i]}));
+      volg.push({x: vx(NV - 1) - Math.abs(pitch)/4, enkel: false, r: 0.13, gat: 18});   // NH00 -> meterkast betreedbaar station
       volg.sort((a, b) => a.x - b.x);
       const zFr = zB - 1.125;
       window.LSAUXSTUB = window.LSAUXSTUB || [];
@@ -1222,7 +1222,7 @@ function buildLS(aux){
         x.fillStyle = '#e36c0a'; rr(x, 88, 22, 80, 28, 5); x.fill(); x.fillStyle = '#fff'; x.font = 'bold 18px Arial'; x.textAlign = 'center'; x.fillText('JM', 128, 43);
       });
       const mBl = new THREE.MeshStandardMaterial({map: texBl, roughness: 0.5, metalness: 0.1});
-      for(let i = 0; i < 19; i++){ if(strook.includes(i)) continue; const bw = Math.abs(pitch)*0.95;
+      for(let i = 0; i < NV - 1; i++){ if(strook.includes(i)) continue; const bw = Math.abs(pitch)*0.95;
         const m = new THREE.Mesh(new THREE.BoxGeometry(bw, hS, 0.16), [matJM, matJM, matJM, matJM, matJM, mBl]); m.position.set(vx(i), yT + hS/2, zB - 0.9); (meshTarget || scene).add(m);
         railY.forEach(ry => mesh(new THREE.BoxGeometry(bw*0.7, 0.35, 0.75), matJM, vx(i), ry + 0.75, zB - 0.45)); } }
     // 1 x Jean Müller NH00-strook (halve breedte van de NH2-strook) in veld 20: voeding meterkast betreedbaar station
@@ -1238,11 +1238,11 @@ function buildLS(aux){
       });
       const mN = new THREE.MeshStandardMaterial({map: texN, roughness: 0.45, metalness: 0.1});
       const bw2 = Math.abs(pitch)*0.95/2 - 0.03, zFr = zB - 1.125, hL = y1 - y0;
-      { const sb = vx(19) + Math.abs(pitch)/4, mBl2 = new THREE.MeshStandardMaterial({color: 0x1f2124, roughness: 0.5, metalness: 0.1});
+      { const sb = vx(NV - 1) + Math.abs(pitch)/4, mBl2 = new THREE.MeshStandardMaterial({color: 0x1f2124, roughness: 0.5, metalness: 0.1});
         const m = new THREE.Mesh(new THREE.BoxGeometry(bw2, hS, 0.16), [matJM, matJM, matJM, matJM, matJM, mBl2]); m.position.set(sb, yT + hS/2, zB - 0.9); (meshTarget || scene).add(m);
         railY.forEach(ry => mesh(new THREE.BoxGeometry(bw2*0.7, 0.3, 0.75), matJM, sb, ry + 0.7, zB - 0.45)); }
       for(const dx of [-1]){
-        const sx = vx(19) + dx*Math.abs(pitch)/4;
+        const sx = vx(NV - 1) + dx*Math.abs(pitch)/4;
         mesh(new THREE.BoxGeometry(bw2, hS, 0.45), matJM, sx, yT + hS/2, zB - 0.3);
         railY.forEach(ry => mesh(new THREE.BoxGeometry(bw2*0.7, 0.3, 0.3), matJM, sx, ry + 0.7, zB - 0.02));
         const clips = []; railY.forEach(ry => { const c = mesh(new THREE.BoxGeometry(bw2*0.45, 0.18, 0.12), new THREE.MeshStandardMaterial({color: 0xd08a52, roughness: 0.3, metalness: 0.85, emissive: 0xff5a1a, emissiveIntensity: 0}), sx, ry + 0.4, zB - 0.56); clips.push(c); });
@@ -1250,7 +1250,7 @@ function buildLS(aux){
         const lid = new THREE.Group(); lid.position.set(sx, y0, zFr); (meshTarget || scene).add(lid);
         const lm = new THREE.Mesh(new THREE.BoxGeometry(bw2, hL, 0.5), [matJM, matJM, matJM, matJM, matJM, mN]); lm.position.set(0, hL/2, 0.25); lid.add(lm);
         const leds = []; railY.forEach(ry => { const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({color: 0x3a1a18, emissive: 0xff2a1f, emissiveIntensity: 0})); led.position.set(bw2*0.3, ry - y0 + 0.5, -0.03); lid.add(led); leds.push(led); });
-        const sp = {open: false, lid, leds, clips, veld: '20 (meterkast betreedbaar station)'}; st.strips.push(sp);
+        const sp = {open: false, lid, leds, clips, veld: NV + ' (meterkast betreedbaar station)'}; st.strips.push(sp);
         LSANIM.push({type: 'lid', obj: lid, target: () => sp.open ? -1.15 : 0});
         lid.userData.klik = () => { sp.open = !sp.open; lsBijwerken(st);
           lsMelding('Veld ' + sp.veld + ': NH00-strook <b>' + (sp.open ? 'uitgeklapt' : 'ingeklapt') + '</b>' + (sp.open ? ' — afgaande kabel spanningsloos.' : '.'), sp.open && st.closed ? '#b3261e' : '#243038'); };
