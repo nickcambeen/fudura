@@ -2,10 +2,10 @@
 const D8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 /* soort ondergrond en kostenfactor per meter, uit de BGT */
 export function ondergrond(c, p) {
-  const f = String(p.functie || '').toLowerCase(), v = `${p.fysiek_voorkomen || p.type || ''} ${p.plus_fysiek_voorkomen || ''}`.toLowerCase(), hard = /gesloten/.test(v) ? 2.6 : /open verharding/.test(v) ? 1.7 : /half|onverhard|zand/.test(v) ? 1.15 : 1.6;
+  const f = String(p.functie || '').toLowerCase(), v = `${p.fysiek_voorkomen || p.type || ''} ${p.plus_fysiek_voorkomen || ''}`.toLowerCase(), asf = /asfalt|beton(?!straat)|gesloten/.test(v) && !/open verharding/.test(v), hard = asf ? 5 : /open verharding/.test(v) ? 1.5 : /half|onverhard|zand/.test(v) ? 1.15 : 1.6;
   if (c === 'waterdeel') return ['Water', 30]; if (c === 'ondersteunendwaterdeel') return ['Oever', 4];
   if (c === 'overigbouwwerk' || c === 'kunstwerkdeel_vlak') return ['Bouwwerk', 14];
-  if (c === 'wegdeel') return /spoor/.test(f) ? ['Spoor', 45] : /rijbaan|ov-baan|vliegverkeer|overweg/.test(f) ? ['Rijbaan', 4.5] : /fiets|ruiter/.test(f) ? ['Fietspad', hard + .3] : /parkeer/.test(f) ? ['Parkeervak', hard + .2] : ['Trottoir of inrit', hard];
+  if (c === 'wegdeel') return /spoor/.test(f) ? ['Spoor', 45] : /rijbaan|ov-baan|vliegverkeer|overweg/.test(f) ? ['Rijbaan', asf ? 9 : 5] : /fiets|ruiter/.test(f) ? ['Fietspad', hard + .3] : /parkeer/.test(f) ? ['Parkeervak', hard + .2] : ['Trottoir of inrit', hard];
   if (c === 'ondersteunendwegdeel') return /groen/.test(v) ? ['Berm', 1] : ['Verharding langs weg', 1.6];
   if (c === 'onbegroeidterreindeel') return /erf/.test(v) ? ['Erf', 1.4] : hard > 1.2 ? ['Terreinverharding', hard] : ['Onverhard', 1];
   if (c === 'begroeidterreindeel') return /bos|houtwal|struik|heide/.test(v) ? ['Bos of struiken', 2.6] : ['Gras of groen', 1];
