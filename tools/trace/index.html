@@ -48,7 +48,7 @@ h2{font-size:15px;margin:18px 0 8px;font-weight:700}h2:first-child{margin-top:0}
 <details class="menu"><summary>Exporteren</summary><div>
 <button data-x="pdf">Tekening met kader (PDF)</button><button data-x="dxf">AutoCAD-tekening (DXF, in RD)</button><button data-x="csv">Kabel- en assetlijst (CSV)</button><button data-x="png">Afbeelding van dit beeld (PNG)</button><button data-x="bag">BAG-panden (GeoJSON)</button></div></details></header>
 <aside id="L"><h2>Assets</h2><div class="lib" id="lib"></div><div class="w" id="typ" hidden></div><p class="mut">Types met een naam staan op schaal. De maten kun je per asset aanpassen.</p>
-<h2>Kabeltracé</h2><div class="kab" id="kab"></div>
+<h2>Kabeltracé</h2><div class="kab" id="kab"></div><div class="w" id="kk" hidden></div>
 <h2>Toetsen</h2><p class="mut">WASD of pijltjes: bewegen, met Shift sneller. Q en E: draaien in 3D. + en −: zoomen. R: asset draaien. G: grond doorzichtig. Delete: verwijderen. Ctrl+Z: ongedaan.</p></aside>
 <main id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div class="bar"><span class="seg"><button id="b2" class="on">2D</button><button id="b3">3D</button></span><button class="tool on" data-t="sel">Selecteren</button><button class="tool" data-t="meet">Meten</button><button class="tool" data-t="snede">Doorsnede</button><button id="fit">Centreren</button><button id="gd" title="Toets G" aria-pressed="false">Grond doorzichtig</button><select id="dz" aria-label="Diepte uitvergroten" hidden><option value="1">Diepte op schaal</option><option value="3" selected>Diepte 3× vergroot</option><option value="6">Diepte 6× vergroot</option></select><button class="mob" id="mL">Bibliotheek</button><button class="mob" id="mR">Details</button></div>
