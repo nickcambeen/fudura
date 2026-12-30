@@ -2,6 +2,9 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "functions": {
+    "api/bodem.js": {
+      "maxDuration": 30
+    },
     "api/gebouwen.js": {
       "maxDuration": 30
     },
@@ -16,6 +19,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/tools/trace/bodem/",
+      "destination": "/api/bodem/"
+    },
     {
       "source": "/tools/trace/gebouwen/",
       "destination": "/api/gebouwen/"
