@@ -29,12 +29,17 @@ export function zoekTrace(i) {
   const stempel = (p, r, f) => { const R = r / c, gezien = new Set(); for (let k = 1; k < p.length; k++) { const u = naar(p[k - 1]), v = naar(p[k]), L = Math.hypot(v[0] - u[0], v[1] - u[1]), n = Math.max(1, Math.ceil(L / c)); for (let j = 0; j <= n; j++) { const X = (u[0] + (v[0] - u[0]) * j / n - x0) / c, Y = (u[1] + (v[1] - u[1]) * j / n - y0) / c; if (X < -R || Y < -R || X > W + R || Y > H + R) continue; for (let y = Math.max(0, Math.floor(Y - R)); y <= Math.min(H - 1, Y + R); y++) for (let x = Math.max(0, Math.floor(X - R)); x <= Math.min(W - 1, X + R); x++) if (Math.hypot(x + .5 - X, y + .5 - Y) <= R + .3) gezien.add(y * W + x); } } gezien.forEach(f); };
   const macht = wens === 'kort' ? .3 : 1, extra = (w, naam) => Math.pow(w, macht) * (wens === 'groen' && w > 1.3 && !/Water|Bos/.test(naam) ? 2 : 1);
   for (const v of i.vlak) vul(v.rings, k => { K[k] = extra(v.o[1], v.o[0]); });
-  const eigen = i.per.filter(v => inV(v, ...A) || inV(v, ...B)); if (eigen.length) { const bin = new Uint8Array(N); for (const v of eigen) vul(v.rings, k => { bin[k] = 1; }); for (let k = 0; k < N; k++) if (!bin[k]) K[k] *= wens === 'kort' ? 1.05 : 1.2; }
+  const eigen = i.per.filter(v => inV(v, ...A) || inV(v, ...B)); const marge = i.marge || 0, bij = p => Math.min(Math.hypot(p[0] - A[0], p[1] - A[1]), Math.hypot(p[0] - B[0], p[1] - B[1]));
+  /* erfgrens is hard: alleen de percelen waar A en B op liggen */
+  if (eigen.length) { const bin = new Uint8Array(N); for (const v of eigen) vul(v.rings, k => { bin[k] = 1; }); for (let k = 0; k < N; k++) if (!bin[k]) dicht[k] = 1; if (marge && eigen.length === 1) for (const r of eigen[0].rings) stempel([...r, r[0]], marge, k => { dicht[k] = 1; }); }
   for (const v of i.bodem) vul(v.rings, k => { K[k] *= 2; });
   for (const r of i.vrij) vul([r], k => { K[k] *= 1.6; });
-  for (const l of i.lijn) stempel(l.p, l.r, k => { K[k] += l.k; });
+  for (const l of i.lijn) if (!l.eigen) stempel(l.p, l.r, k => { K[k] += l.k; });
+  /* eigen kabels: ernaast in dezelfde sleuf is goedkoop, eroverheen duur */
+  { const band = new Set(), kern = new Set(); for (const l of i.lijn) if (l.eigen) { stempel(l.p, l.r + marge + .9, k => band.add(k)); stempel(l.p, l.r + marge + .1, k => kern.add(k)); } for (const k of band) { const q = terug([x0 + (k % W + .5) * c, y0 + (((k / W) | 0) + .5) * c]), d = bij(q); if (d < 1.2) continue; if (kern.has(k)) K[k] += 60; else K[k] *= .75; } }
+  for (const r of i.zelf || []) vul([r], k => { K[k] = Math.max(K[k], 14); });
   for (const v of i.bag) { const e = ei.includes(v); for (const r of v.rings) stempel([...r, r[0]], .6, k => { if (!dicht[k]) K[k] *= e ? 1 : 2; }); vul(v.rings, k => { if (e) K[k] = Math.max(K[k], 9); else dicht[k] = 1; }); }
-  for (const r of i.assets) { vul([r], k => { dicht[k] = 1; }); stempel([...r, r[0]], .25, k => { dicht[k] = 1; }); }
+  for (const r of i.assets) { vul([r], k => { dicht[k] = 1; }); stempel([...r, r[0]], .25 + marge, k => { dicht[k] = 1; }); }
   const cel = p => { const q = naar(p); return Math.min(H - 1, Math.max(0, Math.floor((q[1] - y0) / c))) * W + Math.min(W - 1, Math.max(0, Math.floor((q[0] - x0) / c))); }, s = cel(A), e = cel(B), ex = e % W, ey = (e / W) | 0; dicht[s] = dicht[e] = 0;
   /* open maken rond begin en eind als een ander object er vlak naast staat */
   let kl = 1e9; for (let k = 0; k < N; k++) if (!dicht[k] && K[k] < kl) kl = K[k];
@@ -48,5 +53,7 @@ export function zoekTrace(i) {
   /* eerst rechte stukken samenvoegen, dan bochten weghalen die niets opleveren */
   let R = [P[0]]; for (let k = 1; k < P.length - 1; k++) { const p = R.at(-1), q = P[k], z = P[k + 1]; if (Math.abs((q[0] - p[0]) * (z[1] - q[1]) - (q[1] - p[1]) * (z[0] - q[0])) > 1e-6 * c) R.push(q); } R.push(P.at(-1));
   const min = Math.max(1, 2.2 * (i.straal || 0)); for (let ronde = 0; ronde < 6; ronde++) { let weg = false; for (let k = 1; k < R.length - 1; k++) { const oud = kost(R[k - 1], R[k]) + kost(R[k], R[k + 1]), nw = kost(R[k - 1], R[k + 1]), kort = Math.min(Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]), Math.hypot(R[k + 1][0] - R[k][0], R[k + 1][1] - R[k][1])) < min; if (nw <= oud * (kort ? 1.12 : 1.015) + (kort ? 3 : 1)) { R.splice(k, 1); k--; weg = true; } } if (!weg) break; }
+  /* te korte stukken tussen twee bochten: buren doortrekken tot hun snijpunt, zodat de buigradius past */
+  const len = (u, v) => Math.hypot(v[0] - u[0], v[1] - u[1]); for (let k = 1; k + 2 < R.length; k++) { const [a, p, q, z] = R.slice(k - 1, k + 3); if (len(p, q) > min) continue; const d1 = [p[0] - a[0], p[1] - a[1]], d2 = [z[0] - q[0], z[1] - q[1]], n = d1[0] * d2[1] - d1[1] * d2[0]; if (Math.abs(n) < 1e-6) continue; const t = ((q[0] - a[0]) * d2[1] - (q[1] - a[1]) * d2[0]) / n, u = ((q[0] - a[0]) * d1[1] - (q[1] - a[1]) * d1[0]) / n; if (t < 1 || u > 0 || (t - 1) * len(a, p) > 3) continue; const x = [a[0] + t * d1[0], a[1] + t * d1[1]], oud = kost(a, p) + kost(p, q) + kost(q, z), nw = kost(a, x) + kost(x, z); if (nw < oud * 1.35 + 5) { R.splice(k, 2, x); k = Math.max(0, k - 2); } }
   return { pts: R.map(terug), cel: c };
 }
