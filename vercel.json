@@ -2,6 +2,9 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "functions": {
+    "api/gebouwen.js": {
+      "maxDuration": 30
+    },
     "api/getec-data.js": {
       "includeFiles": "private/getec2025.enc"
     },
@@ -13,6 +16,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/tools/trace/gebouwen/",
+      "destination": "/api/gebouwen/"
+    },
     {
       "source": "/installaties/getec/data/dag/",
       "destination": "/api/getec-data/"

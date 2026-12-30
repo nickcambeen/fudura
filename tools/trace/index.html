@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Tracétekenaar · Fudura</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#14212b;--mut:#566570;--line:#d5dde1;--bg:#fff;--soft:#eef2f4;--pet:#0f4c5c;--act:#e4570b}
+*{box-sizing:border-box;min-width:0}body{margin:0;height:100dvh;font:15px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--soft);display:grid;grid-template:56px 1fr/272px 1fr 304px;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;min-height:36px}button:hover{border-color:var(--pet)}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--pet);color:#fff;z-index:6}
+.terug{color:#fff;text-decoration:none;white-space:nowrap;opacity:.85}header h1{font-size:19px;margin:0 6px 0 0;font-weight:700}header button{background:transparent;color:#fff;border-color:#ffffff55}
+#zoek{position:relative;flex:1;max-width:460px}#q{width:100%;height:38px;border:0;border-radius:6px;padding:0 12px;background:#fff;color:var(--ink)}
+#sug{position:absolute;top:42px;left:0;right:0;background:#fff;color:var(--ink);border-radius:6px;box-shadow:0 8px 28px #0004;overflow:hidden;z-index:9}
+#sug button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:#fff;color:var(--ink);padding:9px 12px}#sug button:hover,#sug button.on{background:var(--soft)}
+#sug p{margin:0;padding:10px 12px;color:var(--mut)}.sp{flex:1}
+details.menu{position:relative}details.menu summary{list-style:none;cursor:pointer;border:1px solid #ffffff55;border-radius:6px;padding:7px 12px;white-space:nowrap}details.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:44px;background:#fff;color:var(--ink);border-radius:8px;box-shadow:0 8px 28px #0004;padding:6px;width:270px;z-index:9;max-height:70vh;overflow:auto}
+.menu>div button{display:block;width:100%;text-align:left;border:0;color:var(--ink)}.menu>div button:hover{background:var(--soft)}.menu hr{border:0;border-top:1px solid var(--line)}
+aside{background:#fff;overflow:auto;padding:14px;z-index:4}#L{border-right:1px solid var(--line)}#R{border-left:1px solid var(--line)}
+h2{font-size:15px;margin:18px 0 8px;font-weight:700}h2:first-child{margin-top:0}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lib button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:7px;text-align:left;font-size:13px;line-height:1.2}.lib svg{height:28px;width:100%}
+.lib button.on,.tool.on,.seg .on{background:var(--act)!important;color:#fff;border-color:var(--act)!important}
+.kab button{width:100%;display:flex;gap:9px;align-items:center;margin-bottom:5px;text-align:left}.kab i{width:22px;height:5px;border-radius:3px;flex:none}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.row label{flex:1}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label,.w label{font-size:13px;color:var(--mut);display:block}.f input,.f select,.w input,.w select{width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 8px;color:var(--ink);background:#fff;font-size:15px}.w{margin-bottom:8px}
+.mut{color:var(--mut);font-size:13px}dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.tot{font-size:26px;font-weight:700;line-height:1.1}.warn{background:#fff1e8;border-radius:6px;padding:8px 10px;font-size:13.5px;margin:8px 0}
+.li{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px;text-align:left}.li span:first-child{display:flex;gap:8px;align-items:center}.li i{width:10px;height:10px;border-radius:2px;flex:none}
+#view{position:relative;overflow:hidden;background:#dfe8ec;touch-action:none}#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
+.bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3;background:#fff;padding:5px;border-radius:9px;box-shadow:0 2px 10px #0003}.seg{display:flex}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.bar button{white-space:nowrap}#hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:7px 12px;z-index:3;display:flex;gap:10px;align-items:center;max-width:92%}#hint button{min-height:30px;padding:2px 10px;color:var(--ink)}#hint[hidden]{display:none}
+#stat{position:absolute;bottom:0;left:0;right:0;z-index:3;background:#ffffffe8;font-size:13px;padding:4px 10px;display:flex;gap:14px;white-space:nowrap;overflow:hidden}#stat #src{margin-left:auto;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+#load{position:absolute;top:66px;left:50%;transform:translateX(-50%);z-index:3;background:#fff;border-radius:8px;padding:6px 12px;box-shadow:0 2px 10px #0003}#load:empty{display:none}
+#start{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none}#start div{background:#fff;padding:22px 26px;border-radius:10px;max-width:390px;box-shadow:0 8px 40px #0004;margin:16px}#start h2{font-size:23px;line-height:1.15}#start[hidden]{display:none}
+.mob{display:none}@media(max-width:1000px){body{grid-template:56px 1fr/1fr}header h1,header .un,.sp{display:none}header{gap:6px;padding:0 8px}details.menu summary{padding:7px 8px;font-size:14px}aside{position:fixed;bottom:0;left:0;right:0;max-height:55dvh;transform:translateY(110%);transition:transform .2s;box-shadow:0 -4px 24px #0003;border:0!important;z-index:7}aside.open{transform:none}.mob{display:inline-block}.bar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%}#stat #src{display:none}q,input,select{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","ctl":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js"}}</script></head><body>
+<header><a class="terug" href="/#tools" title="Terug naar Fudura-tools">← Tools</a><h1>Tracétekenaar</h1>
+<div id="zoek"><input id="q" type="search" autocomplete="off" placeholder="Adres, postcode of RD (112620, 399252)" aria-label="Zoek locatie"><div id="sug"></div></div><span class="sp"></span>
+<button id="undo" class="un" title="Ctrl+Z">Ongedaan</button><button id="redo" class="un" title="Ctrl+Y">Opnieuw</button>
+<details class="menu"><summary>Project</summary><div id="pm"></div></details>
+<details class="menu"><summary>Exporteren</summary><div>
+<button data-x="dxf">AutoCAD-tekening (DXF, in RD)</button><button data-x="csv">Kabel- en assetlijst (CSV)</button><button data-x="png">Afbeelding van dit beeld (PNG)</button><button data-x="bag">BAG-panden (GeoJSON)</button></div></details></header>
+<aside id="L"><h2>Assets</h2><div class="lib" id="lib"></div><p class="mut">Maten zijn indicatief. Pas ze aan naar je datasheet.</p>
+<h2>Kabeltracé</h2><div class="kab" id="kab"></div>
+<h2>Kaartlagen</h2><div class="w"><select id="base" aria-label="Ondergrond"><option value="foto">Luchtfoto</option><option value="bgt">BGT (detailkaart)</option><option value="brt">Topografische kaart</option></select></div>
+<div class="row"><label><input type="checkbox" id="lbag" checked> BAG-panden</label></div><div class="row"><label><input type="checkbox" id="lper" checked> Kadastrale percelen</label></div><div class="row"><label><input type="checkbox" id="llab" checked> Labels en maten</label></div>
+<div class="w"><label for="opa">Dekking gebouwen in 3D</label><input type="range" id="opa" min="10" max="100" value="100"></div>
+<div class="w"><label for="rad">Gebied laden rondom adres</label><select id="rad"><option value="100">200 × 200 m</option><option value="150" selected>300 × 300 m</option><option value="250">500 × 500 m</option></select></div></aside>
+<main id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div class="bar"><span class="seg"><button id="b2" class="on">2D</button><button id="b3">3D</button></span><button class="tool on" data-t="sel">Selecteren</button><button class="tool" data-t="meet">Meten</button><button id="fit">Centreren</button><button class="mob" id="mL">Bibliotheek</button><button class="mob" id="mR">Details</button></div>
+<div id="load" role="status"></div><div id="hint" hidden></div>
+<div id="start"><div><h2>Zoek het adres van de klant</h2><p>Je krijgt de luchtfoto, BAG-panden, percelen en 3D-gebouwen. Zet daarna je HVK en assets neer en teken het tracé ertussen.</p><p class="mut">Projecten blijven in deze browser staan. Delen met een collega kan met een projectbestand.</p></div></div>
+<div id="stat"><span id="pos">RD –</span><span id="gm"></span><span id="src">Bron: PDOK, Kadaster, Beeldmateriaal.nl, 3DBAG. Zonder KLIC-gegevens.</span></div></main>
+<aside id="R"></aside><input type="file" id="file" accept=".json" hidden>
+<script type="module" src="app.js"></script></body></html>

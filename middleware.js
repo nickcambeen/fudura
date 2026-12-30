@@ -6,6 +6,14 @@ const COOKIE = 'fudura_toegang';
 const GETEC_HASH = '1fbf39bd330ded2b51f890570f2d5d149b19b9e69e389be7e4958aef854b4e71';
 const GETEC_COOKIE = 'fudura_getec';
 const GETEC_PAD = /^\/installaties\/getec(\/|$)/;
+// Aparte pincode voor de Tracétekenaar (/tools/trace/...), inclusief de 3D-gebouwen die daaronder worden opgehaald
+const TRACE_HASH = '43f048f9fe0379780663159e713ea7217c68c595a0315665bf4a679892146cd5';
+
+function zone(pad) {
+  if (GETEC_PAD.test(pad)) return { hash: GETEC_HASH, cookie: GETEC_COOKIE, sessie: 'getec-sessie:', path: '/installaties/getec', titel: 'Getec BESS Emmen' };
+  if (/^\/tools\/trace(\/|$)/.test(pad)) return { hash: TRACE_HASH, cookie: 'fudura_trace', sessie: 'trace-sessie:', path: '/tools/trace', titel: 'Tracétekenaar' };
+  return { hash: CODE_HASH, cookie: COOKIE, sessie: 'fudura-sessie:', path: '/', titel: '' };
+}
 
 async function sha256(tekst) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst));
@@ -35,10 +43,9 @@ function loginPagina(fout, titel) {
 
 export default async function middleware(request) {
   const pad = new URL(request.url).pathname;
-  const getec = GETEC_PAD.test(pad);
-  const hash = getec ? GETEC_HASH : CODE_HASH, naam = getec ? GETEC_COOKIE : COOKIE;
+  const z = zone(pad), hash = z.hash, naam = z.cookie;
   // sessiewaarde met een geheim uit de Vercel-omgeving, zodat de cookie niet uit deze (openbare) code af te leiden is
-  const sessie = await sha256((getec ? 'getec-sessie:' : 'fudura-sessie:') + hash + ':' + (process.env.SESSIE_GEHEIM || ''));
+  const sessie = await sha256(z.sessie + hash + ':' + (process.env.SESSIE_GEHEIM || ''));
   const cookies = request.headers.get('cookie') || '';
   if (cookies.split(/;\s*/).includes(`${naam}=${sessie}`)) return doorgaan();
 
@@ -48,12 +55,12 @@ export default async function middleware(request) {
     if (code && await sha256(code) === hash) {
       return new Response(null, { status: 303, headers: {
         location: pad,
-        'set-cookie': `${naam}=${sessie}; Path=${getec ? '/installaties/getec' : '/'}; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`,
+        'set-cookie': `${naam}=${sessie}; Path=${z.path}; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`,
         'cache-control': 'no-store' } });
     }
-    return loginPagina(true, getec ? 'Getec BESS Emmen' : '');
+    return loginPagina(true, z.titel);
   }
-  return loginPagina(false, getec ? 'Getec BESS Emmen' : '');
+  return loginPagina(false, z.titel);
 }
 
 export const config = { matcher: '/:path*' };
