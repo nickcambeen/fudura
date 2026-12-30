@@ -27,7 +27,8 @@ const kp=c=>pad(c.pts.map(pp),c.r);
 function meetK(c){const K=kp(c),q=K.pts;let h=0,inp=0;const ks=[];for(let i=1;i<q.length;i++){const d=afst(q[i-1],q[i]);h+=d;const k=Math.max(1,Math.ceil(d/.5));for(let j=0;j<k;j++){const t=(j+.5)/k,e=q[i-1][0]+t*(q[i][0]-q[i-1][0]),n=q[i-1][1]+t*(q[i][1]-q[i-1][1]);if(bag.some(b=>inP(b,e,n)))inp+=d/k;const g=per.find(b=>inP(b,e,n));if(g&&!ks.includes(g.naam))ks.push(g.naam)}}
  const v=2*c.depth,een=(h+v+2*c.end)*(1+c.over/100);return{h,v,een,tot:een*c.par,inp,ks,bo:K.bo,krap:K.bo.filter(b=>!b.ok)}}
 /* ---------- scene ---------- */
-const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true}),S=new T.Scene();S.background=new T.Color('#dfe8ec');
+let R;try{R=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('start').innerHTML='<div><h2>De kaart kan niet starten</h2><p>Deze browser ondersteunt geen WebGL of het staat uit. Zet hardwareversnelling aan in de browserinstellingen, of open de Tracétekenaar in een andere browser.</p></div>';throw e}
+const S=new T.Scene();S.background=new T.Color('#dfe8ec');
 S.add(new T.HemisphereLight('#ffffff','#8c9399',2.1));const zon=new T.DirectionalLight('#fff4e0',2);zon.position.set(-60,120,60);S.add(zon);
 const O=new T.OrthographicCamera(-1,1,1,-1,.1,3000),C=new T.PerspectiveCamera(45,1,.5,4000);O.position.set(0,1000,0);
 const kO=new OrbitControls(O,R.domElement),kC=new OrbitControls(C,R.domElement);
